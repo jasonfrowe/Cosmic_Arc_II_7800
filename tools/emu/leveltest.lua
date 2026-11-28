@@ -1,6 +1,8 @@
--- Planet levels: a planet far out (sector 61) is level 5 (L5 on the sector
--- view) with only rare kinds (gliders, blinkers); one at home is level 1
--- with only common ones (walkers, hoppers, runners). tools/test_level.sh
+-- Planet levels: a planet far out is level 5 (L5 on the sector view) with
+-- only rare kinds (burrowers, gliders) and no blinker; a blinker planet
+-- (level 4-5, sector + seed a multiple of 10) the same but for one
+-- blinker; one at home is level 1 with only common ones (walkers, hoppers,
+-- runners). tools/test_level.sh
 local fields = {}
 for tag, port in pairs(manager:machine():ioport().ports) do
   for name, field in pairs(port.fields) do fields[name] = field end
@@ -22,14 +24,25 @@ local function land(sec) return function() local m = mem()
   m:write_u8(0x2680 + sec, 2)                                   -- a planet, no easy bit, tier 0 (no encounter after)
   m:write_u8(0x25D5 + (sec >> 1), 0)
   m:write_u8(0x22FB, 0); m:write_u8(0x27F7, 1) end end
+local function blinkp(sec) return ((sec + mem():read_u8(0x2597)) & 255) % 10 == 0 end
+local sn, sb
+local function count(t, v) local c = 0; for _, k in ipairs(t) do if k == v then c = c + 1 end end return c end
 step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                  -- New Game
-step(20, nil, land(60))
-step(20, nil, function() check("sector 61: L5 on the sector view", txt(2):find("L5") ~= nil, txt(2)) end)
+step(5, nil, function() for s = 44, 63 do
+  if blinkp(s) then sb = sb or s else sn = sn or s end end end)
+step(20, nil, function() land(sn)() end)
+step(20, nil, function() check("sector " .. (sn + 1) .. ": L5 on the sector view", txt(2):find("L5") ~= nil, txt(2)) end)
 step(40, "P1 Button 1", nil)
 step(260, nil, function() local m = mem(); local k = kinds()
-  check("level 5: rare kinds only", m:read_u8(0x258E) == 5 and within(k, 4, 5), "level " .. m:read_u8(0x258E) .. ", kinds " .. table.concat(k, " "))
+  check("level 5: rare kinds only, no blinker", m:read_u8(0x258E) == 5 and within(k, 3, 4), "level " .. m:read_u8(0x258E) .. ", kinds " .. table.concat(k, " "))
   m:write_u8(0x2714, 3) end)                                    -- the planet's done
+step(150, nil, function() land(sb)() end)
+step(60, "P1 Button 1", nil)
+step(260, nil, function() local m = mem(); local k = kinds()
+  local others = {}; for _, v in ipairs(k) do if v ~= 5 then others[#others + 1] = v end end
+  check("sector " .. (sb + 1) .. ", a blinker planet: one blinker", m:read_u8(0x258E) == 5 and count(k, 5) == 1 and (#others == 0 or within(others, 3, 4)), "kinds " .. table.concat(k, " "))
+  m:write_u8(0x2714, 3) end)
 step(150, nil, land(0))
 step(20, nil, function() check("home: L1", txt(2):find("L1") ~= nil, txt(2)) end)
 step(40, "P1 Button 1", nil)
@@ -45,7 +58,7 @@ emu.register_frame_done(function()
     if f - t0 >= st[1] then si = si + 1; t0 = f end
   else
     print("level: " .. table.concat(out, "; "))
-    print("result " .. ((#bad == 0 and #out >= 4) and 1 or 0))
+    print("result " .. ((#bad == 0 and #out >= 5) and 1 or 0))
     manager:machine():exit()
   end
   for name, field in pairs(fields) do if name:match("^P1 ") then field:set_value(held[name] and 1 or 0) end end

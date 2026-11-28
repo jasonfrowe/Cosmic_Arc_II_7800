@@ -10,7 +10,7 @@
 ;                many lately: pt_glut), or keep a pair of each for the
 ;                manifest
 ;   SHIPYARD     energy (dearer out in the rim), upgrades: the hull (+5
-;                energy, to 200), the holds
+;                energy, to 250: 500 each), the holds (1000 each)
 ;   BANK         (safe space's ports only) savings: kept when the Ark's lost
 ; The stick picks a line, fire acts, button 2 the next tab, left (Bio-Bounty)
 ; keeps one. LEAVE PORT: back to the sector (and an encounter, maybe).
@@ -844,15 +844,11 @@ pt_pn_n
     jmp sv_bcd
 
 ; upgrade sv_t3's next price (BCD: pt_vh hundreds+thousands, pt_vl). The
-; hull: 1000 + 200 a level (in hundreds, to BCD)
+; hull: 500 a level
 pt_upprice
     ldx sv_t3
     bne pt_up_t
-    lda gs_ulas
-    asl
-    adc #10
-    jsr pt_bcd
-    lda pt_vl
+    lda #$05
     sta pt_vh
     lda #0
     sta pt_vl
@@ -875,7 +871,7 @@ pt_up_t
 ; (BCD, high byte first); the levels there are
 pt_upmax  .byte EN_UPS, 2, 2
 pt_uptab  .byte $00, $00, $00, $00
-          .byte $30, $00, $60, $00
+          .byte $10, $00, $10, $00
           .byte $30, $00, $60, $00
 
 ; ---- input ----

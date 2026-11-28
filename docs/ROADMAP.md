@@ -114,7 +114,16 @@ then link them together.
 - [x] js7800_astrocart: banked carts with the second POKEY; a SaveKey kept in the browser's localStorage; the web page (`web/game.json`) and its GitHub Pages workflow, as Super Mega Pinball 7800's
 - [x] a7800 fork: headless runs without a window or focus grab on the Mac (App Nap throttled a test to 1.5% CPU): `-video none` uses SDL's dummy driver
 
-## M7: Full game
+## Release 1.0 (2026-11-28)
+- [x] The hull to 250 (30 upgrades of +5), 500 each; the holds 1000 each
+- [x] Energy gained past 255 caps at the hull's top (a pod on a near-full hull wrapped round)
+- [x] The Ark leaves a planet by itself only when every creature and both crates are delivered, and never after the klaxon
+- [x] Gunships park on their own side, soon after coming in (they crossed the screen over the Ark); `test_gunship.sh`
+- [x] Blinkers rare: one, on one level 4-5 planet in ten; level 5's band burrowers and gliders
+- [x] README and manual brought up to date
+
+## After 1.0
+### M7: Full game
 - [ ] All tiers, biomes, 24 species, carrier
 - [ ] Full soundtrack
 - [ ] Ending, rank, high scores

@@ -84,12 +84,14 @@ step(30, "P1 Button 1", nil)
 step(10, nil, function() check("repair (4 a point, to 100)", mem():read_u8(0x2386) == 100 and credits() == 1300, string.format("energy %d, credits %d", mem():read_u8(0x2386), credits()))
   mem():write_u8(0x22FB, 1); mem():write_u8(0x27F7, 1) end)
 step(30, "P1 Button 1", nil)
-step(10, nil, function() check("the hull upgrade (1000: +5)", mem():read_u8(0x2588) == 1 and credits() == 300 and mem():read_u8(0x258F) == 105 and mem():read_u8(0x2386) == 105, string.format("level %d, credits %d, max %d, energy %d", mem():read_u8(0x2588), credits(), mem():read_u8(0x258F), mem():read_u8(0x2386))) end)
+step(10, nil, function() check("the hull upgrade (500: +5)", mem():read_u8(0x2588) == 1 and credits() == 800 and mem():read_u8(0x258F) == 105 and mem():read_u8(0x2386) == 105, string.format("level %d, credits %d, max %d, energy %d", mem():read_u8(0x2588), credits(), mem():read_u8(0x258F), mem():read_u8(0x2386))) end)
 step(30, "P1 Button 1", nil)
-step(10, nil, function() check("too dear (the next hull, 1200)", mem():read_u8(0x2588) == 1 and credits() == 300)
-  setcred(3500); mem():write_u8(0x22FB, 2); mem():write_u8(0x27F7, 1) end)
+step(10, nil, function() check("a second (500 again)", mem():read_u8(0x2588) == 2 and credits() == 300 and mem():read_u8(0x258F) == 110, string.format("level %d, credits %d, max %d", mem():read_u8(0x2588), credits(), mem():read_u8(0x258F))) end)
 step(30, "P1 Button 1", nil)
-step(10, nil, function() check("the holds upgrade (3000)", mem():read_u8(0x2589) == 1 and credits() == 500, string.format("level %d, credits %d", mem():read_u8(0x2589), credits())) end)
+step(10, nil, function() check("too dear (300 for 500)", mem():read_u8(0x2588) == 2 and credits() == 300)
+  setcred(1500); mem():write_u8(0x22FB, 2); mem():write_u8(0x27F7, 1) end)
+step(30, "P1 Button 1", nil)
+step(10, nil, function() check("the holds upgrade (1000)", mem():read_u8(0x2589) == 1 and credits() == 500, string.format("level %d, credits %d", mem():read_u8(0x2589), credits())) end)
 -- BANK (home: safe space): deposit 100, deposit all, withdraw 100
 local function bank() return bcd(mem():read_u8(0x25A6)) * 10000 + bcd(mem():read_u8(0x25A7)) * 100 + bcd(mem():read_u8(0x25A8)) end
 step(20, "P1 Button 2", function() local m = mem(); setcred(1000); m:write_u8(0x25A6, 0); m:write_u8(0x25A7, 0); m:write_u8(0x25A8, 0) end)
@@ -112,7 +114,7 @@ emu.register_frame_done(function()
   else
     if os.getenv("SNAP_DIR") then manager:machine().screens[":screen"]:snapshot() end
     print("port (tier " .. tier .. ", class " .. class .. "): " .. table.concat(out, "; "))
-    print("result " .. ((#bad == 0 and #out >= 14) and 1 or 0))
+    print("result " .. ((#bad == 0 and #out >= 15) and 1 or 0))
     manager:machine():exit()
   end
   for name, field in pairs(fields) do if name:match("^P1 ") then field:set_value(held[name] and 1 or 0) end end

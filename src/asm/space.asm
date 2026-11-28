@@ -723,8 +723,10 @@ sp_rockhit
     clc                     ; a kill pays back its shot (sp_pay: by who)
     lda sp_energy
     adc sp_pay
+    bcs sp_rh_ec              ; (past 255: the top)
     cmp sp_enmax
     bcc sp_rh_e
+sp_rh_ec
     lda sp_enmax
 sp_rh_e
     sta sp_energy
@@ -1101,8 +1103,10 @@ sp_w_ac
     clc
     lda sp_energy
     adc #CLEAR_PAY
+    bcs sp_w_ec              ; (past 255: the top)
     cmp sp_enmax
     bcc sp_w_e
+sp_w_ec
     lda sp_enmax
 sp_w_e
     sta sp_energy

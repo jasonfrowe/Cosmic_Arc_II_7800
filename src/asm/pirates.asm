@@ -49,6 +49,7 @@ MISS_MAX  = 3       ; missiles in the air from all gunships
 RAID_GAP  = 70      ; frames between a raider's shots, + up to 63
 GUN_GAP   = 100     ; frames between a gunship's missiles
 GUN_FIRST = 30      ; frames from parking to its first
+GUN_NEAR  = 24      ; nearer its spot than this, a gunship heads straight in
 PR_XMIN   = 4       ; pirates' centres stay inside this box
 PR_XMAX   = 155
 PR_YMIN   = PF_TOP+4
@@ -85,6 +86,8 @@ pr_live   = $24E9   ; pirates and missiles about
 pr_slot   = $24EA
 pr_want   = $24EB
 pr_tt     = $24EC
+pr_dist   = $24EC   ; (pr_tt's byte, in pr_frame: the pirate's distance to its
+                    ;   point, 255 if far; pr_avoid's math unit work spoils M_LEN)
 pr_miss   = $24ED
 pr_dodge  = $24F2   ; this pirate is turning from a rock
 av_best   = $24F3
@@ -219,12 +222,7 @@ pr_place
     lda #GUN_FIRST          ; (a gunship's first missile, once it's parked)
 pr_pl_tm
     sta pr_tm,x
-    lda M_RND
-    cpy #PR_GUN
-    bne pr_pl_o
-    and #$E0                ; between two lanes
-    ora #$10
-pr_pl_o
+    lda M_RND               ; (a gunship's: below, from its heading)
     cpy #PR_MISS
     bne pr_pl_o2
     lda #MISS_LIFE
@@ -243,6 +241,14 @@ pr_pl_o2
     jsr vec_angle
     ldx pr_slot
     sta pr_a,x
+    ldy pr_t,x              ; a gunship parks on its own side: between the
+    cpy #PR_GUN             ;  two lanes nearest the way it came in (a spot
+    bne pr_pl_r             ;  anywhere had it cross the screen, over the Ark)
+    eor #$80
+    and #$E0
+    ora #$10
+    sta pr_o,x
+pr_pl_r
     rts
 
 ; ---------------------------------------------------------------------------
@@ -318,6 +324,12 @@ pr_fr_aim
     sta v_t1
     jsr vec_angle
     sta pr_want
+    lda M_LEN
+    ldx M_LEN+1
+    beq pr_fr_dn
+    lda #255
+pr_fr_dn
+    sta pr_dist
     ldx pr_slot
     lda sp_state            ; the Ark's gone: they leave (away from where it
     cmp #ST_OVER            ;  was, no shooting), and are gone off the edge
@@ -336,11 +348,9 @@ pr_fr_stay
     lda pr_t,x
     cmp #PR_GUN
     bne pr_fr_steer
-    lda M_LEN+1             ; a gunship at its spot parks
-    bne pr_fr_steer
-    lda M_LEN
+    lda pr_dist             ; a gunship at its spot parks
     cmp #6
-    bcs pr_fr_steer
+    bcs pr_fr_near
     lda #0
     sta pr_vxl,x
     sta pr_vxh,x
@@ -348,6 +358,12 @@ pr_fr_stay
     sta pr_vyh,x
     jsr pr_gunfire
     jmp pr_fr_col
+pr_fr_near
+    cmp #GUN_NEAR           ; near it: straight there (turning, it circled
+    bcs pr_fr_steer         ;  a spot close to the edge it came in by)
+    lda pr_want
+    sta pr_a,x
+    jmp pr_fr_go
 pr_fr_steer
     lda pr_want
     sta v_t2
@@ -362,6 +378,7 @@ pr_fr_tr
     jsr steer
     ldx pr_slot
     sta pr_a,x
+pr_fr_go
     ldy pr_t,x
     lda pr_spl-1,y
     sta v_t0
@@ -978,8 +995,10 @@ pr_dm_kill
     clc
     lda sp_energy
     adc sp_pay
+    bcs pr_dm_ec              ; (past 255: the top)
     cmp sp_enmax
     bcc pr_dm_e
+pr_dm_ec
     lda sp_enmax
 pr_dm_e
     sta sp_energy
@@ -1230,8 +1249,10 @@ pd_fr_dy
     clc
     lda sp_energy
     adc #POD_PAY
+    bcs pd_fr_ec              ; (past 255: the top)
     cmp sp_enmax
     bcc pd_fr_e
+pd_fr_ec
     lda sp_enmax
 pd_fr_e
     sta sp_energy

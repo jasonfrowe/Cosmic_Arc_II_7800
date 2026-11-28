@@ -156,8 +156,8 @@ pt_hu_l
 ; upgrade, gs_ulas, to EN_TOP), and the energy bar scaled to it ----
 EN_BASE   = 100
 EN_STEP   = 5
-EN_TOP    = 200
-EN_UPS    = 20      ; hull upgrades, at most
+EN_TOP    = 250
+EN_UPS    = 30      ; hull upgrades, at most
 sp_enmax  = $258F
 sp_enk    = $23FF   ; 96 x 256 / sp_enmax (the bar's scale)
 sp_enbar  = $2574   ; the energy on the bar's scale, 0-96 (the BASIC's

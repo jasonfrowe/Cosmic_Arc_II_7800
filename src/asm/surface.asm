@@ -336,19 +336,24 @@ pl_new_np
     dey
 pl_new_cr
     lda gs_test             ; from the map: by the planet's level, a band of
-    bne pl_new_ck           ;  three kinds from level - 1 (walkers common,
-pl_new_cl                   ;  blinkers rare: level 4-5 only)
+    bne pl_new_ck           ;  three kinds (pl_kbase), walkers to gliders;
+    cpy #0                  ;  a blinker only on a blinker planet (one in
+    bne pl_new_cl           ;  ten at levels 4-5: pl_blinkp), and just one
+    jsr pl_blinkp
+    bcc pl_new_cl
+    lda #CK_BLINK
+    bne pl_new_k1
+pl_new_cl
     lda M_RND
     and #3
     cmp #3
     bcs pl_new_cl
+    ldx gs_plevel
     clc
-    adc gs_plevel
-    sec
-    sbc #1
-    cmp #6
+    adc pl_kbase-1,x
+    cmp #CK_BLINK
     bcc pl_new_k1
-    lda #5
+    lda #CK_GLIDE
     bne pl_new_k1
 pl_new_ck
     lda M_RND
@@ -389,7 +394,9 @@ pl_new_k1
     sta cr_st,y
 pl_new_g
     dey
-    bpl pl_new_cr
+    bmi pl_new_cd
+    jmp pl_new_cr
+pl_new_cd
     ; ore crates
     ldy #NCK-1
 pl_new_k
@@ -567,6 +574,31 @@ pl_spread  .byte $80, $40, $C0, $00
 pl_spreadh .byte 0, 1, 2, 3
 
 ; ---------------------------------------------------------------------------
+; by level (1-5), the commonest kind of the band of three (capped at the
+; glider): level 1 walkers-runners ... level 5 burrowers and gliders
+pl_kbase  .byte 0, 1, 2, 2, 3
+
+; a blinker planet? (C = 1) One in ten sectors, the galaxy's seed choosing
+; which (sector + seed, mod 10, is 0), at levels 4-5 only
+pl_blinkp
+    lda gs_plevel
+    cmp #4
+    bcc pl_bp_r
+    lda gs_sec
+    clc
+    adc gs_seed
+pl_bp_m
+    cmp #10
+    bcc pl_bp_d
+    sbc #10
+    bcs pl_bp_m
+pl_bp_d
+    cmp #0
+    beq pl_bp_r             ; (C = 1: a blinker planet)
+    clc
+pl_bp_r
+    rts
+
 pl_frame
     inc pl_tick
     lda pl_msgtm
@@ -1467,8 +1499,10 @@ pl_dv_nm
     clc
     lda sp_energy
     adc #CR_PAY
+    bcs pl_dv_ec              ; (past 255: the top)
     cmp sp_enmax
     bcc pl_dv_e
+pl_dv_ec
     lda sp_enmax
 pl_dv_e
     sta sp_energy
@@ -2680,8 +2714,18 @@ pl_lv_go
     sec
     rts
 
-; ---- every creature delivered: the planet's clear ----
+; ---- every creature delivered and every crate (the ore, the relic): the
+; planet's clear and the Ark leaves. Not once the klaxon's gone: the storm
+; first (the rock shot down, or hitting the Ark, ends the planet) ----
 pl_checkall
+    lda st_state
+    bne pl_ca_r
+    ldx #NCK-1
+pl_ca_k
+    lda ck_st,x
+    bne pl_ca_r
+    dex
+    bpl pl_ca_k
     clc
     lda pl_caught
     adc pl_killed

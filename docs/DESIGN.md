@@ -332,6 +332,9 @@ get at them. Their centres stay inside the playfield (`pr_keepin`).
 - **Asteroids**: large → 2 medium → 2 small (art from the RP6502 game).
 - **Raider**: fast, flanks the Ark, strafes and runs. Spacewar AI with lead-angle aiming.
 - **Gunship**: slow, parks off the Ark's 8 firing lines and lobs missiles.
+  Its spot is the gap between lanes on the side it came in by (a spot
+  anywhere had it cross the screen over the Ark); within `GUN_NEAR` it
+  heads straight in (turning, it circled spots near its edge).
 - **Carrier** (Outer Rim): launches raiders, protected by a shield
   generator only the fighter can reach.
 - **Missiles** can be shot down by the auto-turret.
@@ -371,7 +374,7 @@ ground scrolls under it.
 | Docking | push up, or up and across (passing at speed), in the Ark's doorway (±8 px) within 16 lines of the ceiling: it flies itself in. Straight after coming out, straight up goes right back in; up and across (flying away) doesn't dock until the shuttle has left the doorway or dropped 20 lines |
 | The guns' sweep | steady and predictable: end to end over the whole band (pulses at 100-148), pausing a moment at each end (so the ends are covered as often as the middle). Only the pulses' timing is random: 1/2 to 3/2 the level's period apart, so no line is safe to camp on |
 | The beam | one thing at a time: while a crate or creature rises, others pass by. Solid, its colour cycled by palette (as the RP6502 game) |
-| All caught | (and docked) the planet's done: the Ark's energy full again, 1,000 points, the next level |
+| All caught | every creature delivered and both crates (ore, the relic), the klaxon not yet sounded: PLANET CLEAR, the Ark leaves; 1,000 points if none was shot, the next level. Something left behind: leave early (button 2) or wait out the storm. Once the klaxon's gone, only the rock ends the planet |
 
 (Earlier versions had a stun pulse, burrowers and blinkers that hid (it read
 as creatures vanishing), and shuttle blasters aimed with the stick that moved it,
@@ -527,8 +530,13 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
   3, 29-44 level 4, the rest 5, and half the planets (bit 5 of `gx_info`,
   set with the galaxy) one level easier (never below 1). The sector view
   shows it (VERDA L3). A planet's creatures come from a band of three
-  kinds from level - 1 (level 1: walkers, hoppers, runners; level 5:
-  gliders, blinkers), so the rarer, better-paid kinds are out in the rim;
+  kinds (`pl_kbase`: level 1 walkers, hoppers, runners; 2 hoppers to
+  burrowers; 3-4 runners to gliders; 5 burrowers and gliders), so the
+  rarer, better-paid kinds are out in the rim. **Blinkers are rare**
+  (2026-11-28: catching everything was too easy): one, on a blinker
+  planet only, one sector in ten at levels 4-5 (`pl_blinkp`: sector +
+  the seed's first byte, mod 10, is 0; nothing stored, so old saves
+  keep working);
   the storm rock's speed is the old global level 0, 2, 4, 6, 8's. **The
   guns' pace** (2026-11-27, from playtesting: level 4 was too hard) is a
   gentler table (`pl_lvstep`, `pl_lvper` in surface.asm): frames a line
@@ -576,6 +584,14 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
 - **Upgrades ten times dearer**: the hull 1000 + 200 a level (58,000 for
   all 20), the holds 3000 then 6000.
 - Saved on docking and on leaving (§7.5b).
+- **For the release (2026-11-28)**:
+  - **The hull to 250** (30 upgrades of +5: `EN_TOP`, `EN_UPS`); energy
+    gained past 255 caps at the top (a pod on a near-full 250 wrapped).
+  - **Upgrades cheaper**: the hull **500** a level (15,000 for all 30),
+    the holds **1000** a level.
+  - **The Ark leaves a planet by itself only when it's clear**: every
+    creature and both crates delivered (it used to go once the creatures
+    were), and **never once the klaxon's sounded** (the rock first).
 
 ### 6.2 Resources
 
@@ -636,7 +652,7 @@ with progress where it counts. A new one is announced on the map
 | 2 | ACE | 50 pirates destroyed |
 | 3 | CHARTED | every sector visited |
 | 4 | TYCOON | 10,000 credits aboard |
-| 5 | REFIT | every upgrade (the hull to 200, the holds) |
+| 5 | REFIT | every upgrade (the hull to 250, the holds) |
 | 6 | RELIC | the relic brought to a port |
 | 7 | UNTOUCHED | an encounter cleared without a hit on the Ark |
 | 8 | SWEEP | every creature on a planet caught, nothing lost |
