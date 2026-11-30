@@ -1,12 +1,12 @@
 ; ===========================================================================
-; ROM banks. 272K SuperGame: bank 1 fixed at $4000, banks 2-16 switched in at
-; $8000 (write the bank - 2 to $8000), bank 17 fixed at $C000.
+; ROM banks. 144K SuperGame: bank 1 fixed at $4000, banks 2-8 switched in at
+; $8000 (write the bank - 2 to $8000), bank 9 fixed at $C000.
 ;
 ; What has to stay in a fixed bank: anything the NMI runs (the music player
 ; and its data, the sound effects), anything called while another bank is
-; in, and graphics (bank 17: MARIA reads them at any time).
+; in, and graphics (bank 9: MARIA reads them at any time).
 ;
-;   bank_in   A = bank (2-16): switch it in at $8000, and remember it
+;   bank_in   A = bank (2-8): switch it in at $8000, and remember it
 ; ===========================================================================
 
 BANK_SPACE = 2      ; deep space: space, fighter, pirates, vec, draw

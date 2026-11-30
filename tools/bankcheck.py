@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that no code in one switched bank calls into another.
 
-Banks 2-16 share $8000-$BFFF: only one is in at a time, so a JSR or JMP
+Banks 2-8 share $8000-$BFFF: only one is in at a time, so a JSR or JMP
 from a bank-3 file to a label defined in a bank-2 file lands in whatever
 bank-3 holds there. Which bank a file is in comes from the inline lines
 in src/cosmicarc.bas (after "bank N"; before any, bank 1). Fixed banks
@@ -24,7 +24,7 @@ for ln in bas:
     if m:
         file_bank[m.group(1)] = bank
 romk = next(int(m.group(1)) for m in (re.match(r"\s*set romsize\s+(\d+)k", l) for l in bas) if m)
-last = romk // 16          # the last bank, fixed at $C000 (272K: bank 17)
+last = romk // 16          # the last bank, fixed at $C000 (144K: bank 9)
 label_bank = {}
 for f, b in file_bank.items():
     p = ROOT / "src" / "asm" / f

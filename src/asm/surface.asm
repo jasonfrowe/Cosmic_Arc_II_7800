@@ -52,6 +52,14 @@ BEAM_MINY = 100     ; the beam works only with the shuttle this low or lower
 NEAR_X    = 28      ; a low shuttle this near across sets creatures off
 NEAR_Y    = 96      ;   (lower than this line)
 REACT_PCT = 192     ; ... and reacts this often in 256 (75%), decided each
+DODGE_PCT = 12      ; ... and there a frightened creature the beam's about
+                    ;   to take dodges it this often in 256 a line into the
+                    ;   band (to 192, 75%, at its foot): it darts away
+DODGE_T   = 16      ;   for this many frames at four steps a frame, out of
+                    ;   the beam's reach meanwhile, then turns back
+LOW_BAND  = 16      ; over the band's lowest lines (to PL_YMAX) the chance
+                    ;   climbs to all of them: right down on the ground was
+                    ;   the best way (the shortest lift), and too easy
                     ;   time the shuttle comes over (always was too hard)
 PL_STUNCD = 150     ; frames between stun pulses
 PL_STUNR  = 36      ; a pulse reaches this far across (and down)
@@ -236,8 +244,8 @@ df_cool   = $27BC   ; frames to the next pulse
 df_pulse  = $27BD   ; frames the pulse has left
 df_py     = $27BE   ; its line
 df_period = $27BF
-df_step   = $27D0   ; frames a line, this stage
-df_tick   = $27D1
+df_step   = $27D0   ; their speed, lines a frame x 256, this stage
+df_tick   = $27D1   ; (its fraction)
 st_state  = $27D2   ; the storm: 0 not yet, 1 the klaxon, 2 the rock, 3 over
 st_tm     = $27D3
 sr_xl     = $27D4   ; the rock: world x, lo hi fraction
@@ -255,8 +263,9 @@ ab_d      = $27DF   ; its frame: 0 up, 2 right, 6 left
 ab_held   = $27E0   ; the stick still held from the last shot
 sr_spdl   = $27E1   ; the rock's speed, this level
 sr_spdh   = $27E2
-cr_react  = $27E4   ; [NCR] the shuttle overhead: 0 not decided, 1 reacts,
-                    ;   2 lets it be (decided each time it comes over)
+cr_react  = $27E4   ; [NCR] the shuttle overhead: 0 not decided, else its
+                    ;   nerve, 1-255 (rolled each time it comes over:
+                    ;   pl_overhead)
 pl_busy   = $27E8   ; something's rising in the beam already
 pl_world  = $27F0   ; the world (0-5: its palette and name; the BASIC reads)
 NWORLD    = 6
@@ -504,7 +513,6 @@ pl_new_rs
     ldx gs_plevel
     lda pl_lvstep-1,x
     sta df_step
-    sta df_tick
     lda pl_lvper-1,x
     jmp pl_new_dp2
 pl_new_rt
@@ -516,8 +524,9 @@ pl_new_rt
 pl_new_s1
     lda #1
 pl_new_s2
+    tax                     ; (frames a line: its speed)
+    lda pl_stspd-1,x
     sta df_step
-    sta df_tick
     lda pl_t0               ; frames between pulses: DF_PERIOD1 - 15 a stage
     sta M_A
     lda #0
@@ -538,6 +547,8 @@ pl_new_dp
     lda #DF_PERIODMIN
 pl_new_dp2
     sta df_period
+    lda #0
+    sta df_tick
     clc
     adc #60
     sta df_cool
@@ -565,9 +576,11 @@ pl_new_w2
     lda #SFX_ARRIVE
     jmp sfx
 
-; a planet's guns by its level (1-5): frames a line, frames between pulses
-pl_lvstep  .byte 4, 4, 3, 3, 2
-pl_lvper   .byte 150, 135, 120, 110, 100
+; a planet's guns by its level (1-5): lines a frame x 256 (15, 15, 30, 45,
+; 60 lines a second), frames between pulses
+pl_lvstep  .byte 64, 64, 128, 192, 255
+pl_stspd   .byte 255, 128, 85, 64      ; (1-4 frames a line, as lines a frame)
+pl_lvper   .byte 150, 135, 120, 90, 60
 
 ; quarters of the planet (x 0-1023) for the creatures, lo and hi
 pl_spread  .byte $80, $40, $C0, $00
@@ -1744,6 +1757,10 @@ pl_cr_ground
 pl_cr_g1
     jsr pl_overhead
     bcc pl_cr_calm
+    lda pl_y                ; the shuttle right down on the ground: every
+    cmp #PL_YMAX-LOW_BAND   ;  kind dodges to and fro, turning about every
+    bcs pl_cr_rwalk         ;  few frames (as the walker; a hopper hops when
+                            ;  its timer runs out: it hops and hops), not off
     lda cr_t,x
     cmp #CK_WALK+1
     beq pl_cr_rwalk
@@ -1972,8 +1989,11 @@ pl_cr_r
     rts
 
 ; C = 1: creature X reacts: the shuttle is low (below NEAR_Y), flying,
-; within NEAR_X across of it (on the screen), and it's decided to (REACT_PCT
-; of the time, decided once each time the shuttle comes over)
+; within NEAR_X across of it (on the screen), and its nerve gives. Its
+; nerve (cr_react, 1-255) is rolled once each time the shuttle comes over;
+; it reacts if that's under the shuttle's menace: REACT_PCT, climbing over
+; the lowest LOW_BAND lines to 255. So coming lower can only set it off,
+; never calm it.
 pl_overhead
     lda pl_st
     cmp #PL_FLYING
@@ -1987,24 +2007,83 @@ pl_overhead
     jsr pl_beamoff
     cmp #NEAR_X
     bcs pl_oh_no
-    lda cr_react,x          ; overhead: react or not, decided once
+    lda cr_react,x          ; overhead: its nerve, rolled once
     bne pl_oh_dec
     lda M_RND
-    cmp #REACT_PCT
+    bne pl_oh_set
     lda #1
-    bcc pl_oh_set
-    lda #2
 pl_oh_set
     sta cr_react,x
 pl_oh_dec
-    cmp #1
-    bne pl_oh_c
+    lda pl_y                ; the menace by height
+    sec
+    sbc #PL_YMAX-LOW_BAND
+    bcc pl_oh_hi
+    asl
+    asl                     ; (4 a line: 0-64)
+    adc #REACT_PCT
+    bcc pl_oh_cmp
+    lda #255
+    bne pl_oh_cmp
+pl_oh_hi
+    lda #REACT_PCT
+pl_oh_cmp
+    cmp cr_react,x          ; reacts if its nerve is under the menace
+    beq pl_oh_c
+    bcc pl_oh_c
     sec
     rts
 pl_oh_no
     lda #0                  ; gone from overhead: decide afresh next time
     sta cr_react,x
 pl_oh_c
+    clc
+    rts
+
+; creature X (on the ground) and the beam about to take it, the shuttle in
+; the band's lowest LOW_BAND lines: C = 1, it's out of reach. Darting
+; already (cr_fast), it is; frightened (pl_overhead), it dodges DODGE_PCT a
+; line into the band in 256: it turns away from the shuttle and darts off
+; (DODGE_T frames, four steps a frame: the jink's two and cr_fast's two),
+; turning back a little after. Higher up, and the gliders (their bob), the
+; blinkers (they blink) and anything stunned: taken as ever.
+pl_dodge
+    lda pl_y
+    sec
+    sbc #PL_YMAX-LOW_BAND
+    bcc pl_dg_no
+    sta pl_t0               ; (lines into the band: 0-16)
+    lda cr_st,x
+    cmp #CS_GROUND
+    bne pl_dg_no
+    lda cr_t,x
+    cmp #CK_BLINK+1
+    beq pl_dg_no
+    lda cr_stun,x
+    bne pl_dg_no
+    lda cr_fast,x           ; darting: out of reach
+    bne pl_dg_yes
+    jsr pl_overhead         ; frightened?
+    bcc pl_dg_no
+    lda pl_t0               ; the chance: DODGE_PCT a line
+    asl
+    asl
+    sta pl_t0               ; (x 4)
+    asl                     ; (x 8)
+    adc pl_t0               ; (x 12 = DODGE_PCT)
+    sta pl_t0
+    lda M_RND
+    cmp pl_t0
+    bcs pl_dg_no
+    jsr pl_away             ; it dodges
+    lda #DODGE_T
+    sta cr_fast,x
+    lda #DODGE_T+4          ; (the jink's turn timer: not before it's clear)
+    sta cr_tm,x
+pl_dg_yes
+    sec
+    rts
+pl_dg_no
     clc
     rts
 
@@ -2080,12 +2159,13 @@ pl_ck_n
 ; No bullets: you dodge it (by height), and time the beam between pulses.
 pl_defense
     ; the guns' height: a steady sweep, end to end (the player can read it),
-    ; a line every df_step frames, pausing DF_DWELL steps at each end. (No
+    ; df_step / 256 lines a frame, pausing DF_DWELL steps at each end. (No
     ; safe line: the sweep covers the band, the pulses come at random gaps.)
-    dec df_tick
-    bne pl_df_f
-    lda df_step
+    lda df_tick
+    clc
+    adc df_step
     sta df_tick
+    bcc pl_df_f
     lda df_wait
     beq pl_df_mv
     dec df_wait
@@ -2416,7 +2496,12 @@ pl_bw_c5
     jmp pl_bw_cn
 pl_bw_take
     lda pl_busy             ; one at a time: it walks on past
-    beq pl_bw_tk
+    beq pl_bw_tk0
+    jmp pl_bw_cn
+pl_bw_tk0
+    jsr pl_dodge            ; the shuttle low: it may dodge the beam
+    ldx pl_i
+    bcc pl_bw_tk
     jmp pl_bw_cn
 pl_bw_tk
     jsr pt_holdfree         ; no room aboard (creatures take holds): it

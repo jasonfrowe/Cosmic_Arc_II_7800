@@ -5,12 +5,13 @@
   rem  (src/asm). See docs/DESIGN.md and docs/ENGINE.md.
   rem ======================================================================
 
-  rem 272K SuperGame (as Atari Gamma Force): bank 1 fixed at $4000 (the
-  rem game), banks 2-16 switched in at $8000 (sta $8000 with bank - 2),
-  rem the last bank (17) fixed at $C000 (graphics).
+  rem 144K SuperGame: bank 1 fixed at $4000 (the game, the music), banks
+  rem 2-8 switched in at $8000 (sta $8000 with bank - 2), the last bank (9)
+  rem fixed at $C000 (graphics). (It was 272K, as Atari Gamma Force: banks
+  rem 7-16 were never used.)
   rem tools/a78header.py then adds the second POKEY ($0440) and the math
   rem unit ("ACM") to the header.
-  set romsize 272k
+  set romsize 144k
   rem 16-line zones: a zone's display list has room for 31 objects, and a
   rem 16-line sprite touches 2 zones, not 3 (8-line zones overflowed in busy
   rem waves and wrecked the zone below). zoneprotection drops what won't fit.
@@ -292,7 +293,7 @@ end
   rem ======================================================================
   rem The Ark lost: it breaks up, and the escape pod (the saucer) drops from
   rem its bay and races away (a nod to the 2600 game's ending). Then home in
-  rem a new Ark (sector.asm gx_lost: a tenth of the credits; the bank kept)
+  rem a new Ark (sector.asm gx_lost: a tenth of the credits, 3/4 of the upgrades; the bank kept)
 escape
   gosub drawstars
   esct = 0 : escx = 76 : escy = 104 : escv = 0 : escbx = 70 : escby = 88
@@ -658,8 +659,13 @@ end
   goto title
 
   rem ======================================================================
-  rem Runs every frame from 7800basic's NMI, off screen.
-userinterrupt
+  rem The music and the effects, every frame, from 7800basic's NMI at the top
+  rem of the visible screen. (Not userinterrupt, off screen: every plotsprite
+  rem waits for the off-screen time, so the drawing all happens there; the
+  rem music's busy frames, several voices' notes at once, pushed the drawing
+  rem past it and lost a frame. Here it runs while drawscreen waits for the
+  rem screen to start, before the game's next frame.)
+topscreenroutine
   asm
   jmp snd_tick
 end
@@ -672,6 +678,7 @@ end
   inline text.asm
   inline text40.asm
   inline sound.asm
+  inline music.asm
   inline sfx.asm
   inline savekey.asm
   inline save.asm
@@ -728,15 +735,16 @@ end
   inline port.asm
 
   rem ======================================================================
-  rem  Bank 5: the music (gen/music.asm, tools/music.py): sound.asm's player
-  rem  switches it in while it reads (in the NMI, in vblank)
+  rem  Bank 5: free. (It held the music, which the NMI's player switched in
+  rem  every frame: on the AstroCart every switch is a 16K copy, and while
+  rem  it runs the 6502's reads of $8000-$BFFF come from PSRAM. The music
+  rem  is in bank 1 now, so play switches no banks.)
   rem ======================================================================
   bank 5
   rem signature, read at $8000 by hwtest.asm
   asm
   .byte "CA",5
 end
-  inline music.asm
 
   rem ======================================================================
   rem  Bank 6: the achievements' screen (achieve.asm), and its own copy of
@@ -771,59 +779,11 @@ end
   .byte "CA",8
 end
 
-  bank 9
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",9
-end
-
-  bank 10
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",10
-end
-
-  bank 11
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",11
-end
-
-  bank 12
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",12
-end
-
-  bank 13
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",13
-end
-
-  bank 14
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",14
-end
-
-  bank 15
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",15
-end
-
-  bank 16
-  rem signature, read at $8000 by hwtest.asm
-  asm
-  .byte "CA",16
-end
-
   rem ======================================================================
   rem  The last bank: graphics (MARIA reads them from here at any time).
   rem  tools/gfx.py makes them; colors 0-3 are the PNG's indexes 0-3.
   rem ======================================================================
-  bank 17
+  bank 9
   incgraphic gfx/font.png 160A 0 1 2 3
   rem (frame groups must stay contiguous in one block: tools/gfxcheck.py;
   rem the creatures straight after the font, which takes 180 of a line's 256)

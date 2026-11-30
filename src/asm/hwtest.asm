@@ -264,7 +264,7 @@ hw_t_math_f
     jmp hw_status
 
 ; ---------------------------------------------------------------------------
-; banks 2-16: each starts with "CA" and its number (cosmicarc.bas)
+; banks 2-8: each starts with "CA" and its number (cosmicarc.bas)
 hw_t_banks
     lda #0
     sta hw_banks
@@ -286,7 +286,7 @@ hw_t_banks_bad
     inc hw_banks
 hw_t_banks_ok
     inx
-    cpx #15
+    cpx #7
     bne hw_t_banks_b
     lda cur_bank            ; put back the bank that was in
     jsr bank_in

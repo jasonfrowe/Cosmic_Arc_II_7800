@@ -780,9 +780,9 @@ gx_pp_r
     rts
 
 ; The Ark's lost, the escape pod home (the BASIC's escape scene): home
-; again in a new Ark, as at the start (fuel, energy, no upgrades, the holds
-; and the bays empty), with a tenth of the credits. Kept: the bank, the
-; chart, the achievements, the galaxy's ports and planets as they are.
+; again in a new Ark (energy full, the holds and the bays empty), with a
+; tenth of the credits and about three in four of the upgrades (gx_salv).
+; Kept: the bank, the chart, the achievements, the galaxy's ports and planets as they are.
 gx_lost
     lda #0
     sta gs_sec
@@ -790,8 +790,6 @@ gx_lost
     sta gs_ore
     sta gs_org
     sta gs_eqp
-    sta gs_ulas
-    sta gs_uhold
     ldx #5
 gx_ls_k
     sta gs_stasis,x
@@ -804,6 +802,12 @@ gx_ls_k
     lda #0
     sta gs_relst
 gx_ls_r
+    lda gs_ulas             ; the upgrades salvaged
+    jsr gx_salv
+    sta gs_ulas
+    lda gs_uhold
+    jsr gx_salv
+    sta gs_uhold
     jsr en_setmax
     lda sp_enmax
     sta sp_energy
@@ -818,6 +822,23 @@ gx_ls_c
     sta gs_msg
     lda #AC_POD
     jmp ac_set
+
+; A upgrades: A = those left after the Ark's lost. A quarter go, what's
+; left over rounded by chance: (A + 0-3) / 4 of them (4: always 1; 1: one
+; time in four; 30: 7 or 8)
+gx_salv
+    sta sv_t0
+    lda M_RND
+    and #3
+    clc
+    adc sv_t0
+    lsr
+    lsr
+    sta sv_t1
+    lda sv_t0
+    sec
+    sbc sv_t1
+    rts
 
 ; sector X's planet's level (A, 1-5): by its number (near home low, the
 ; rim high: harder, rarer creatures), one less if it's an easy one (bit 5 of

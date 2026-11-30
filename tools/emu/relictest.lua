@@ -1,7 +1,7 @@
 -- Relic test: New Game; home made a barren planet with the relic: RELIC
 -- SIGNAL on the sector view, and it can still be landed on; on the planet
 -- the relic's there (one creature); carried, a quarter speed across; docked,
--- it's aboard; at a port, 2000 credits; RELIC earned. tools/test_relic.sh
+-- it's aboard; at a port, 5000 credits; RELIC earned. tools/test_relic.sh
 local fields = {}
 for tag, port in pairs(manager:machine():ioport().ports) do
   for name, field in pairs(port.fields) do fields[name] = field end
@@ -42,7 +42,7 @@ step(120, nil, function() local m = mem()
   m:write_u8(0x2680, 1 | (2 << 2)); m:write_u8(0x22FB, 0); m:write_u8(0x27F7, 1); c0 = credits() end)  -- home: a port again
 step(40, "P1 Button 1", nil)                                   -- dock
 step(10, nil, function() local m = mem()
-  check("the port pays 2000", credits() - c0 == 2000 and m:read_u8(0x25FB) == 2, string.format("+%d, state %d", credits() - c0, m:read_u8(0x25FB)))
+  check("the port pays 5000", credits() - c0 == 5000 and m:read_u8(0x25FB) == 2, string.format("+%d, state %d", credits() - c0, m:read_u8(0x25FB)))
   if snap then manager:machine().screens[":screen"]:snapshot() end
   m:write_u8(0x22FB, 3); m:write_u8(0x27F7, 1) end)             -- LEAVE PORT (commodities: line 3)
 step(40, "P1 Button 1", nil)

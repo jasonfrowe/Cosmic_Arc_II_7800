@@ -9,9 +9,10 @@
 ;   voice 5  hats      POKEY 2 channel 4 (drum macros)
 ;   effects            TIA channels 0 and 1
 ;
-; The music's data is in bank 5 (MUS_BANK: gen/music.asm): the player
-; switches it in while it reads, and puts the caller's back (cur_bank). The
-; NMI runs in vblank, when MARIA isn't reading a bank's graphics.
+; The music's data (gen/music.asm) is in bank 1, fixed: the player switches
+; no banks. (It was in bank 5, switched in and out in every NMI: two 16K
+; copies a frame on the AstroCart, with the game's own code read from PSRAM
+; meanwhile.)
 ;
 ; Music data (gen/music.asm, from tools/music.py), per voice a stream:
 ;   $00-$7F n d   note n (plus the voice's transpose) for d frames
@@ -20,7 +21,8 @@
 ;   $82 lo hi     jump      $83 lo hi   call (one level)   $84 return
 ;   $85 t         transpose $86         end of the voice
 ; A song: speed (frames a sixteenth), voice mask, six stream addresses.
-; Runs in the NMI (snd_tick, from 7800basic's userinterrupt), in vblank.
+; Runs in the NMI (snd_tick, from 7800basic's topscreenroutine), at the top of
+; the visible screen: off screen is the drawing's (docs/ENGINE.md).
 ;
 ; From Super Mega Pinball 7800 (src/sound.asm). Zero page $B0-$B5 is in
 ; 7800basic's tracker block, unused here (the game has its own player).
@@ -54,8 +56,6 @@ musp    = $B0   ; 2
 musq    = $B2   ; 2
 mtmp    = $B4
 mtmp2   = $B5
-
-MUS_BANK  = 5
 
 mus_on    = $2500
 mus_speed = $2501
@@ -108,24 +108,11 @@ mus_silence_s
     sta PKB_AUDCTL
     rts
 
-; the music's bank in at $8000 (for reading it), and the caller's back
-mus_bankin
-    lda #MUS_BANK-2
-    sta $8000
-    rts
-mus_bankout
-    lda cur_bank
-    sec
-    sbc #2
-    sta $8000
-    rts
-
 ; mus_play: song A
 mus_play
     tax
     lda #0
     sta mus_on              ; keep the NMI out
-    jsr mus_bankin
     lda song_lo,x
     sta musp
     lda song_hi,x
@@ -157,7 +144,6 @@ mus_play_v
     inx
     cpx #6
     bne mus_play_v
-    jsr mus_bankout
     jsr mus_silence
     lda #1
     sta mus_on
@@ -172,7 +158,6 @@ snd_tick
     bne snd_tick_go
     rts
 snd_tick_go
-    jsr mus_bankin
     ldx #5
 snd_tick_voice
     lda m_done,x
@@ -300,8 +285,7 @@ snd_tick_next
     bmi snd_tick_out
     jmp snd_tick_voice
 snd_tick_out
-    jsr mus_output
-    jmp mus_bankout
+    jmp mus_output
 
 snd_tick_adv
     clc

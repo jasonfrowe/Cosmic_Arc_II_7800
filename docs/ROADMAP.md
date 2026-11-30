@@ -121,6 +121,15 @@ then link them together.
 - [x] Gunships park on their own side, soon after coming in (they crossed the screen over the Ark); `test_gunship.sh`
 - [x] Blinkers rare: one, on one level 4-5 planet in ten; level 5's band burrowers and gliders
 - [x] README and manual brought up to date
+- [x] The music into bank 1: the NMI switched banks twice a frame (on the AstroCart, two 16K copies with the code read from PSRAM meanwhile; rare crashes in waves). Play now switches no banks
+- [x] 144K, not 272K (banks 7-16 were empty): banks 5, 7, 8 free
+- [x] Creatures take fright more often with the shuttle low: 75%, climbing to all of them over the band's lowest 16 lines, and there they dodge to and fro (not run off), and often dodge the beam (to 75% at the band's foot); `test_nerve.sh`
+- [x] The music and effects in `topscreenroutine`, not `userinterrupt`: the off-screen time is the drawing's, and the music's busy frames lost a frame now and then (the drawing now ends by line 27; ~40 is too late)
+
+## Playtest round (2026-11-30)
+- [x] The relic pays 5000
+- [x] The Ark lost: about three in four of the hull and hold upgrades kept (`gx_salv`; `test_pod.sh`)
+- [x] The guns' sweep on level 3 and 4 planets half as fast again (30 and 45 lines a second; fractional speeds)
 
 ## After 1.0
 ### M7: Full game

@@ -370,10 +370,11 @@ ground scrolls under it.
 | The beam | either button, with the shuttle low (line 104 or lower, as the RP6502 lander beams near the surface): **the shuttle stops dead**. A creature whose middle is within 5 px rises half a line a frame and **struggles**: a pixel across every 8 frames, dropping if it gets more than 5 px out. In testing, 70-85% of creatures in the beam were caught. Crates rise a quarter line a frame and halve the climb. |
 | Creatures | 2-4 a planet. **None ever hides.** A low shuttle overhead (within 28 px, below line 96) sets them off: walker turns about at random and hurries, hopper jumps away, runner sprints, dodger dashes away; the glider (bobbing between lines 112 and 144) hurries; the skitterer is always quick and twitchy |
 | The defences | **as in Cosmic Arc (RP6502): a pulse to dodge, no bullets.** A tower every 128 px (one always in view); every gun moves as one, up and down between lines 100 and 146, **at a pace that rises with the level** (as Cosmic Arc's: the level goes up only when every creature on a planet is caught): level 0 a line every 4 frames and a pulse every 2.5 s; each level a frame a line faster (to 1) and 0.25 s sooner (to 0.75 s). (The RP6502 game: 4 to 1, 120 to 30 frames; ours starts gentler.) Before each pulse the guns flash (24 frames' warning), then a pulse crosses the whole screen at their height for 6 frames. **A shuttle it touches is destroyed**: its cargo falls, the Ark loses 12, and launches another 2.5 s later. Above the guns' range (the shuttle flies up to line 80) is safe, but the beam only works low: catching is timing the beam between pulses |
-| Creatures react | to the shuttle overhead 75% of the time (decided each time it comes over): always was near impossible for the gliders |
+| Creatures react | to the shuttle overhead 75% of the time: always was near impossible for the gliders. Over the band's lowest 16 lines (132-148) the chance climbs to all of them (2026-11-28: hugging the ground for the shortest lift was the best way, and too easy). A creature's nerve is rolled once each time the shuttle comes over and the threshold falls with the shuttle, so coming lower can only set it off, never calm it (`pl_overhead`, `LOW_BAND`). There, every kind dodges to and fro (as the walker: turning about every 4-19 frames, at twice its pace; a hopper hops and hops) instead of running off, as the gliders' bob in and out of a low beam (`test_nerve.sh`) |
 | Docking | push up, or up and across (passing at speed), in the Ark's doorway (±8 px) within 16 lines of the ceiling: it flies itself in. Straight after coming out, straight up goes right back in; up and across (flying away) doesn't dock until the shuttle has left the doorway or dropped 20 lines |
-| The guns' sweep | steady and predictable: end to end over the whole band (pulses at 100-148), pausing a moment at each end (so the ends are covered as often as the middle). Only the pulses' timing is random: 1/2 to 3/2 the level's period apart, so no line is safe to camp on |
+| The guns' sweep | steady and predictable: end to end over the whole band (pulses at 100-148), pausing a moment at each end (so the ends are covered as often as the middle). Only the pulses' timing is random: 1/2 to 3/2 the level's period apart, so no line is safe to camp on **By planet level (2026-11-30): 15, 15, 30, 45, 60 lines a second** (`pl_lvstep`, lines a frame x 256; levels 3 and 4 were 20 and 30, too slow) |
 | The beam | one thing at a time: while a crate or creature rises, others pass by. Solid, its colour cycled by palette (as the RP6502 game) |
+| Dodging the beam | (2026-11-28) the shuttle in the band's lowest 16 lines, a frightened creature on the ground the beam's about to take may dodge it: 12 in 256 a line into the band (to 75% at line 148). It turns away and darts off (16 frames, four steps a frame, out of the beam's reach meanwhile), then jinks back. Not the gliders (their bob does it), the blinkers (they blink) or the stunned (`pl_dodge`). Holding the beam on one spot (`test_nerve.sh`; 40 tries each): line 110 all caught at once; line 140 37 caught, most at once; line 148 only 18 within 10 s. So: low, the lift is short but they won't come; higher, they come, but the lift is long and the guns sweep the band |
 | All caught | every creature delivered and both crates (ore, the relic), the klaxon not yet sounded: PLANET CLEAR, the Ark leaves; 1,000 points if none was shot, the next level. Something left behind: leave early (button 2) or wait out the storm. Once the klaxon's gone, only the rock ends the planet |
 
 (Earlier versions had a stun pulse, burrowers and blinkers that hid (it read
@@ -513,8 +514,10 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
 - **The escape pod**: the Ark's energy gone (in deep space or on a
   planet), it breaks up and the saucer drops from its bay and races away
   (a nod to the 2600 game's ending). Fire: home in a new Ark (sector 1;
-  fuel 20, energy full, no upgrades, the holds and the kept specimens
-  lost) with **a tenth of the credits**. Kept: the bank, the chart, the
+  energy full, the holds and the kept specimens lost) with **a tenth of
+  the credits** and, since 2026-11-30, **about three in four of the hull and
+  hold upgrades** (each: a quarter go, the remainder by chance; of 4, always
+  1: `gx_salv`; losing them all was too harsh). Kept: the bank, the chart, the
   achievements, the galaxy as it is. `tools/test_pod.sh`.
 - **The relic**: on one outer-rim planet (`gs_relic`, chosen with the
   galaxy). Every port's commodities tab carries a rumour (STRANGE READINGS
@@ -523,7 +526,7 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
   last crate, shimmering in the beam's colours; it rises half as fast in
   the beam, and carried it's **a quarter speed across and a quarter going
   up**. Docked, it's aboard (RELIC ABOARD; lost with the Ark); the next
-  port pays 2000 for it, and RELIC is earned. `tools/test_relic.sh`.
+  port pays 5000 for it (2000 until 2026-11-30), and RELIC is earned. `tools/test_relic.sh`.
 - Port messages show on row 11 (in place of the help) while they last.
 - **Planet levels 1-5** (`gx_plevel`): by the sector's number (its
   distance from home): safe space 1; sectors 11-16 level 2, 17-28 level
@@ -686,7 +689,9 @@ template.
 
 - **SuperGame bank switching from day one**, starting at 272K as in Gamma
   Force: a fixed bank at $4000, 16K banks switched at $8000, the last bank
-  fixed at $C000.
+  fixed at $C000. **144K since 1.0** (9 banks: 7-16 were never used). Play
+  itself switches no banks: anything the NMI reads lives in a fixed bank
+  (on the AstroCart each switch is a 16K copy, ENGINE.md).
 - The modes don't overlap, so **each mode gets its own bank(s)**, and a
   mode change is a bank switch plus a screen rebuild:
 

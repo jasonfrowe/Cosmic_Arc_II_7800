@@ -47,24 +47,33 @@ doesn't need it.
 
 ## Cartridge
 
-272K SuperGame, the same layout as Atari Gamma Force (cart type `$044A`: the
-mapper is `a78_p450_ta` in the emulator):
+144K SuperGame: 9 banks of 16K, bank 1 fixed at $4000 (cart type `$044A`: the
+mapper is `a78_p450_ta` in the emulator; the AstroCart's menu sets mask 7, add
+1). It was 272K, as Atari Gamma Force, until 2026-11-28: banks 7-16 were never
+used.
 
 | Bank | Where | Holds |
 |---|---|---|
-| 1 | $4000, fixed | the BASIC (game flow, the escape scene), banks.asm, text, text40 (the 40-column screens' rows and helpers; the achievements' checks), the sound player, effects, the SaveKey, saved voyages (save.asm), the hardware check |
+| 1 | $4000, fixed | the BASIC (game flow, the escape scene), banks.asm, text, text40 (the 40-column screens' rows and helpers; the achievements' checks), the sound player and the music (gen/music.asm), effects, the SaveKey, saved voyages (save.asm), the hardware check |
 | 2 | $8000, switched | deep space: space, fighter, pirates, vec, draw |
 | 3 | $8000, switched | the planet: surface.asm and its map (MARIA reads the map as it draws) |
 | 4 | $8000, switched | the map: sector.asm; the 40-column font at $A000; port.asm (the build's "bytes left" counts only after port.asm: about 4.7K more is free before the font) |
-| 5 | $8000, switched | the music (gen/music.asm) |
+| 5 | $8000, switched | free (it held the music: see below) |
 | 6 | $8000, switched | the close-up chart and the achievements (achieve.asm), the voyage screen (voyages.asm); a copy of the 40-column font at $A000 (`font320b.asm`) |
-| 7-16 | $8000, switched | to come |
-| 17 | $C000, fixed | graphics (MARIA reads them at any time), 7800basic's runtime |
+| 7-8 | $8000, switched | free |
+| 9 | $C000, fixed | graphics (MARIA reads them at any time), 7800basic's runtime |
 
 `bank_in` (`banks.asm`, A = bank) switches a bank in (`sta $8000` with the
 bank - 2) and remembers it in `cur_bank`. Bank 2 goes in at boot and stays in,
 because the BASIC calls deep space straight (`sp_new`, `sp_frame`, `sp_draw`). The
 hardware check switches every bank through, then puts `cur_bank` back.
+**Play switches no banks:** `bank_in` runs only at a change of mode (the map,
+a wave, a planet, the achievements). The music was in bank 5 and the NMI's
+player switched it in and out every frame. On the AstroCart a switch is a 16K
+copy from PSRAM into block RAM (243 us), and while it runs the 6502's reads of
+$8000-$BFFF are answered from PSRAM: two copies a frame put the game's own
+code on that path about 3% of the time, and rare crashes in waves on the cart
+followed. Keep anything the NMI reads in a fixed bank.
 What must stay in a fixed bank: anything the NMI runs (the music player, its
 data, the effects), anything called while another bank is in (`mu_switch`,
 `sfx`), and graphics. Each switched bank still starts with its "CA", n
@@ -106,7 +115,8 @@ Header (`tools/a78header.py` over what 7800basic writes):
 | effects | TIA channels 0, 1 | `sfx` with an `SFX_` id |
 
 `mus_play` (A = song) starts a song; `snd_tick` runs from 7800basic's
-`userinterrupt` every frame. `mus_mask` (bits 0-3) mutes voices. The
+`topscreenroutine` every frame (the NMI at the top of the visible screen,
+while `drawscreen` waits for it: see the frame's budget below). `mus_mask` (bits 0-3) mutes voices. The
 songs and effects are written in `tools/music.py`.
 
 ## The map's screens (320A)
@@ -244,7 +254,7 @@ tools/test_port.sh     # a starport: trading (stock prices), bounties (glut), th
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures
 tools/test_pod.sh      # the Ark lost: the escape scene, home in a new Ark, a
-                       # tenth of the credits, the bank kept
+                       # tenth of the credits, 3/4 of the upgrades, the bank kept
 tools/test_ach.sh      # achievements earned and announced; their screen (bank 6)
 tools/test_relic.sh    # the relic: signal, landing, heavy, aboard, paid for, RELIC
 tools/test_level.sh    # planet levels: L5 far out (rare kinds), L1 at home (common)
@@ -293,12 +303,26 @@ the beam. The emulator doesn't limit DMA, so it doesn't show this. The ground is
 now one row (zone 10), zone 9 has only sprites, and the creatures are drawn first.
 Keep wide character rows out of zones full of sprites.
 
+**The frame's budget is the off-screen time.** Every `plotsprite`,
+`plotchars` and `plotmap` waits until the visible screen is over
+(`plotspritewait`), so a loop's logic runs while the screen is drawn (with
+time to spare) and all its drawing runs off screen, which must be done
+before the next screen starts or `drawscreen` waits a frame. On the planet,
+hovering low, the drawing ends at about line 29 and line ~40 is too late.
+The music ran in `userinterrupt`, the off-screen NMI, and its busy frames
+(several voices' notes at once: +400 instructions) lost a frame now and
+then (`test_defense` caught one, 2026-11-28). It runs in
+`topscreenroutine` now, and the drawing ends by line 27 at the latest.
+To measure: MAME's debugger, `bp <drawscreen>,1,{logerror "%d\n",beamy; g}`
+with `-debug -debugger none -debugscript FILE -log` (numbers there are hex
+unless written `#3086`).
+
 **Frame time:** the planet loop sits close to a frame. Each `plotsprite` is a few
 hundred cycles, and 8 scanner dots and a fourth tower segment pushed it to 30
 fps. Things that never move (the towers' and the Ark's scanner marks) are
 characters in the scanner's line instead.
 
-**Graphics space:** bank 17's main area is full (0 bytes). In 16-line zones the
+**Graphics space:** bank 9's main area is full (0 bytes). In 16-line zones the
 graphics share 256-byte-wide rows: the font with its terrain glyphs (144 bytes)
 and every sprite so far. Later graphics should go into the bank of the mode that uses
 them, which is in while MARIA draws them.
