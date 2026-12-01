@@ -123,8 +123,10 @@ saving. The galaxy itself is rebuilt from the seed on Continue.
   60%, +25% into a nebula), and **leaving a planet or a port** (the
   sector's odds). An encounter's **strength is the jumps back to safe
   space** (following the warps, one-way ones too): the wave is that many,
-  +0-1, at least 1, at most 10 (each sector's count is worked out with the
-  galaxy). Out of fuel: adrift to a random neighbour, an encounter for sure.
+  +0-1, at least 1, at most 6 (10 until 2026-11-30: 6 is hard enough);
+  **sectors 62-64 are always wave 7** (`WV_TOP`, by the number: nothing
+  saved). (Each sector's count is worked out with the
+  galaxy.) Out of fuel: adrift to a random neighbour, an encounter for sure.
   After an encounter or a planet, back to the map.
 - **Star chart**: what's been seen (visited, and their neighbours as `?`),
   the visited sectors' warps as lines; the Ark's sector marked.
@@ -661,7 +663,7 @@ with progress where it counts. A new one is announced on the map
 | 8 | SWEEP | every creature on a planet caught, nothing lost |
 | 9 | STORMS | 5 storm rocks shot down |
 | 10 | FAR SHORE | sector 64 reached |
-| 11 | DEEP RAID | a wave-10 encounter survived |
+| 11 | DEEP RAID | a wave-7 encounter survived (sectors 62-64; wave 10 until 2026-11-30) |
 | 12 | MERCHANT | 50 goods sold at ports |
 | 13 | BANKER | 5,000 in the bank |
 | 14 | LOADED | 20 holds full |

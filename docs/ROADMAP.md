@@ -130,6 +130,7 @@ then link them together.
 - [x] The relic pays 5000
 - [x] The Ark lost: about three in four of the hull and hold upgrades kept (`gx_salv`; `test_pod.sh`)
 - [x] The guns' sweep on level 3 and 4 planets half as fast again (30 and 45 lines a second; fractional speeds)
+- [x] Encounters no harder than wave 6, but wave 7 in sectors 62-64; DEEP RAID at wave 7 (it was given from wave 9, not 10: off by one); saves unaffected
 
 ## After 1.0
 ### M7: Full game

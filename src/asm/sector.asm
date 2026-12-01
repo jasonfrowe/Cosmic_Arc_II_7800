@@ -23,6 +23,9 @@
 ; ===========================================================================
 
 BANK_MAP  = 4
+WV_MAX    = 6       ; the hardest wave (encounters)
+WV_TOP    = 7       ; ... but in the last WV_TOPN sectors, always this
+WV_TOPN   = 3       ;   (DEEP RAID: text40.asm)
 
 ; ---- game state (the hardware check's RAM: free once a game's begun) ----
 gs_sec    = $2590   ; the Ark's sector (0-63, shown 1-64)
@@ -1622,7 +1625,9 @@ sv_wp_none
     jmp sfx
 ; An encounter at sector A? (sv_t3: extra odds, %.) Its odds by the tier
 ; (+25% in a nebula), its strength by the jumps back to safe space: the wave
-; is that many, +0-1 (at least 1, at most 10). C = 1: there is one (sp_wave
+; is that many, +0-1 (at least 1, at most WV_MAX); the last WV_TOPN sectors,
+; the farthest from home, always WV_TOP (by the number, not saved: an old
+; voyage has them too). C = 1: there is one (sp_wave
 ; set, gs_go = 1: the BASIC goes to deep space).
 sv_encroll
     tax
@@ -1663,9 +1668,14 @@ sv_er_nn
     sec
     sbc #1
 sv_er_w
-    cmp #10
+    cmp #WV_MAX
+    bcc sv_er_w1
+    lda #WV_MAX-1
+sv_er_w1
+    ldx sv_t4
+    cpx #64-WV_TOPN
     bcc sv_er_w2
-    lda #9
+    lda #WV_TOP-1
 sv_er_w2
     sta sp_wave
     jsr sv_wavebcd

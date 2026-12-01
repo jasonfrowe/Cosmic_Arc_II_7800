@@ -1082,7 +1082,7 @@ sp_w_fd
     jmp sp_w_r
 sp_w_r_far919
     ; wave clear (CLEAR_PAY energy: none for now). An encounter from the
-    ; map: not a scratch, UNTOUCHED; wave 10 or more, DEEP RAID
+    ; map: not a scratch, UNTOUCHED; wave WV_TOP (7), DEEP RAID
     lda gs_test
     bne sp_w_ac
     lda ac_hit
@@ -1091,7 +1091,7 @@ sp_w_r_far919
     jsr ac_set
 sp_w_ac1
     lda sp_wave
-    cmp #9
+    cmp #WV_TOP
     bcc sp_w_ac
     lda #AC_RAID
     jsr ac_set
