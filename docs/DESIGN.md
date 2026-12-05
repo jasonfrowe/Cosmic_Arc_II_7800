@@ -9,7 +9,7 @@ TradeWars 2002: a galaxy of connected sectors, ports with buy/sell
 classes, fuel, cargo and upgrades.
 
 > Status: design draft. The early decisions are recorded in [Decisions](#decisions).
-> Hardware reference: the AstroCart V4 FPGA design (`~/Software/FPGA/Atari7800_AstroCart_V4`).
+> Hardware reference: the AstroCart V4 FPGA design ([Atari_AstroCart_v4](https://github.com/jasonfrowe/Atari_AstroCart_v4)).
 
 ---
 

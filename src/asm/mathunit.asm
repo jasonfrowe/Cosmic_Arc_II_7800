@@ -2,7 +2,7 @@
 ; AstroCart math unit, version 2: register equates.
 ;
 ; The definition is docs/MATHUNIT.md in the AstroCart V4 repository
-; (~/Software/FPGA/Atari7800_AstroCart_V4); the a7800 fork's astromath.h
+; (https://github.com/jasonfrowe/Atari_AstroCart_v4); the a7800 fork's astromath.h
 ; matches it bit for bit. Little endian. Writes and reads are different
 ; registers at the same address. Results are ready on the next instruction.
 ; The unit answers only when the .a78 header has "ACM" at bytes 59-61

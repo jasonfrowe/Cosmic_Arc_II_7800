@@ -1,7 +1,7 @@
 # Cosmic Arc II: Alpha Ro Cluster (Atari 7800)
 
 The sequel to [Cosmic Arc for the RP6502](https://github.com/jasonfrowe/RP6502-Cosmic-Arc),
-for the Atari 7800 with the AstroCart (MathUnit + second POKEY).
+for the Atari 7800 with the [AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4) (MathUnit + second POKEY).
 
 *The Ark was built to save the galaxy. You found a more profitable use for it.*
 
@@ -72,7 +72,7 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
 
 ## Hardware
 
-- Atari 7800 + AstroCart (MathUnit at $0420-$043F, POKEYs at $0440 and $0450)
+- Atari 7800 + [AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4) (MathUnit at $0420-$043F, POKEYs at $0440 and $0450)
 - Two-button joystick (required)
 - SaveKey or AtariVox in port 2 for saved voyages (it uses $7400-$79FF);
   without one the game plays, unsaved
