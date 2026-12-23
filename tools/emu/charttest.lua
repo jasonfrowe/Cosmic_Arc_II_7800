@@ -49,6 +49,8 @@ step(30, "P1 Button 1", nil)                                     -- fire on a fa
 step(10, nil, function() local m = mem()
   check("a far cell: no warp", m:read_u8(0x2590) == 0 and m:read_u8(0x22FC) == 1 and m:read_u8(0x2592) == 0,
     string.format("sector %d, view %d", m:read_u8(0x2590), m:read_u8(0x22FC)))
+  -- (next door a port that's been visited: the longest the row gets)
+  m:write_u8(0x2680 + target, (m:read_u8(0x2680 + target) & 0xFC) | 1); m:write_u8(0x26C0 + target, m:read_u8(0x26C0 + target) | 3)
   local cell = m:read_u8(0x2640)
   m:write_u8(0x237E, cell & 15); m:write_u8(0x237F, cell >> 4); m:write_u8(0x27F7, 1)
   pressdir = d end)
@@ -56,7 +58,8 @@ step(30, nil, function() pressdir = nil end)                     -- (the stick, 
 step(10, nil, function() local m = mem()
   check("the cursor a cell over", m:read_u8(0x237E) == (tcell & 15) and m:read_u8(0x237F) == (tcell >> 4),
     string.format("%d,%d (want %d,%d)", m:read_u8(0x237E), m:read_u8(0x237F), tcell & 15, tcell >> 4))
-  check("the panel: FIRE: WARP", m:read_u8(0x2778 + 29) == CH("F") and m:read_u8(0x2778 + 35) == CH("W"))
+  check("the panel: FIRE: WARP", m:read_u8(0x2778 + 30) == CH("F") and m:read_u8(0x2778 + 36) == CH("W"))
+  check("a gap before it", m:read_u8(0x2778 + 29) == 0 and m:read_u8(0x2778 + 28) ~= 0)
   shot() end)
 step(30, "P1 Button 1", nil)                                     -- warp
 step(20, nil, function() local m = mem()

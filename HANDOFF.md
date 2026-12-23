@@ -36,10 +36,8 @@ A playtest, for the numbers (`jb_parcel`, `jb_spec` in `jobs.asm`; `qj_done` in
 `quest.asm`): the pay beside trading, the deadlines, how fast standing moves, Lady
 Zill's thefts, the favours, the lens's price. Is what to do next clear?
 
-Open questions, for the user:
-- Oma Brisk's first job can be a parcel to the outer rim, just after she's said to
-  look round first. Keep her first inside safe space?
-- The star chart's panel runs together in safe space: `PORT SSSFIRE: WARP`.
+Decided: Oma Brisk's first job can be a long one, just after she's said to look round
+first. Her offers change with every visit, so it stays as it is.
 
 ## The release
 1. Merge `quests` into `main` and push: that redeploys GitHub Pages.

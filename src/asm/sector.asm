@@ -2247,7 +2247,7 @@ ch_in_j
     jmp ch_blink
 ch_in_f
     ldx #9
-    lda #29
+    lda #30                 ; (to the edge: SAFE SPACE  PORT SSS ends at 28)
     jsr sv_at
     lda #P_GOLD
     jsr sv_pen

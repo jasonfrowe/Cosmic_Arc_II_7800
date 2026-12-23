@@ -140,7 +140,7 @@ elseif PART == "favours" then
       check("the blinker world", s == 13 and blk == 255 or s == 14 and blk < 64 and r(0x2680 + blk) & 3 == 2, blk) end)
     if s == 14 then                                              -- the cursor onto the blinkers; both halves of the flash
       step(4, nil, function() local c = r(0x2640 + r(0x23CD)); w(0x237E, c & 15); w(0x237F, c >> 4); w(0x27F7, 1); w(0x27F0, 0); note = "blinkers in " .. r(0x23CD) + 1 .. ", " end)
-      step(3, nil, function() check("its label", txt(9, 30) == "BLINKERS" or txt(9, 29) == "FIRE: WARP", txt(9, 1)); w(0x237F, r(0x237F) == 0 and 1 or 0); w(0x27F0, 2) end)
+      step(3, nil, function() check("its label", txt(9, 30) == "BLINKERS" or txt(9, 30) == "FIRE: WARP", txt(9, 1)); w(0x237F, r(0x237F) == 0 and 1 or 0); w(0x27F0, 2) end)
       step(1, nil, snap)
       step(3, nil, function() w(0x27F0, 18) end)
       step(1, nil, snap)
