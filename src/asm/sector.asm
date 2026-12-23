@@ -131,6 +131,7 @@ MSG_BARREN = 3
 MSG_POD   = 4
 MSG_LATE  = 6       ; (the job's: with its person's name; jobs.asm)
 MSG_JLOST = 7
+MSG_THIEF = 8       ; (Lady Zill's: jb_thmsg)
 MSG_ACH   = 5       ; (ACHIEVEMENT: its name; gs_achi)
 
 ; ---------------------------------------------------------------------------
@@ -1179,6 +1180,11 @@ sv_b_ms
     jsr sv_puts
     jmp sv_b_nm
 sv_b_mm
+    cmp #MSG_THIEF
+    bne sv_b_mt
+    jsr jb_thmsg
+    jmp sv_b_nm
+sv_b_mt
     ldx gs_msg
     lda sv_msglo-1,x
     pha
@@ -1691,6 +1697,17 @@ sv_encroll
     clc
     adc sv_t3
     sta sv_t3
+    cpy #0                  ; Lady Zill in a temper (POOR): 15% more, outside
+    beq sv_er_nz            ;  safe space
+    lda qs_stand+QS_ZILL
+    jsr qs_level
+    bne sv_er_nz
+    lda sv_t3
+    clc
+    adc #15
+    sta sv_t3
+sv_er_nz
+    ldx gs_dest
     lda gx_info,x
     and #3
     cmp #GT_NEBULA          ; nebulae: pirates hide in them

@@ -163,6 +163,10 @@ changes in its rows, and a node's lane down stays grey.
 - `words.asm` (bank 7) writes it, and does what the player asks (`qw_act`), in the
   same visit to the bank. `quest.asm` (bank 1) has what both need: `qs_move`
   (standing, and its news), `qj_done`, `qj_fail`, `qj_count`.
+- Amends are jobs with `JOB_FREE` set: no pay, no last day (`qj_due` holds `gs_kills`
+  when a pirate hunt was taken). `qj_done` comes back with C = 1 for them.
+- `jb_thief` runs as a port is left, before the voyage is saved. Lady Zill's grudge is
+  15 more in `sv_encroll`'s odds, outside safe space.
 - `jb_dock` settles a parcel before the voyage is saved on docking, then opens the
   TALK screen; `jb_late` is called at each warp, `jb_lost` by `gx_lost`.
 
@@ -232,8 +236,8 @@ bytes of a line; the creatures come straight after it.
 | $23FE, $2584, $2571 | text40.asm: achievements (hit this encounter/planet, the one announced, scratch) |
 | $2590-$259F | sector.asm: the voyage (sector, fuel, stardate, credits, seed; $259F the tests' flag) (the boot check's before a game) |
 | $2600-$26FF | sector.asm: the galaxy by sector (warps, cells, info, flags: visited, seen, jumps to safe space) (the boot check's before a game) |
-| $0140-$016F | quest.asm: the people at the ports: standing, the job in hand, who has no more work this era (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page). $016B-$016F: saved, free |
-| $0170-$01A2 | quest.asm, jobs.asm: the TALK screen's: the offer, the page and its news, the search's distances. $01A3 is free |
+| $0140-$016F | quest.asm: the people at the ports: standing, the job in hand, who has no more work this era (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page). $016C-$016F: saved, free |
+| $0170-$01A2 | quest.asm, jobs.asm: the TALK screen's: the offer, the page and its news, the search's distances. $01A3, $019F-$01A0: Lady Zill's theft, till its message is shown |
 | $23A0-$23CB | jobs.asm, quest.asm: scratch; the TALK screen's creatures (deep space's HUD text, written anew there) |
 | $22F0-$22F4 | quest.asm: the TALK screen's (the sector view's items, rebuilt) |
 | $1880-$1FFF | 7800basic's display lists (8-line zones, 192 lines) |
@@ -301,6 +305,8 @@ tools/test_talk.sh     # the TALK tab at all 11 ports: who, their words by stand
                        # the portrait, back to the next tab
 tools/test_jobs.sh     # what everyone offers, checked against a search of its own; taken,
                        # delivered, handed over, given up, late; standing (about 25 s)
+tools/test_amends.sh   # POOR standing's free jobs, each kind done; Lady Zill's thefts, and
+                       # the encounters while she's in a temper
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures
 tools/test_pod.sh      # the Ark lost: the escape scene, home in a new Ark, a

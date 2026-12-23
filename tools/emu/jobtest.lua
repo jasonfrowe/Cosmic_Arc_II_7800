@@ -58,7 +58,7 @@ local function offer(p) -- the offer's right?
   local lv = r(0x147 + p) < 4 and 0 or r(0x147 + p) < 14 and 1 or r(0x147 + p) < 24 and 2 or 3
   local st, here, d = r(O + ST), ports[p + 1], dists(ports[p + 1])
   local id = string.format("person %d, date %d, level %d: %s", p, date(), lv, dump(O))
-  if lv == 0 then check("POOR: no work", st == 0 and txt(9, 1):match("^NO WORK FOR YOU"), id .. txt(9, 1)); return end
+  if lv == 0 then check("POOR: only amends (test_amends.sh)", st & 0xC0 == 0x40, id .. txt(9, 1)); return end
   if st == 0 then check("an offer", false, id); return end
   offers = offers + 1
   local h, ty = st >= 128, st & 3

@@ -79,6 +79,10 @@ qw_job
 qw_j_o
     lda tk_lvl              ; none in hand: theirs, if they've one
     bne qw_j_o1
+    bit jo_st               ; (POOR: amends)
+    bvc qw_j_op
+    jmp qw_j_offer
+qw_j_op
     ldx #9
     lda #1
     jsr sv_at
@@ -120,6 +124,20 @@ qw_j_offer
     ldx #10
     lda #1
     jsr sv_at
+    bit jo_st               ; (amends)
+    bvc qw_j_pd
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_free-qw_s_0
+    jsr qw_say
+    lda jo_st
+    and #7
+    cmp #JOB_GIVE
+    beq qw_j_nh
+    ldx #qw_s_unpaid-qw_s_0
+    jsr qw_say
+    jmp qw_j_sz
+qw_j_pd
     clc                     ; by when
     lda gs_date
     adc jo_time
@@ -138,9 +156,12 @@ qw_j_offer
     jsr sv_bcd
     lda jo_pay+1
     jsr sv_bcd
+qw_j_sz
     lda jo_size
     beq qw_j_ns
     pha
+    lda #P_WHITE
+    jsr sv_pen
     lda #2
     jsr sv_skip
     pla
@@ -159,6 +180,18 @@ qw_j_ns
     jsr qw_say
 qw_j_nh
     lda tk_pg
+    cmp #4
+    bne qw_j_nm
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_nocred
+    ldx #>qw_s_nocred
+    jsr qw_line
+    rts
+qw_j_nm
     cmp #3
     bne qw_j_nr
     ldx #11
@@ -176,6 +209,15 @@ qw_j_nr
     jsr sv_at
     lda #P_GREY
     jsr sv_pen
+    lda jo_st
+    and #7
+    cmp #JOB_GIVE
+    bne qw_j_tk
+    lda #<qw_s_donate
+    ldx #>qw_s_donate
+    jsr qw_line
+    rts
+qw_j_tk
     lda #<qw_s_take
     ldx #>qw_s_take
     jsr qw_line
@@ -218,11 +260,20 @@ qw_jh_p
 qw_jh_b
     lda #2
     jsr sv_skip
+    bit qj_st
+    bvc qw_jh_d
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_am-qw_s_0
+    jsr qw_say
+    jmp qw_jh_h
+qw_jh_d
     lda qj_due
     sta sv_t0
     lda qj_due+1
     sta sv_t1
     jsr qw_by
+qw_jh_h
     ldx #11
     lda #1
     jsr sv_at
@@ -231,8 +282,15 @@ qw_jh_b
     bne qw_jh_ns
     lda #P_GOLD
     jsr sv_pen
+    bit qj_st               ; (amends: it costs nothing)
+    bvs qw_jh_sf
     lda #<qw_s_sure
     ldx #>qw_s_sure
+    jsr qw_line
+    rts
+qw_jh_sf
+    lda #<qw_s_sure2
+    ldx #>qw_s_sure2
     jsr qw_line
     rts
 qw_jh_ns
@@ -240,6 +298,15 @@ qw_jh_ns
     bcc qw_jh_g
     lda #P_GOLD
     jsr sv_pen
+    lda qj_st
+    and #3
+    cmp #JOB_HUNT
+    bne qw_jh_ha
+    lda #<qw_s_report
+    ldx #>qw_s_report
+    jsr qw_line
+    rts
+qw_jh_ha
     lda #<qw_s_hand
     ldx #>qw_s_hand
     jsr qw_line
@@ -273,7 +340,39 @@ qw_task
     jsr sv_pen
     ldy qn_a
     lda qj_st,y
-    and #3
+    and #7
+    cmp #JOB_HUNT
+    bne qw_t_nh
+    ldx #qw_s_destroy-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    ldy qn_a
+    lda qj_time,y
+    jsr tx_digit
+    jsr sv_putc
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_pir-qw_s_0
+    jmp qw_say
+qw_t_nh
+    cmp #JOB_GIVE
+    bne qw_t_ng
+    ldx #qw_s_give2-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    ldy qn_a
+    lda qj_pay,y
+    jsr sv_bcd
+    ldy qn_a
+    lda qj_pay+1,y
+    jsr sv_bcd
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_cred-qw_s_0
+    jmp qw_say
+qw_t_ng
     cmp #JOB_PARCEL
     bne qw_t_p_far278
     jmp qw_t_p
@@ -403,12 +502,14 @@ qw_n_l
     ldy tk_ph
     jmp sv_puts
 
-; C = 1: the job's specimens are all aboard, and its person's here
+; C = 1: the job's specimens are all aboard (its pirates all destroyed), and
+; its person's here
 qw_ready
     lda qj_st
+    beq qw_r_no
     and #3
-    cmp #JOB_SPEC
-    bne qw_r_no
+    cmp #JOB_PARCEL
+    beq qw_r_no
     lda qj_who
     cmp tk_who
     bne qw_r_no
@@ -432,8 +533,8 @@ qw_news
     tax
     jsr qw_say
     lda tk_ev
-    cmp #QE_GAVEUP
-    beq qw_nw_s
+    cmp #QE_GAVEUP          ; (or amends: unpaid)
+    bcs qw_nw_s
     lda qj_pay              ; (as it was)
     jsr sv_bcd
     lda qj_pay+1
@@ -486,7 +587,7 @@ qw_nw_d
     ldx #>qw_s_on
     jsr qw_line
     rts
-qw_evs    .byte qw_s_ev0-qw_s_0, qw_s_ev1-qw_s_0, qw_s_ev2-qw_s_0
+qw_evs    .byte qw_s_ev0-qw_s_0, qw_s_ev1-qw_s_0, qw_s_ev2-qw_s_0, qw_s_ev3-qw_s_0
 
 ; ---- what the player asked for (tk_act: 1 fire, 2 left) ----
 qw_act
@@ -521,6 +622,9 @@ qw_a_h
     lda #$FF
     jsr qj_done
     lda #QE_SPEC
+    bcc qw_a_sp
+    lda #QE_AMENDS
+qw_a_sp
     ldy #SFX_CLEAR
 qw_a_ev
     sta tk_ev
@@ -531,12 +635,23 @@ qw_a_ev
 qw_a_x
     rts
 qw_a_take
-    lda tk_lvl              ; the job taken: theirs to give, room for it
+    lda jo_st               ; the job taken: theirs to give, room for it
     beq qw_a_x
+    lda tk_lvl
+    bne qw_a_tp
+    bit jo_st               ; (POOR: only amends)
+    bvc qw_a_x
     lda jo_st
-    beq qw_a_x
+    and #7
+    cmp #JOB_GIVE
+    bne qw_a_tr
+    jmp qw_a_give
+qw_a_tp
+    bit jo_st               ; (amends made already)
+    bvs qw_a_x
     jsr qs_isshut
     bne qw_a_x
+qw_a_tr
     jsr pt_holdused
     clc
     adc jo_size
@@ -563,14 +678,60 @@ qw_a_tl
     lda gs_date+1
     adc #0
     sta qj_due+1
+    lda qj_st               ; (pirates: counted from now)
+    and #3
+    cmp #JOB_HUNT
+    bne qw_a_tk
+    lda gs_kills
+    sta qj_due
+    lda gs_kills+1
+    sta qj_due+1
+qw_a_tk
     lda #SFX_DELIVER
     jmp sfx
+; a donation: there and then
+qw_a_give
+    sed
+    sec
+    lda gs_cred+2
+    sbc jo_pay+1
+    sta sv_t2
+    lda gs_cred+1
+    sbc jo_pay
+    sta sv_t1
+    lda gs_cred
+    sbc #0
+    cld
+    bcs qw_a_gv
+    lda #4
+    sta tk_pg
+    lda #SFX_HIT
+    jmp sfx
+qw_a_gv
+    sta gs_cred
+    lda sv_t1
+    sta gs_cred+1
+    lda sv_t2
+    sta gs_cred+2
+    lda tk_who
+    sta qj_who
+    lda jo_st
+    sta qj_st
+    lda #$FF
+    jsr qj_done
+    lda #QE_AMENDS
+    ldy #SFX_CLEAR
+    jmp qw_a_ev
 qw_a_left
     lda tk_pg               ; left: give it up (asked twice)
     cmp #1
-    beq qw_a_x
+    bne qw_a_x_far728
+    jmp qw_a_x
+qw_a_x_far728
     ldx qj_st
-    beq qw_a_x
+    bne qw_a_x_far730
+    jmp qw_a_x
+qw_a_x_far730
     cmp #2
     beq qw_a_g
     lda #2
@@ -679,6 +840,17 @@ qw_s_for .byte ("F"-32)*2,("O"-32)*2,("R"-32)*2,0,$FF   ; 'FOR '
 qw_s_cred .byte 0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; ' CREDITS'
 qw_s_up .byte 0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("U"-32)*2,("P"-32)*2,(":"-32)*2,0,$FF   ; ' STANDING UP: '
 qw_s_down .byte 0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0,$FF   ; ' STANDING DOWN: '
+qw_s_ev3 .byte ("A"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("S"-32)*2,0,("M"-32)*2,("A"-32)*2,("D"-32)*2,("E"-32)*2,$FF   ; 'AMENDS MADE'
+qw_s_free .byte ("T"-32)*2,("O"-32)*2,0,("M"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,0,("A"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("S"-32)*2,$FF   ; 'TO MAKE AMENDS'
+qw_s_unpaid .byte (","-32)*2,0,("U"-32)*2,("N"-32)*2,("P"-32)*2,("A"-32)*2,("I"-32)*2,("D"-32)*2,$FF   ; ', UNPAID'
+qw_s_am .byte ("A"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("S"-32)*2,$FF   ; 'AMENDS'
+qw_s_destroy .byte ("D"-32)*2,("E"-32)*2,("S"-32)*2,("T"-32)*2,("R"-32)*2,("O"-32)*2,("Y"-32)*2,0,$FF   ; 'DESTROY '
+qw_s_pir .byte 0,("P"-32)*2,("I"-32)*2,("R"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,("S"-32)*2,$FF   ; ' PIRATES'
+qw_s_give2 .byte ("D"-32)*2,("O"-32)*2,("N"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,0,$FF   ; 'DONATE '
+ if . - qw_s_0 > 256
+ echo "words.asm: more than 256 bytes of short strings"
+ err
+ endif
 ; whole lines (qw_line)
 qw_l_0
 qw_s_take .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("T"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,0,("J"-32)*2,("O"-32)*2,("B"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: TAKE JOB   BUTTON 2: NEXT TAB'
@@ -690,3 +862,7 @@ qw_s_poor .byte ("N"-32)*2,("O"-32)*2,0,("W"-32)*2,("O"-32)*2,("R"-32)*2,("K"-32
 qw_s_none .byte ("N"-32)*2,("O"-32)*2,0,("W"-32)*2,("O"-32)*2,("R"-32)*2,("K"-32)*2,0,("N"-32)*2,("O"-32)*2,("W"-32)*2,("."-32)*2,0,("A"-32)*2,("S"-32)*2,("K"-32)*2,0,("A"-32)*2,("G"-32)*2,("A"-32)*2,("I"-32)*2,("N"-32)*2,0,("O"-32)*2,("N"-32)*2,0,$FF   ; 'NO WORK NOW. ASK AGAIN ON '
 qw_s_on .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("G"-32)*2,("O"-32)*2,0,("O"-32)*2,("N"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: GO ON   BUTTON 2: NEXT TAB'
 qw_s_tab .byte ("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'BUTTON 2: NEXT TAB'
+qw_s_donate .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("D"-32)*2,("O"-32)*2,("N"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: DONATE   BUTTON 2: NEXT TAB'
+qw_s_report .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("R"-32)*2,("E"-32)*2,("P"-32)*2,("O"-32)*2,("R"-32)*2,("T"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: REPORT   BUTTON 2: NEXT TAB'
+qw_s_nocred .byte ("N"-32)*2,("O"-32)*2,("T"-32)*2,0,("E"-32)*2,("N"-32)*2,("O"-32)*2,("U"-32)*2,("G"-32)*2,("H"-32)*2,0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; 'NOT ENOUGH CREDITS'
+qw_s_sure2 .byte ("S"-32)*2,("U"-32)*2,("R"-32)*2,("E"-32)*2,("?"-32)*2,0,("I"-32)*2,("T"-32)*2,0,("C"-32)*2,("O"-32)*2,("S"-32)*2,("T"-32)*2,("S"-32)*2,0,("N"-32)*2,("O"-32)*2,("T"-32)*2,("H"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,("."-32)*2,0,("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2,(":"-32)*2,0,("Y"-32)*2,("E"-32)*2,("S"-32)*2,$FF   ; 'SURE? IT COSTS NOTHING. LEFT: YES'

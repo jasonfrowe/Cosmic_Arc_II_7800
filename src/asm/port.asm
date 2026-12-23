@@ -1015,6 +1015,7 @@ pt_i_r
     rts
 
 pt_leave
+    jsr jb_thief            ; (Lady Zill's port?)
     jsr sl_save             ; (what was traded here kept)
     lda #0
     sta pt_msg

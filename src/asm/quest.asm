@@ -31,10 +31,16 @@ qs_ask    = QS+35   ; [6] the kinds each who wants specimens last asked for (a
                     ;   bit each; by jobs.asm's jb_slot), so the next are new
 qs_askd   = QS+41   ; ... the stardate (low byte) of the last offer made, and
 qs_asko   = QS+42   ;   what that person had asked for before it
-                    ; (QS+43 on: free, 0)
+qs_thief  = QS+43   ; the era of Lady Zill's last theft (0 at first: so none in
+                    ;   the first ten stardates)
+                    ; (QS+44 on: free, 0)
 JOB_SPEC   = 1
 JOB_PARCEL = 2
+JOB_HUNT   = 3      ; (amends only: pirates to destroy, qj_time of them; qj_due:
+                    ;   gs_kills when it was taken)
+JOB_GIVE   = 4      ; (an offer only: credits, jo_pay, given on the spot)
 JOB_HARD   = $80
+JOB_FREE   = $40    ; amends: unpaid, no last day
 JOB_LEN    = 14     ; (qj_st to qj_want's end)
 
 ; ... and not saved: the offer of the person being talked to, as the job
@@ -59,6 +65,10 @@ tk_rem    = $017F   ; qs_era: stardates into it
 QE_PARCEL = 0
 QE_SPEC   = 1
 QE_GAVEUP = 2
+QE_AMENDS = 3
+tk_th     = $01A3   ; Lady Zill's theft, for the message: the kind, 5 credits
+tk_tha    = $019F   ; [2] (jobs.asm's scratch too) ... how many (BCD)
+QS_ZILL   = 3       ; (who she is)
 QS_LEN    = 48      ; (in one of the SaveKey's 64-byte pages)
 QS_VER    = 2       ; (1: standing on half the scale, doubled as it's loaded)
 QS_NEW    = 8       ; a stranger's standing, to start
@@ -208,8 +218,16 @@ qj_en_s
     sta qs_shut,y
     rts
 
-; the job's failed, or given up: A (< 0) to its person's standing
+; the job's failed, or given up: A (< 0) to its person's standing (amends
+; cost nothing, and are there to be taken up again)
 qj_fail
+    bit qj_st
+    bvc qj_fl_p
+    lda #0
+    sta qj_st
+    sta qn_n
+    rts
+qj_fl_p
     ldx #0
     stx qn_n
     ldx qj_who
@@ -218,11 +236,28 @@ qj_fail
 
 ; the job's done: paid; standing up with its person (2, a hard one 3) and
 ; with A, who the parcel's for ($FF: none), by 1; down
-; with the opposite number (1, 2)
+; with the opposite number (1, 2). C = 0. Amends: only back to a stranger's
+; standing, C = 1
 qj_done
     sta qn_r
     lda #0
     sta qn_n
+    bit qj_st
+    bvc qj_dn_p
+    ldx qj_who
+    sec
+    lda #QS_NEW
+    sbc qs_stand,x
+    jsr qs_move
+    ldx qn_r
+    bmi qj_dn_f
+    lda #1
+    jsr qs_move
+qj_dn_f
+    jsr qj_end
+    sec
+    rts
+qj_dn_p
     lda qj_pay
     sta pt_vh
     lda qj_pay+1
@@ -270,14 +305,37 @@ qj_dn_a
     pla
     jsr qs_move
 qj_dn_e
-    jmp qj_end
+    jsr qj_end
+    clc
+    rts
 ; by person: the opposite number ($FF: none), the side (0 neutral, 1 good,
 ; 2 evil: people.txt's; tools/people.py checks)
 qs_opp    .byte $FF, 7, 3, 2, $FF, $FF, 8, 1, 6, 10, 9
 qs_side   .byte 0, 1, 1, 2, 0, 0, 1, 2, 2, 2, 1
 
-; specimens: A = those wanted that are aboard, Y = wanted
+; specimens: A = those wanted that are aboard, Y = wanted; pirates: A =
+; destroyed since, Y = how many to
 qj_count
+    lda qj_st
+    and #3
+    cmp #JOB_HUNT
+    bne qj_ct_s
+    ldy qj_time
+    sec
+    lda gs_kills
+    sbc qj_due
+    tax
+    lda gs_kills+1
+    sbc qj_due+1
+    bne qj_ct_h             ; (256 or more)
+    txa
+    cpx qj_time
+    bcc qj_ct_r
+qj_ct_h
+    tya
+qj_ct_r
+    rts
+qj_ct_s
     lda #0
     sta qn_x
     tay

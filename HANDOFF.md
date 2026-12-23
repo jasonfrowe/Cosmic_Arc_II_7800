@@ -7,8 +7,8 @@
 - Played on the web: GitHub Pages (from `main`) and jasonrowe.org/Atari7800.
 
 ## ROM left (last build)
-Bank 1 1.8K, 2 9.5K, 3 9.9K, 4 1K after the port code (and about 1.9K before the
-font), 6 4.1K, 7 9.1K, 8 about 3.4K of code. Bank 5 is empty. Bank 9 is full.
+Bank 1 1.7K, 2 9.5K, 3 9.9K, 4 1K after the port code (and about 1.3K before the
+font), 6 4.1K, 7 10.2K, 8 about 3.4K of code. Bank 5 is empty. Bank 9 is full.
 Banks 1 and 4 are getting tight: put what can be there in 7.
 
 ## Quests (`docs/QUESTS.md`: the design and the order of work)
@@ -20,8 +20,11 @@ Built:
 - **Paid jobs:** specimens and parcels, one at a time, with deadlines; they move
   standing with the person, their opposite number and who a parcel is for.
 
-Next: **amends and Lady Zill** (section 7, step 4). Until then POOR standing has no
-way back, so the branch isn't fit to release.
+- **Amends:** someone in POOR standing asks for one free job, which mends it.
+- **Lady Zill** steals now and then as you leave her port; while she's in a temper
+  there are 15% more encounters outside safe space.
+
+Next: **favours, keepsakes, and the achievements' fifth row** (section 7, step 5).
 
 First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
 deadlines were short (longer now); standing moved too fast (about half as fast now);
@@ -37,7 +40,7 @@ too: they were matched to the emulator's palette (`art/faces/colours.txt` overri
 
 The manual needs the TALK tab, the people, standing and jobs once they're settled.
 
-5 bytes are spare in `quest.asm`'s saved block, for the chapter, keepsakes and thefts.
+4 bytes are spare in `quest.asm`'s saved block, for the chapter, keepsakes and thefts.
 
 ## Also open (ROADMAP.md, "After 1.0")
 - Rank and high scores (the ending is in QUESTS.md; the star's collapse is dropped)

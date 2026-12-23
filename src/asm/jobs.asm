@@ -67,6 +67,9 @@ jb_dock
     txa
     jsr qj_done
     lda #QE_PARCEL
+    bcc jb_dk_p
+    lda #QE_AMENDS
+jb_dk_p
     sta tk_ev
     lda #1
     sta tk_pg
@@ -81,6 +84,8 @@ jb_dk_no
 jb_late
     lda qj_st
     beq jb_lt_r
+    bit qj_st               ; (amends: no hurry)
+    bvs jb_lt_r
     lda qj_due+1            ; due < the date
     cmp gs_date+1
     bcc jb_lt_y
@@ -96,10 +101,18 @@ jb_lt_y
 jb_lt_r
     rts
 
-; the Ark's lost (gx_lost, its message set): the job with it
+; the Ark's lost (gx_lost, its message set): the job with it. (Amends: only
+; a parcel, and nobody minds.)
 jb_lost
     lda qj_st
     beq jb_lt_r
+    bit qj_st
+    bvc jb_ls_p
+    and #3
+    cmp #JOB_PARCEL
+    bne jb_lt_r
+    jmp qj_fail
+jb_ls_p
     lda #-2
     jsr qj_fail
     lda #MSG_JLOST
@@ -120,9 +133,10 @@ jb_of_c
     lda qs_stand,x
     jsr qs_level
     sta tk_lvl
-    beq jb_lt_r             ; (POOR: none)
+    beq jb_of_go            ; (POOR: always amends to make)
     jsr qs_isshut
     bne jb_lt_r
+jb_of_go
     lda gs_date+1           ; the seed: the galaxy, who, when
     asl
     asl
@@ -155,6 +169,10 @@ jb_of_s
     ldx #0
     stx jb_only
     jsr jb_bfs
+    lda tk_lvl
+    bne jb_of_w
+    jmp jb_amends
+jb_of_w
     ldy #0                  ; hard: TRUSTED or better, three times in four
     lda #4
     jsr jb_rnd
@@ -182,6 +200,62 @@ jb_of_p
     jmp jb_parcel
 ; what each gives: 1 specimens, 2 a parcel, 3 either
 jb_typ    .byte 2, 2, 1, 1, 2, 2, 3, 2, 1, 3, 1
+
+; amends, from someone in POOR standing: a free job, one of two that suit them
+jb_amends
+    lda #JOB_FREE
+    sta jo_st
+    lda #2
+    jsr jb_rnd
+    ldx tk_who
+    cmp #0
+    beq jb_am_1
+    lda jb_atb,x
+    bne jb_am_2
+jb_am_1
+    lda jb_ata,x
+jb_am_2
+    cmp #JOB_GIVE
+    beq jb_am_g
+    cmp #JOB_HUNT
+    beq jb_am_h
+    cmp #JOB_PARCEL
+    beq jb_am_p
+    jsr jb_spec
+    jmp jb_am_u
+jb_am_p
+    jsr jb_parcel
+jb_am_u
+    lda #0                  ; (unpaid)
+    sta jo_pay
+    sta jo_pay+1
+    lda jo_st
+    beq jb_am_g             ; (nowhere to go for it: credits then)
+    rts
+jb_am_h
+    lda #JOB_FREE+JOB_HUNT
+    sta jo_st
+    lda gs_sec
+    sta jo_dst
+    jsr pt_tier
+    tax
+    lda jb_hunt,x
+    sta jo_time
+    rts
+jb_am_g
+    lda #JOB_FREE+JOB_GIVE
+    sta jo_st
+    jsr pt_tier
+    tax
+    lda jb_give,x
+    sta jo_pay
+    rts
+; by person: Lady Zill wants pets, Marrow pirates ...
+jb_ata    .byte JOB_PARCEL, JOB_PARCEL, JOB_SPEC, JOB_SPEC, JOB_PARCEL, JOB_PARCEL, JOB_SPEC, JOB_PARCEL, JOB_SPEC, JOB_HUNT, JOB_SPEC
+jb_atb    .byte JOB_GIVE, JOB_GIVE, JOB_GIVE, JOB_GIVE, JOB_HUNT, JOB_GIVE, JOB_GIVE, JOB_HUNT, JOB_GIVE, JOB_GIVE, JOB_HUNT
+; by tier: pirates to destroy; credits to give (hundreds, BCD)
+jb_hunt   .byte 5, 6, 8, 9
+jb_give   .byte $03, $05, $08, $12
 
 ; who wants specimens: their place in qs_ask
 jb_slot   .byte 0, 0, 0, 1, 0, 0, 2, 0, 3, 4, 5
@@ -307,6 +381,20 @@ jb_spec
 jb_s_same
     lda qs_asko
     sta jb_ex
+    bit jo_st
+    bvc jb_s_pd
+    lda #3                  ; amends: two of a common kind
+    jsr jb_rnd
+    sta jb_k
+    jsr jb_near
+    bcs jb_s_nf
+    ldx jb_k
+    lda #2
+    sta jo_want,x
+    jmp jb_s_route
+jb_s_nf
+    jmp jb_none
+jb_s_pd
     lda jo_st
     bmi jb_s_h
     lda #5
@@ -792,6 +880,15 @@ jb_ln_p
 jb_ln_d
     lda #2
     jsr sv_skip
+    bit qj_st               ; (amends: no last day)
+    bvc jb_ln_h
+    lda #P_CYAN
+    jsr sv_pen
+    lda #<jb_s_am
+    ldy #>jb_s_am
+    ldx #6
+    jmp sv_puts
+jb_ln_h
     sec                     ; two days left or less: red
     lda qj_due
     sbc gs_date
@@ -845,6 +942,137 @@ jb_nm_g
 jb_s_job .byte ("J"-32)*2,("O"-32)*2,("B"-32)*2,(":"-32)*2,0   ; 'JOB: ' (5)
 jb_s_parcel .byte ("P"-32)*2,("A"-32)*2,("R"-32)*2,("C"-32)*2,("E"-32)*2,("L"-32)*2,0,("T"-32)*2,("O"-32)*2,0,("S"-32)*2,("E"-32)*2,("C"-32)*2,0   ; 'PARCEL TO SEC ' (14)
 jb_s_by .byte ("B"-32)*2,("Y"-32)*2,0   ; 'BY ' (3)
+
+jb_s_am .byte ("A"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("S"-32)*2   ; 'AMENDS' (6)
+
+; ---------------------------------------------------------------------------
+; Leaving Lady Zill's port: one time in five, and once an era at most,
+; something's gone: a creature the job in hand doesn't need (never a
+; blinker), or a tenth of the credits aboard, 500 at most. Never the bank's,
+; a kept pair, the relic or a parcel. (Before the voyage's saved.)
+jb_thief
+    jsr pt_pidx
+    cpx #QS_ZILL
+    beq jb_th_r_far956
+    jmp jb_th_r
+jb_th_r_far956
+    jsr qs_era
+    cmp qs_thief
+    bne jb_th_r_far959
+    jmp jb_th_r
+jb_th_r_far959
+    lda #5
+    jsr gx_rand
+    beq jb_th_r_far962
+    jmp jb_th_r
+jb_th_r_far962
+    lda #2
+    jsr gx_rand
+    beq jb_th_c
+    lda #5                  ; a creature, from a random kind on
+    jsr gx_rand
+    tax
+    ldy #5
+jb_th_l
+    lda qj_st
+    and #3
+    cmp #JOB_SPEC
+    beq jb_th_w
+    lda #0
+    beq jb_th_n
+jb_th_w
+    lda qj_want,x
+jb_th_n
+    cmp gs_stasis,x         ; (wanted < aboard: one to spare)
+    bcc jb_th_k
+    inx
+    cpx #5
+    bcc jb_th_x
+    ldx #0
+jb_th_x
+    dey
+    bne jb_th_l
+jb_th_c
+    lda gs_cred             ; credits / 10
+    sta sv_t0
+    lda gs_cred+1
+    sta pt_vh
+    lda gs_cred+2
+    sta pt_vl
+    ldx #4
+jb_th_d
+    lsr sv_t0
+    ror pt_vh
+    ror pt_vl
+    dex
+    bne jb_th_d
+    lda sv_t0
+    bne jb_th_m
+    lda pt_vh
+    cmp #$05
+    bcc jb_th_o
+jb_th_m
+    lda #$05
+    sta pt_vh
+    lda #0
+    sta pt_vl
+jb_th_o
+    lda pt_vh
+    ora pt_vl
+    beq jb_th_r             ; (nothing worth taking)
+    lda pt_vh
+    sta tk_tha
+    lda pt_vl
+    sta tk_tha+1
+    jsr pt_sub
+    ldx #5
+    bne jb_th_s
+jb_th_k
+    dec gs_stasis,x
+jb_th_s
+    stx tk_th
+    jsr qs_era
+    sta qs_thief
+    lda #MSG_THIEF
+    sta gs_msg
+jb_th_r
+    rts
+; what's gone (row 3): ONE GLIDER, or 0050 CREDITS, LIGHTER. LADY ZILL WAVES.
+jb_thmsg
+    ldx tk_th
+    cpx #5
+    bcs jb_tm_c
+    lda #<jb_s_one
+    ldy #>jb_s_one
+    ldx #4
+    jsr sv_puts
+    ldx tk_th
+    lda pt_knlo,x
+    ldy pt_knhi,x
+    pha
+    lda jb_knln,x
+    tax
+    pla
+    jsr sv_puts
+    jmp jb_tm_l
+jb_tm_c
+    lda tk_tha
+    jsr sv_bcd
+    lda tk_tha+1
+    jsr sv_bcd
+    lda #<jb_s_cred
+    ldy #>jb_s_cred
+    ldx #8
+    jsr sv_puts
+jb_tm_l
+    lda #<jb_s_light
+    ldy #>jb_s_light
+    ldx #26
+    jmp sv_puts
+jb_knln   .byte 6, 6, 6, 8, 6
+jb_s_one .byte ("O"-32)*2,("N"-32)*2,("E"-32)*2,0   ; 'ONE ' (4)
+jb_s_cred .byte 0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2   ; ' CREDITS' (8)
+jb_s_light .byte 0,("L"-32)*2,("I"-32)*2,("G"-32)*2,("H"-32)*2,("T"-32)*2,("E"-32)*2,("R"-32)*2,("."-32)*2,0,("L"-32)*2,("A"-32)*2,("D"-32)*2,("Y"-32)*2,0,("Z"-32)*2,("I"-32)*2,("L"-32)*2,("L"-32)*2,0,("W"-32)*2,("A"-32)*2,("V"-32)*2,("E"-32)*2,("S"-32)*2,("."-32)*2   ; ' LIGHTER. LADY ZILL WAVES.' (26)
 
 ; the chart: the job's sector, a ! blinking (visited yet or not)
 jb_mark
