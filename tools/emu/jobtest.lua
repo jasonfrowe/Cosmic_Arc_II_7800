@@ -75,6 +75,7 @@ local function offer(p) -- the offer's right?
     if h then check("a hard parcel: the outer rim, 4 holds", pi >= 8 and r(O + SIZE) == 4, id)
     else local near = false; for i, s in ipairs(ports) do if d[s] and d[s] >= 2 and d[s] <= 8 then near = true end end
       check("an ordinary parcel: 2-8 warps if there's one, 2 or 3 holds", (not near or (d[dst] >= 2 and d[dst] <= 8)) and (r(O + SIZE) == 2 or r(O + SIZE) == 3), id .. " " .. d[dst]) end
+    check("no pictures for a parcel", r(0x23C5) == 0, r(0x23C5))
     pay, time = 50 + 40 * d[dst] + 30 * r(O + SIZE), 2 * d[dst] + 4
     check("the parcel's words", txt(9, 1):match("^PARCEL TO SEC " .. string.format("%02d", dst + 1) .. ", %u"), txt(9, 1))
   else
@@ -95,6 +96,15 @@ local function offer(p) -- the offer's right?
     check("specimens: the time", r(O + TIME) >= 2 * route + 4 + 3 * tot and r(O + TIME) <= 2 * offer_max + 4 + 3 * tot, id .. " route " .. route .. "-" .. offer_max)
     offer_max = nil
     check("specimens: back here", r(O + DST) == here, id)
+    local at, want = {}, {}                                      -- each kind's picture over its name
+    for i = 0, r(0x23C5) - 1 do at[#at + 1] = r(0x23C6 + i) .. "@" .. r(0x23C9 + i) end
+    for k, nm in ipairs({"WALKER", "HOPPER", "RUNNER", "BURROWER", "GLIDER"}) do local c = txt(9, 0):find(nm)
+      if c then want[#want + 1] = (k - 1) .. "@" .. ((c - 1) * 4 + #nm * 2 - 8) end end
+    check("a picture over each kind's name", #at == nk and table.concat(at, " ") == table.concat(want, " "), table.concat(at, " ") .. " / " .. table.concat(want, " "))
+    local dl, drawn = 0x1880 + 8 * 160, 0
+    while r(dl + 1) & 0x5F ~= 0 do
+      if r(dl + 1) & 0x1F ~= 0 then dl = dl + 4 else if r(dl + 1) == 0x40 and r(dl + 3) & 0x1F == 28 then drawn = drawn + 1 end; dl = dl + 5 end end
+    check("... drawn, row 8's holey DMA off", drawn == nk and r(0x1809 + 8 * 3) & 0x40 == 0, drawn .. " of " .. nk)
     check("the specimens' words", txt(9, 1):match("^WANTED: %d %u"), txt(9, 1))
   end
   if time then check("the time", r(O + TIME) == time, id .. " want " .. time) end
@@ -176,6 +186,10 @@ step(14, "P1 Button 1", nil)
 step(2, nil, function() check("... not by fire either", r(J) == 1, dump(J)) end)
 untalk()
 talk(2, function() check("all aboard: hand over", txt(11, 1):match("^FIRE: HAND OVER"), txt(11, 1)); snap() end)
+local tick
+step(1, nil, function() tick = r(0x27F0) end)
+step(30, nil, nil)
+step(1, nil, function() check("60 frames a second with a job up", (r(0x27F0) - tick) % 256 >= 30, (r(0x27F0) - tick) % 256 .. " in 31") end)
 step(14, "P1 Button 1", nil)
 step(4, nil, function()
   check("handed over: gone from stasis, the rest kept", r(J) == 0 and r(0x256B) == 1 and r(0x256C) + r(0x256D) + r(0x256E) + r(0x256F) == 0, dump(J))

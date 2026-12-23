@@ -492,11 +492,14 @@ talkloop
   if joy0fire1 then sp_fire = 1
   sp_fire2 = 0
   if joy0fire0 then sp_fire2 = 1
-  clearscreen
+  rem (no clearscreen here: tk_frame does it, when there's something new to draw)
   asm
   jsr tk_frame
 end
   drawscreen
+  asm
+  jsr tk_mid
+end
   if gs_go = 4 then goto talkloop
   asm
   jsr tk_leave

@@ -127,7 +127,7 @@ characters; a line of talk is up to 38.
 |---|---|---|---|---|---|---|
 | 1 | Home, sector 1 | **OMA BRISK**, dockmaster and banker | Neutral | Courier | Lose the Ark and keep a fifth of your credits, not a tenth | The key to the vault you robbed |
 | 2 | Safe space | **PELL**, junior shipping clerk | Good | Courier | 3 more stardates on every courier job | Form Nine, framed |
-| 3 | Safe space | **DR QUILL**, animal doctor | Good | Specimens | Kept pairs survive losing the Ark | A fang, pulled from her arm |
+| 3 | Safe space | **DR QUILL**, animal doctor | Good | Specimens | Kept pairs survive losing the Ark | A fang, pulled from his arm |
 | 4 | Core | **LADY ZILL**, rich and bored | Evil | Specimens | A quarter more on her port's bounties | A jewelled collar in your size |
 | 5 | Core | **TENDER SIX**, a dockyard machine | Neutral | Courier | Repairs at half price there | One of the Ark's first plates (**+ hull**) |
 | 6 | Mid-rim, 16-23 | **HOLLIS VANE**, chartmaker | Neutral | Courier | Every port shown on your chart | His first chart, all wrong |
@@ -245,9 +245,10 @@ sure of one, in saved voyages too.
  |     |   ANIMAL DOCTOR                  title, standing
  |     |   STANDING  TRUSTED
  +-----+
- I DON'T LIKE HOW YOU GOT THEM. I LIKE    rows 6-8: what they say
+ I DON'T LIKE HOW YOU GOT THEM. I LIKE    rows 6-7: what they say
  THAT THEY'RE ALIVE.                      (their own words for each level)
- WANTED: 2 GLIDERS, 1 BURROWER           row 9: the job, theirs or in hand
+           (glider)   (burrower)          row 8: what they look like
+ WANTED: 2 GLIDERS, 1 BURROWER            row 9: the job, theirs or in hand
  BY 0060  PAYS 0540                       row 10: by when, the pay, holds, HARD
  FIRE: TAKE JOB   BUTTON 2: NEXT TAB      row 11
 ```

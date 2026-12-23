@@ -137,7 +137,7 @@ then link them together.
 - [x] The TALK tab: 11 people, their portraits and words by standing; standing saved with the voyage; `test_talk.sh`
 - [x] Paid jobs: specimens and parcels, deadlines, standing with the good and evil pairs; on the sector view, the chart and the BOUNTY tab; `test_jobs.sh`
 - [ ] Playtest the jobs: pay, time, how fast standing moves
-- [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for four rows
+- [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for rows 1-8, the pink creatures' colour change mid-screen
 - [ ] The rest: QUESTS.md section 7
 - [ ] The manual: the TALK tab, people, standing, jobs (`manualshots.lua` takes a `port_talk` shot already)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """story/people.txt -> src/gen/people.asm (bank 7): the words of the people at
 the starports. A record each, all the same length: the name (12), the title
-(26), then what they say by standing, poor to friend (3 lines of 38 each), in
+(26), then what they say by standing, poor to friend (2 lines of 38 each), in
 the 40-column font's codes ((ASCII - 32) * 2). tools/build.sh runs it.
 """
 import re
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SAYS = ["poor", "stranger", "trusted", "friend"]
-NAME, TITLE, LINE, LINES = 12, 26, 38, 3
+NAME, TITLE, LINE, LINES = 12, 26, 38, 2
 SIDES = {"good": 1, "neutral": 0, "evil": 2}
 
 people, cur, key = [], None, None

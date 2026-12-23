@@ -179,6 +179,11 @@ qs_mv_r
 qn_x      = $23C2   ; (deep space's: unused)
 qn_a      = $23C3
 qn_r      = $23C4
+; the creatures shown over their names on the TALK screen (words.asm finds
+; them, talk.asm draws them)
+tk_bn     = $23C5   ; how many
+tk_bk     = $23C6   ; [3] the kind,
+tk_bx     = $23C9   ; [3]   its x
 
 ; the job's over: no more from its person this era
 qj_end

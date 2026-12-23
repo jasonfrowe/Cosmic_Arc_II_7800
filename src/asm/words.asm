@@ -3,13 +3,15 @@
 ; called from bank 1 (tk_words); before it, qw_act does what the player asked
 ; (take the job, hand it over, give it up). The words themselves are people.asm, from
 ; story/people.txt (tools/people.py): a record each, name 12, title 26,
-; then three lines of 38 for each level of standing.
+; then two lines of 38 for each level of standing.
 ; ===========================================================================
 QW_TITLE  = 12
 QW_SAYS   = 38
 QW_LINE   = 38
 
 qw_build
+    lda #0
+    sta tk_bn
     ldx tk_who
     lda qw_plo,x
     sta tk_pl
@@ -48,10 +50,10 @@ qw_build
     bne qw_b_say
     jmp qw_news
 qw_b_say
-    ldx tk_lvl              ; what they say: rows 6-8
+    ldx tk_lvl              ; what they say: rows 6-7
     beq qw_b_s
 qw_b_l
-    lda #3*QW_LINE
+    lda #2*QW_LINE
     jsr qw_add
     dex
     bne qw_b_l
@@ -65,7 +67,7 @@ qw_b_r
     jsr qw_put
     ldx tk_i
     inx
-    cpx #9
+    cpx #8
     bne qw_b_r
     ; fall through
 
@@ -273,7 +275,9 @@ qw_task
     lda qj_st,y
     and #3
     cmp #JOB_PARCEL
-    beq qw_t_p
+    bne qw_t_p_far278
+    jmp qw_t_p
+qw_t_p_far278
     ldx #qw_s_want-qw_s_0
     jsr qw_say
     lda #P_WHITE
@@ -303,7 +307,20 @@ qw_t_f
     jsr sv_putc
     lda #1
     jsr sv_skip
-    ldx qn_x
+    ldx qn_x                ; (what one looks like, over its name: tk_beasts)
+    ldy tk_bn
+    txa
+    sta tk_bk,y
+    sec                     ; the name's middle, less half of 16
+    lda sv_dst
+    sbc #<($2700+3*40)
+    asl
+    adc qw_kln,x            ; (C = 0)
+    asl
+    sec
+    sbc #8
+    sta tk_bx,y
+    inc tk_bn
     lda qw_kat,x
     clc
     adc #<qw_kinds

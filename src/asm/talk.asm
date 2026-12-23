@@ -5,7 +5,8 @@
 ;
 ;   0     the tab bar
 ;   1-4   the portrait (columns 1-7), the name, the title, the standing
-;   6-8   what they say
+;   6-7   what they say
+;   8     the creatures a job asks for, over their names
 ;   9-11  the job: offered, or in hand; what the buttons do
 ;
 ; The portrait is in 320C (the write mode bit in its display list entries),
@@ -15,8 +16,11 @@
 ;
 ; This bank: code to $9000, then the portraits and the text half of the
 ; font at $A000 (tools/faces.py). $9000 and $B000 are holes in MARIA's holey
-; DMA (7800basic has it on, for its sprites), so the portrait's four rows
-; have it turned off while the screen's up.
+; DMA (7800basic has it on, for its sprites), so rows 1-8 have it turned off
+; while the screen's up.
+;
+; Hoppers and gliders are pink, and no palette's left for it: tk_mid lends
+; them the portrait's first (P4C2) once the beam's past the portrait.
 ; ===========================================================================
 
 TK_DLL    = $1809+3 ; 7800basic's DLL (DLLMEM $1800): row 1's entry
@@ -27,7 +31,7 @@ tk_enter
     sta sCTRL
     lda #$A0                ; (the font's half, at $A000)
     sta sCHARBASE
-    ldx #9
+    ldx #21
 tk_en_h
     lda TK_DLL,x
     and #TK_HOLEY ^ $FF
@@ -58,7 +62,7 @@ tk_en_h
 
 ; (after the last frame's been drawn, without the portrait)
 tk_leave
-    ldx #9
+    ldx #21
 tk_lv_h
     lda TK_DLL,x
     ora #TK_HOLEY
@@ -105,6 +109,13 @@ tk_f_p
     sta sv_pf
     lda sp_fire2
     sta sv_pf2
+    lda gs_go               ; leaving: drawn once more, without the portrait
+    beq tk_f_cl
+    lda sv_dirty            ; nothing new: the display lists stay as they are
+    bne tk_f_cl             ;  (all of it's more than a frame's off-screen time)
+    jmp tk_colour
+tk_f_cl
+    jsr clearscreen
     lda sv_dirty
     beq tk_f_nd
     lda #0
@@ -116,10 +127,71 @@ tk_f_p
     jsr sv_tabbar
     jsr tk_words
 tk_f_nd
+    jsr tk_colour
     jsr sv_rows
     lda gs_go
-    bne tk_face
+    bne tk_f_dr
     rts
+tk_f_dr
+    jsr tk_beasts
+    jmp tk_face
+
+; off screen: the portrait's first colour back (tk_mid)
+tk_colour
+    lda visibleover
+    bne tk_colour
+    lda tk_who
+    asl
+    asl
+    tax
+    lda tk_fcol,x
+    sta P4C2
+    rts
+
+; after drawscreen (the screen's just begun): pink from row 5 on, where a
+; creature wants it. Row 5 starts 80 lines down, row 8 128: 90 leaves room
+; for the music's busiest frame, which comes first.
+TK_PINK   = $4A
+tk_mid
+    ldx tk_bn
+    beq tk_md_r
+    ldx #90
+tk_md_l
+    sta WSYNC
+    dex
+    bne tk_md_l
+    lda #TK_PINK
+    sta P4C2
+tk_md_r
+    rts
+
+; the creatures the job asks for, twice their size on a planet and in the
+; same colours, over their names (row 8)
+tk_beasts
+    ldx tk_bn
+    beq tk_md_r
+    dex
+tk_bs_l
+    stx tk_i
+    ldy tk_bk,x
+    lda tk_blo,y
+    sta temp1
+    lda tk_bhi,y
+    sta temp2
+    lda tk_bpal,y
+    sta temp3
+    lda tk_bx,x
+    sta temp4
+    lda #128
+    sta temp5
+    lda #%01000000                  ; (320A)
+    sta temp6
+    jsr plotsprite
+    ldx tk_i
+    dex
+    bpl tk_bs_l
+    rts
+tk_bpal   .byte (P_GOLD << 5) | 28, (4 << 5) | 28, (P_CYAN << 5) | 28, (P_GOLD << 5) | 28, (4 << 5) | 28
 
 ; the portrait: four cells, a row each
 tk_face

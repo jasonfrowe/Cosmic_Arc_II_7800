@@ -5,7 +5,7 @@
 #   title: ...       up to 26
 #   side: good, evil or neutral
 #   poor: stranger: trusted: friend:     what they say, by standing: up to
-#                    3 lines of 38 (indented lines carry on)
+#                    2 lines of 38 (indented lines carry on)
 # Capitals, figures and ordinary punctuation only.
 
 [OMA BRISK]

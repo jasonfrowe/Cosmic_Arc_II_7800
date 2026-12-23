@@ -31,7 +31,7 @@ The portraits are the user's (`art/faces`; the originals were made in `~/temp`).
 The rules for changing one are in QUESTS.md section 5.
 
 Not yet seen on hardware: the TALK screen (320C beside 320A text, holey DMA off for
-its four portrait rows). Check the portraits' colours on a TV
+rows 1-8, a colour changed mid-screen for pink creatures). Check the portraits' colours on a TV
 too: they were matched to the emulator's palette (`art/faces/colours.txt` overrides).
 
 The manual needs the TALK tab, the people, standing and jobs once they're settled.

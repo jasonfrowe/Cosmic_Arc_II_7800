@@ -174,11 +174,17 @@ D5 D4 the second, D1 D0. The header's palette adds 4, and only colour 2 of a
 palette shows. So a portrait has four colours of its own (palettes 4-7,
 colour 2; `tk_fcol`), and this screen's text keeps to palettes 0-3.
 
-Each is 56 x 64, four 16-line cells of 14 bytes. All 11 and half the font fill
-$9000-$BFFF. **$9000 and $B000 are holes** while holey DMA is on (7800basic's
-DLL has it on for every row): `tk_enter` clears the bit in rows 1-4's DLL
+Each is 56 x 64, four 16-line cells of 14 bytes. All 11, half the font and the five creatures
+fill $9000-$BFFF. **$9000 and $B000 are holes** while holey DMA is on (7800basic's
+DLL has it on for every row): `tk_enter` clears the bit in rows 1-8's DLL
 entries ($180C on) and `tk_leave` sets it again. Nothing else is drawn in those
 rows but text (at $A000: no hole there).
+
+**The creatures** a job asks for are drawn over their names in row 8 (320A, twice a
+planet's size). Pink has no palette of its own: after `drawscreen`, `tk_mid` waits 90
+lines and makes P4C2 pink, below the portrait; `tk_frame` puts it back off screen.
+The screen is only drawn when something on it changes: with a job up, that takes
+more than one frame's off-screen time.
 
 `tools/faces.py` reads `art/faces/*.png` (standard library only) and stops the
 build with the reason if one breaks the rules. The words come from
@@ -227,7 +233,7 @@ bytes of a line; the creatures come straight after it.
 | $2600-$26FF | sector.asm: the galaxy by sector (warps, cells, info, flags: visited, seen, jumps to safe space) (the boot check's before a game) |
 | $0140-$016F | quest.asm: the people at the ports: standing, the job in hand, who has no more work this era (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page). $0163-$016F: saved, free |
 | $0170-$01A2 | quest.asm, jobs.asm: the TALK screen's: the offer, the page and its news, the search's distances. $01A3 is free |
-| $23A0-$23C4 | jobs.asm, quest.asm: scratch (deep space's HUD text, written anew there) |
+| $23A0-$23CB | jobs.asm, quest.asm: scratch; the TALK screen's creatures (deep space's HUD text, written anew there) |
 | $22F0-$22F4 | quest.asm: the TALK screen's (the sector view's items, rebuilt) |
 | $1880-$1FFF | 7800basic's display lists (8-line zones, 192 lines) |
 
