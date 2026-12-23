@@ -1,10 +1,12 @@
 # Handoff: 2026-12-23
 
 ## Where things stand
-- **2.0 is ready for review on the `quests` branch**, pushed. `main` is still 1.0
-  (2026-11-28, tag `v1.0`, and a playtest round on 2026-11-30).
+- **2.0 is released** (2026-12-23): `quests` merged into `main`, tag `v2.0`, a draft
+  GitHub release with the ROM and the manual (for the user to publish), and the web
+  versions (GitHub Pages, from `main`, and jasonrowe.org/Atari7800).
 - All 34 tests pass. Every page of the manual (24, was 20) has been looked at.
-- The web versions (GitHub Pages, from `main`, and jasonrowe.org/Atari7800) are 1.0.
+- Seen on the user's 7800 and TV: the opening (no flicker, good colours), starting and
+  loading voyages, 1.0 voyages from a SaveKey, the holds count on a planet.
 
 ## New since 1.0 (`docs/QUESTS.md`, `docs/STORY.md`)
 - **The TALK tab:** 11 people, a portrait each, words by standing.
@@ -23,17 +25,11 @@
   earned; saved voyages are put right too); scrambled screens between modes.
 - Voyages saved in 1.0 load, everyone a stranger and the story not begun.
 
-## Before the release
-On a real 7800, none of it seen there yet by these notes:
-1. The opening and the endings: the change from 160A to 320A part way down the screen.
-   No flicker, no jumping line; the colours on a TV.
+## Still to look at
+On a real 7800, not reported on yet:
+1. The endings' pictures (the same screen as the opening's, which is fine).
 2. TALK: the portraits (320C beside 320A), and the pink creatures' colour, changed
-   mid-screen. The palette was matched to the emulator (`art/faces/colours.txt`
-   overrides).
-3. From the voyage screen into a new voyage and a saved one: black, then the screen.
-4. A 1.0 voyage on a SaveKey, loaded.
-5. On a planet, the holds count (`09/15`) at the bottom right: its last digit is in the
-   last column, so check the TV doesn't cut it off.
+   mid-screen (`art/faces/colours.txt` overrides the palette).
 
 A playtest, for the numbers (`jb_parcel`, `jb_spec` in `jobs.asm`; `qj_done` in
 `quest.asm`): the pay beside trading, the deadlines, how fast standing moves, Lady
@@ -42,12 +38,12 @@ Zill's thefts, the favours, the lens's price. Is what to do next clear?
 Decided: Oma Brisk's first job can be a long one, just after she's said to look round
 first. Her offers change with every visit, so it stays as it is.
 
-## The release
-1. Merge `quests` into `main` and push: that redeploys GitHub Pages.
-2. Tag `v2.0`, and a GitHub release with `build/cosmicarc.a78` (not `test.a78`, which
-   has no opening) and the manual.
-3. jasonrowe.org: `~/Software/js7800_astrocart/player/publish.sh`, which builds the
-   committed HEAD.
+## The next release
+1. Merge into `main` and push: that redeploys GitHub Pages.
+2. Tag it, and a GitHub release with `build/cosmicarc.a78` (not `test.a78`, which has no
+   opening) and the manual.
+3. jasonrowe.org: `~/Software/js7800_astrocart/player/publish.sh <this repo>`, which
+   builds the committed HEAD.
 
 ## ROM left (last build)
 Bank 1 0.6K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K

@@ -2,7 +2,7 @@
 
 A trading, exploration and arcade game (7800basic for the flow, 6502 assembly
 for the engines) for the AstroCart V4: its math unit and two POKEYs. Released
-as 1.0 on 2026-11-28.
+as 1.0 on 2026-11-28 and 2.0 on 2026-12-23.
 
 Read before changing things:
 - `docs/DESIGN.md`: the game's rules. The "as built" sections (3.2b, 3.6b, 4.x,

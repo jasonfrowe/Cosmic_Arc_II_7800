@@ -144,11 +144,11 @@ then link them together.
 - [x] The story's five pictures, the user's (`art/story`)
 - [ ] What moves in them (`art/story/README.md`)
 - [x] The manual: 24 pages, with TALK, people, jobs, standing, the story, the Relic's new rule
-- [ ] 2.0: hardware checks and a last playtest (HANDOFF.md), merge `quests` into `main`, tag, publish
+- [x] The holds, used and all, on a planet's bottom line; `test_cargo.sh`
+- [x] Release 2.0 (2026-12-23)
 - [ ] Play again: the specimens' time, how fast standing moves
 - [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for rows 1-8, the pink creatures' colour change mid-screen
 - [ ] The rest: QUESTS.md section 7
-- [ ] The manual: the TALK tab, people, standing, jobs (`manualshots.lua` takes a `port_talk` shot already)
 
 ## After 1.0
 ### M7: Full game
