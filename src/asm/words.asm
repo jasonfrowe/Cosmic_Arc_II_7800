@@ -578,7 +578,7 @@ qw_a_left
     lda #SFX_BEEP
     jmp sfx
 qw_a_g
-    lda #-1
+    lda #-2
     jsr qj_fail
     lda #QE_GAVEUP
     ldy #SFX_LOST

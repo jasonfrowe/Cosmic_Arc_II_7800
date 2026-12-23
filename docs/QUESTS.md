@@ -17,15 +17,15 @@ concept art is ready.
 ## 1. Standing
 
 Standing is **how much one person trusts you to do what you said**. Each of the
-11 people keeps their own, 0 to 15 points, starting at 4. The player sees only
+11 people keeps their own, 0 to 30 points, starting at 8. The player sees only
 the level:
 
 | Level | Points | What it means |
 |---|---|---|
-| POOR | 0-1 | No paid work, only amends (below) |
-| STRANGER | 2-6 | Ordinary jobs. Everyone starts here |
-| TRUSTED | 7-11 | Hard jobs, their **favour** (section 3), their part of the story |
-| FRIEND | 12-15 | A quarter more pay, and a **keepsake**, once |
+| POOR | 0-3 | No paid work, only amends (below) |
+| STRANGER | 4-13 | Ordinary jobs. Everyone starts here |
+| TRUSTED | 14-23 | Hard jobs, their **favour** (section 3), their part of the story |
+| FRIEND | 24-30 | A quarter more pay, and a **keepsake**, once |
 
 **What moves it**
 
@@ -33,17 +33,18 @@ the level:
 |---|---|
 | An ordinary job done | +2 |
 | A hard job done | +3 |
-| ... in half the time allowed or less | +1 more |
 | A parcel handed over: the person who receives it | +1 |
-| Amends made | +3 |
+| Amends made | to 8 |
 | An ordinary job done for their **opposite number** (below) | -1 |
 | A hard job done for their opposite number | -2 |
-| A job given up, at any port | -1 |
-| The Ark lost with a job in hand | -1 |
-| The deadline missed (a parcel is spoiled and leaves the holds) | -2 |
+| A job given up, at any port | -2 |
+| The Ark lost with a job in hand | -2 |
+| The deadline missed (a parcel is spoiled and leaves the holds) | -4 |
 
-So two jobs make a STRANGER trust you, and two hard ones after that make a
-FRIEND. Failing the same stranger twice makes it POOR.
+So three jobs make a STRANGER trust you, and four hard ones after that make a
+FRIEND. Missing the same stranger's deadline twice makes it POOR. (Halved after the
+first playtest: it moved too fast. There was a bonus for quick work too, but a full
+stasis earned it on the spot.)
 
 **Rules**
 - Below a level's points, the level goes, with its jobs and its favour.
@@ -64,8 +65,8 @@ Each good person has an opposite number among the evil ones:
 **Neutral:** Oma Brisk, Tender Six, Hollis Vane. Nobody minds work done for them.
 
 A job for one of a pair costs standing with the other, and only with them. It can
-take them all the way to POOR: from the start, three ordinary jobs for Dr Quill
-leave Lady Zill in a temper, and her pirates out looking for you. Two (enough for
+take them all the way to POOR: from the start, five ordinary jobs for Dr Quill
+leave Lady Zill in a temper, and her pirates out looking for you. Three (enough for
 Quill to trust you) don't. So who to work for, and how far, is a real choice, and
 amends are the way back.
 
@@ -103,16 +104,19 @@ Evil people pay half as much again; a FRIEND a quarter more.
 
 - **Time** is in stardates (warps): twice the shortest route, plus 4. For
   specimens, the route is to the nearest planet whose level has the kind, and back
-  (the longest, of several kinds), and there are 3 more for each creature.
+  (the longest, of several kinds), with 6 more, and 4 for each creature.
   Arriving on the last day counts.
 - **Hard jobs** are three in four of what a TRUSTED or a FRIEND is offered.
 - **A parcel** goes to a port 2 to 8 warps away (a hard one, to any of the outer
   rim's three). Docking there delivers it, and opens the TALK screen to say so.
 - **The destination** (for specimens, the person's own port) is a blinking `!` on
   the star chart, even if not yet visited.
-- **Offers** last ten stardates: the same offer from the same person, whatever is
-  reloaded. A job finished, failed or given up closes that person's offers until
-  the next ten.
+- **Offers change with every visit.** Asking again on the same visit gets the same
+  one; coming back gets another, and for specimens at least one kind that wasn't in
+  the last lot, so a job can't be seen, fetched for, and then taken. Creatures
+  already in stasis do count: keeping it full is good planning.
+- **A job finished, failed or given up** closes that person's offers until the next
+  ten stardates (0050, 0060 ...).
 - **Blinkers** are never asked for in a job: only the story needs them.
 - **The BOUNTY tab** marks a kind the job needs, so it isn't sold by mistake:
   `GLIDER   01/2 JOB`. Kept pairs don't count.
@@ -279,7 +283,7 @@ replace the file and rebuild):
 
 ## 6. Fitting it in
 
-- **Saved:** `quest.asm`: 48 bytes at `$0140` (13 of them free, for the chapter,
+- **Saved:** `quest.asm`: 48 bytes at `$0140` (5 of them free, for the chapter,
   keepsakes, the last theft), and a chunk of each save slot's spare 128 bytes with
   its own mark and checksum. 1.0's voyages load, all strangers.
 - **ROM:** the portraits, a font and the TALK screen's code fill bank 8 but for

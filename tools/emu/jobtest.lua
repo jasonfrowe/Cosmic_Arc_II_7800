@@ -55,7 +55,7 @@ local function untalk() step(14, "P1 Button 2", nil); step(6, nil, nil) end
 
 local offers, hard, kinds2, far = 0, 0, 0, 0
 local function offer(p) -- the offer's right?
-  local lv = r(0x147 + p) < 2 and 0 or r(0x147 + p) < 7 and 1 or r(0x147 + p) < 12 and 2 or 3
+  local lv = r(0x147 + p) < 4 and 0 or r(0x147 + p) < 14 and 1 or r(0x147 + p) < 24 and 2 or 3
   local st, here, d = r(O + ST), ports[p + 1], dists(ports[p + 1])
   local id = string.format("person %d, date %d, level %d: %s", p, date(), lv, dump(O))
   if lv == 0 then check("POOR: no work", st == 0 and txt(9, 1):match("^NO WORK FOR YOU"), id .. txt(9, 1)); return end
@@ -93,7 +93,7 @@ local function offer(p) -- the offer's right?
         offer_max = math.max(offer_max or 0, ks.max or 0) end end
     if nk > 1 then kinds2 = kinds2 + 1 end
     check("specimens: how many", h and tot == 3 and nk == 3 and r(O + WANT) == 0 or not h and (tot == 2 or tot == 3) and nk <= 2, id)
-    check("specimens: the time", r(O + TIME) >= 2 * route + 4 + 3 * tot and r(O + TIME) <= 2 * offer_max + 4 + 3 * tot, id .. " route " .. route .. "-" .. offer_max)
+    check("specimens: the time", r(O + TIME) >= 2 * route + 10 + 4 * tot and r(O + TIME) <= 2 * offer_max + 10 + 4 * tot, id .. " route " .. route .. "-" .. offer_max)
     offer_max = nil
     check("specimens: back here", r(O + DST) == here, id)
     local at, want = {}, {}                                      -- each kind's picture over its name
@@ -120,7 +120,7 @@ step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                   -- New Game
 step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if kind(s) == 1 then ports[#ports + 1] = s end end end) -- dock at home
 -- every person's offers
-local DATES, LV = {3, 47, 258, 1234}, {{4, 4, 4, 4}, {7, 13, 9, 1}}
+local DATES, LV = {3, 47, 258, 1234}, {{8, 8, 8, 8}, {14, 27, 18, 3}}
 local seen = {}
 for p = 0, 10 do for e = 1, 4 do
   local lv = LV[(p + e) % 2 + 1][e]
@@ -128,14 +128,25 @@ for p = 0, 10 do for e = 1, 4 do
   talk(p, function() offer(p); seen[p * 4 + e] = dump(O); if e == 1 then snap() end end)
   untalk()
 end end
-for p = 0, 10, 3 do                                             -- asked again, later in the same ten days: the same
-  step(1, nil, function() setdate(49); stands(LV[(p + 2) % 2 + 1][2]) end)
-  talk(p, function() check("the same offer all ten days", dump(O) == seen[p * 4 + 2], dump(O) .. " / " .. seen[p * 4 + 2]) end)
+-- asked again on the same visit: the same; coming back: another, with a kind
+-- not in the last lot (nobody fetches them first)
+local last, visits, news = nil, 0, 0
+local function kinds() local m = 0; for k = 0, 4 do if r(O + WANT + k) > 0 then m = m | (1 << k) end end; return m end
+for i, p in ipairs({2, 3, 6, 9, 10}) do for v = 0, 5 do
+  step(1, nil, function() setdate(300 + 40 * i + (v == 5 and 12 or 3 * v)); stands(v % 3 == 2 and 18 or 8); if v == 0 then last = nil end end)
+  if v == 5 then step(1, nil, function() stands(8) end) end       -- (the visit before again, at its standing: 18 or 8)
+  talk(p, function()
+    if v == 5 then check("asked again, the same offer", dump(O) == last.d, dump(O) .. " / " .. last.d); return end
+    local k = kinds(); visits = visits + 1
+    if last and last.d ~= dump(O) then news = news + 1 end
+    if last and k ~= 0 and last.k ~= 0 then check("a kind not in the last lot: " .. p, k & ~last.k ~= 0, dump(O) .. " / " .. last.d) end
+    last = {k = k ~= 0 and k or last and last.k or 0, d = dump(O)} end)
   untalk()
-end
+end end
+step(1, nil, function() check("another offer each visit", news >= visits - 5 - 1, news .. " of " .. visits - 5) end)
 -- Pell's parcel: no room, then taken, then delivered on docking
 local before
-step(1, nil, function() setdate(20); stands(4); w(0x2585, 9) end)
+step(1, nil, function() setdate(20); stands(8); w(0x2585, 9) end)
 talk(1, nil or function() end)
 step(14, "P1 Button 1", nil)
 step(4, nil, function() check("no room for it", r(J) == 0 and txt(11, 1) == "NOT ENOUGH ROOM IN THE HOLDS", txt(11, 1)); w(0x2585, 1) end)
@@ -154,7 +165,7 @@ step(2, nil, function() local d = r(J + DST); w(0x2590, d); w(0x259C, d); w(0x22
 step(10, nil, nil)
 step(14, "P1 Button 1", nil)                                    -- dock, on the last day
 step(50, nil, function() end)
-step(2, nil, function() local x = {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4}
+step(2, nil, function() local x = {8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8}
   x[2] = x[2] + 2; x[8] = x[8] - 1; x[before[3] + 1] = x[before[3] + 1] + 1
   check("delivered: the TALK screen, by itself", r(0x259B) == 4 and r(0x22F0) == before[3] and r(J) == 0, r(0x259B) .. " " .. r(0x22F0) .. " " .. r(J))
   check("paid", creds() == before[1] + before[2], creds() .. " from " .. before[1] .. " + " .. before[2])
@@ -172,7 +183,7 @@ step(1, nil, function() setdate(era) end)
 talk(1, function() check("... and then there is", r(O) == 2, dump(O)) end)
 untalk()
 -- Dr Quill's specimens: taken, handed over in half the time
-step(1, nil, function() setdate(140); stands(4); for i = 0, 5 do w(0x256B + i, 0) end end)
+step(1, nil, function() setdate(140); stands(8); for i = 0, 5 do w(0x256B + i, 0) end end)
 talk(2, function() end)
 step(14, "P1 Button 1", nil)
 step(4, nil, function() check("specimens taken", r(J) == 1 and txt(10, 1):match("^FOR DR QUILL  0/%d  BY 01%d%d$"), dump(J) .. txt(10, 1))
@@ -194,27 +205,27 @@ step(14, "P1 Button 1", nil)
 step(4, nil, function()
   check("handed over: gone from stasis, the rest kept", r(J) == 0 and r(0x256B) == 1 and r(0x256C) + r(0x256D) + r(0x256E) + r(0x256F) == 0, dump(J))
   check("paid for them", creds() == before[1] + before[2], creds() .. " from " .. before[1] .. " + " .. before[2])
-  check("Quill 3 up (quick), TRUSTED; Zill 1 down", standing() == "4 4 7 3 4 4 4 4 4 4 4", standing())
-  check("its news", txt(7, 1) == "DR QUILL STANDING UP: TRUSTED" and txt(8, 1) == "LADY ZILL STANDING DOWN: STRANGER", txt(7, 1) .. " / " .. txt(8, 1)); snap() end)
+  check("Quill 2 up, Zill 1 down", standing() == "8 8 10 7 8 8 8 8 8 8 8", standing())
+  check("its news", txt(7, 1) == "DR QUILL STANDING UP: STRANGER" and txt(8, 1) == "LADY ZILL STANDING DOWN: STRANGER", txt(7, 1) .. " / " .. txt(8, 1)); snap() end)
 untalk()
 -- given up: asked twice
-step(1, nil, function() setdate(150); stands(4); for i = 0, 5 do w(0x256B + i, 0) end end)
+step(1, nil, function() setdate(150); stands(8); for i = 0, 5 do w(0x256B + i, 0) end end)
 talk(3, function() end)
 step(14, "P1 Button 1", nil)
 step(14, "P1 Left", nil)
 step(4, nil, function() check("sure?", r(J) == 1 and txt(11, 1):match("^SURE"), txt(11, 1)); snap() end)
 step(14, "P1 Left", nil)
-step(4, nil, function() check("given up: Zill 1 down", r(J) == 0 and standing() == "4 4 4 3 4 4 4 4 4 4 4" and txt(6, 1) == "JOB GIVEN UP", standing() .. txt(6, 1)) end)
+step(4, nil, function() check("given up: Zill 2 down", r(J) == 0 and standing() == "8 8 8 6 8 8 8 8 8 8 8" and txt(6, 1) == "JOB GIVEN UP", standing() .. txt(6, 1)) end)
 untalk()
 -- too late: a warp past the last day
-step(1, nil, function() setdate(160); stands(4) end)
+step(1, nil, function() setdate(160); stands(8) end)
 talk(0, function() end)
 step(14, "P1 Button 1", nil)
 step(2, nil, function() check("Oma's parcel taken", r(J) == 2, dump(J)) end)
 untalk()
 step(8, nil, function() setdate(r(J + DUE)); w(0x2590, 0); w(0x259C, 0); w(0x22FC, 0); w(0x22FB, 1); w(0x259D, 0); w(0x27F7, 1) end)
 step(14, "P1 Button 1", nil)
-step(8, nil, function() check("too late: Oma 2 down, the job gone, said so", r(J) == 0 and r(0x147) == 2 and r(0x259D) == 6, dump(J) .. " / " .. standing() .. " / message " .. r(0x259D))
+step(8, nil, function() check("too late: Oma 4 down, the job gone, said so", r(J) == 0 and r(0x147) == 4 and r(0x259D) == 6, dump(J) .. " / " .. standing() .. " / message " .. r(0x259D))
   if r(0x259B) == 0 and r(0x22FC) == 0 then check("in words", txt(3, 1) == "JOB LATE. STANDING DOWN: OMA BRISK", txt(3, 1)); snap() end end)
 emu.register_frame_done(function()
   f = f + 1

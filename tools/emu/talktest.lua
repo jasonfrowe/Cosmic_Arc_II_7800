@@ -20,12 +20,12 @@ local function txt(row, col) local m = mem(); local base = (row < 6) and (0x2200
   local t = {}; for i = col, 39 do local c = m:read_u8(base + i) // 2 + 32; t[#t + 1] = (c >= 32 and c < 96) and string.char(c) or "~" end
   return (table.concat(t):gsub("%s+$", "")) end
 local LV = {"poor", "stranger", "trusted", "friend"}
-local PTS = {0, 1, 2, 6, 7, 11, 12, 15, 4, 9, 13}               -- each level's ends
+local PTS = {0, 3, 4, 13, 14, 23, 24, 30, 8, 18, 27}               -- each level's ends
 local WANT = {1, 1, 2, 2, 3, 3, 4, 4, 2, 3, 4}
 step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                   -- New Game
 step(5, nil, function() local t = {}; for i = 0, 10 do t[#t + 1] = mem():read_u8(0x147 + i) end
-  check("a new voyage: all strangers (4)", table.concat(t, " ") == "4 4 4 4 4 4 4 4 4 4 4", table.concat(t, " ")) end)
+  check("a new voyage: all strangers (8)", table.concat(t, " ") == "8 8 8 8 8 8 8 8 8 8 8", table.concat(t, " ")) end)
 step(40, "P1 Button 1", nil)                                    -- dock at home
 for p = 0, 10 do
   step(5, nil, function() local m = mem(); local n = 0

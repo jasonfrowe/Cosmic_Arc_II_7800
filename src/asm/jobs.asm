@@ -5,9 +5,11 @@
 ; its mark on the chart. (Taking, handing over, giving up: words.asm, bank 7.
 ; The job itself, the pay, standing: quest.asm, bank 1.)
 ;
-; An offer lasts ten stardates (an era) and is the same however often it's
-; asked for: it's drawn from the galaxy's seed, the person and the era, not
-; from M_RND.
+; An offer is for this visit: it's drawn from the galaxy's seed, the person
+; and the stardate, not from M_RND, so asking again (or loading the voyage)
+; gives the same, and coming back, some warps later, another. Specimens: one
+; kind at least that wasn't in the last lot asked for (qs_ask), so no-one can
+; go and fetch them first. (Creatures already in stasis count: good planning.)
 ; ===========================================================================
 
 ; scratch: deep space's HUD text ($23A0-$23C1: written anew by every HUD)
@@ -24,6 +26,7 @@ jb_y      = $23BE
 jb_pl     = $23BF   ; the pay, binary
 jb_ph     = $23C0
 jb_rt     = $23C1   ; the longest route, there and back
+jb_ex     = $23CC   ; kinds not to ask for first (a bit each)
 ; ... and var48 on (quest.asm's page; after the offer and the news)
 jb_pd     = $018A   ; [11] warps from here to each port ($FF: no way)
 jb_kd     = $0195   ; [5] ... to the nearest planet with each kind
@@ -86,7 +89,7 @@ jb_late
     cmp gs_date
     bcs jb_lt_r
 jb_lt_y
-    lda #-2
+    lda #-4
     jsr qj_fail
     lda #MSG_LATE
     sta gs_msg
@@ -97,7 +100,7 @@ jb_lt_r
 jb_lost
     lda qj_st
     beq jb_lt_r
-    lda #-1
+    lda #-2
     jsr qj_fail
     lda #MSG_JLOST
     sta gs_msg
@@ -120,7 +123,11 @@ jb_of_c
     beq jb_lt_r             ; (POOR: none)
     jsr qs_isshut
     bne jb_lt_r
-    jsr qs_era              ; the seed: the galaxy, who, when
+    lda gs_date+1           ; the seed: the galaxy, who, when
+    asl
+    asl
+    asl
+    eor gs_date
     eor gs_seed+2
     sta jb_hi
     lda tk_who
@@ -134,8 +141,11 @@ jb_of_c
     sta jb_lo
     lda jb_hi
     eor gs_seed+3
-    ora #1                  ; (never all 0)
     sta jb_hi
+    ora jb_lo               ; (never all 0)
+    bne jb_of_s
+    inc jb_lo
+jb_of_s
     lda #1
     jsr jb_rnd
     lda #1
@@ -172,6 +182,9 @@ jb_of_p
     jmp jb_parcel
 ; what each gives: 1 specimens, 2 a parcel, 3 either
 jb_typ    .byte 2, 2, 1, 1, 2, 2, 3, 2, 1, 3, 1
+
+; who wants specimens: their place in qs_ask
+jb_slot   .byte 0, 0, 0, 1, 0, 0, 2, 0, 3, 4, 5
 
 jb_none
     lda #0
@@ -283,6 +296,18 @@ jb_spec
     lda jo_st
     ora #JOB_SPEC
     sta jo_st
+    ldx tk_who              ; what they asked for last time (asked again on
+    ldy jb_slot,x           ;  this visit: the time before this one)
+    lda gs_date
+    cmp qs_askd
+    beq jb_s_same
+    sta qs_askd
+    lda qs_ask,y
+    sta qs_asko
+jb_s_same
+    lda qs_asko
+    sta jb_ex
+    lda jo_st
     bmi jb_s_h
     lda #5
     jsr jb_rnd
@@ -302,6 +327,8 @@ jb_spec
     dec jb_n
     lda #1
     sta jo_want,x
+    lda #0
+    sta jb_ex
     jsr jb_nextk
     jsr jb_near             ; (it comes round to the first if there's no other)
     ldx jb_k
@@ -319,6 +346,17 @@ jb_s_h
     clc
     adc #1
     sta jb_n
+    tax                     ; (the same three as last time? leave out another)
+    lda gx_bit,x
+    eor #%00011110
+    cmp jb_ex
+    bne jb_s_hd
+    dex
+    bne jb_s_hx
+    ldx #4
+jb_s_hx
+    stx jb_n
+jb_s_hd
     ldx #4
 jb_s_hl
     cpx jb_n
@@ -331,7 +369,7 @@ jb_s_hl
 jb_s_hn
     dex
     bne jb_s_hl
-; the time: twice the longest route (there and back), 3 a creature, 4; the
+; the time: twice the longest route (there and back), 4 a creature, 10; the
 ; pay: about twice their bounties here, (30 + 8 x kind) x (2 + tier) each
 jb_s_route
     lda gs_sec
@@ -342,24 +380,30 @@ jb_s_route
     lda #0
     sta jb_rt
     tax
+    sta qn_x                ; (the kinds, a bit each)
     jsr jb_pay0
-    lda #4
+    lda #10
     sta jo_time
     ldx #4
 jb_s_rl
     stx jb_k
     lda jo_want,x
     beq jb_s_rn
-    asl                     ; 3 a creature
-    adc jo_want,x
+    asl                     ; 4 a creature
+    asl
     adc jo_time
     sta jo_time
+    lda gx_bit,x
+    ora qn_x
+    sta qn_x
     lda jb_ks,x             ; back from there
     jsr jb_bfs
     ldx jb_k
     lda jb_tgd
     cmp #$FF                ; (no way back)
-    beq jb_s_no
+    bne jb_s_no_far404
+    jmp jb_s_no
+jb_s_no_far404
     clc
     adc jb_kd,x
     cmp jb_rt
@@ -394,6 +438,10 @@ jb_s_rn
     clc
     adc jo_time
     sta jo_time
+    ldx tk_who
+    ldy jb_slot,x
+    lda qn_x
+    sta qs_ask,y
     ; fall through
 
 ; the pay: half as much again from the evil, a quarter more from a FRIEND
@@ -475,8 +523,13 @@ jb_payadd
     rts
 
 ; from kind jb_k on, round, the first there's a planet with near enough (else
-; the first anywhere): jb_k; C = 1: none at all
+; the first anywhere) and not in jb_ex (else any): jb_k; C = 1: none at all
 jb_near
+    jsr jb_nr_2
+    bcc jb_nr_r
+    lda #0
+    sta jb_ex
+jb_nr_2
     lda #JB_FAR+1
     jsr jb_nr_t
     bcc jb_nr_r
@@ -488,7 +541,11 @@ jb_nr_l
     ldx jb_k
     lda jb_kd,x
     cmp jb_x
-    bcc jb_nr_r
+    bcs jb_nr_n
+    lda gx_bit,x
+    and jb_ex
+    beq jb_nr_r             ; (C = 0)
+jb_nr_n
     jsr jb_nextk
     dey
     bne jb_nr_l

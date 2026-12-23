@@ -23,8 +23,9 @@ Built:
 Next: **amends and Lady Zill** (section 7, step 4). Until then POOR standing has no
 way back, so the branch isn't fit to release.
 
-To playtest: is the pay worth it beside trading, is the time fair (specimens most of
-all: a planet's creatures are a chance mix), does standing move too fast or slowly?
+First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
+deadlines were short (longer now); standing moved too fast (about half as fast now);
+offers now change with every visit. To play again: are those right?
 The numbers are in `jobs.asm` (`jb_parcel`, `jb_spec`) and `qj_done` (quest.asm).
 
 The portraits are the user's (`art/faces`; the originals were made in `~/temp`).
@@ -36,7 +37,7 @@ too: they were matched to the emulator's palette (`art/faces/colours.txt` overri
 
 The manual needs the TALK tab, the people, standing and jobs once they're settled.
 
-13 bytes are spare in `quest.asm`'s saved block, for the chapter, keepsakes and thefts.
+5 bytes are spare in `quest.asm`'s saved block, for the chapter, keepsakes and thefts.
 
 ## Also open (ROADMAP.md, "After 1.0")
 - Rank and high scores (the ending is in QUESTS.md; the star's collapse is dropped)

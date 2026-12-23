@@ -1,7 +1,7 @@
 ; ===========================================================================
 ; The people at the starports (docs/QUESTS.md): what's kept of them, bank 1.
 ; Each port has one (by pt_pidx, 0-10, in order of sector); each has a
-; standing with the player, 0-15 points: POOR, STRANGER, TRUSTED, FRIEND.
+; standing with the player, 0-30 points: POOR, STRANGER, TRUSTED, FRIEND.
 ;
 ; It lives in 7800basic's var0 on (the foot of the stack page: nothing else
 ; uses it), and in the voyage's slot of the SaveKey, in a chunk of its own
@@ -27,7 +27,11 @@ qj_size   = QS+26   ; a parcel's holds
 qj_want   = QS+27   ; [5] specimens wanted, by kind (never blinkers)
 qs_erano  = QS+32   ; the era qs_shut is of
 qs_shut   = QS+33   ; [2] who has no more work this era (a bit each)
-                    ; (QS+35 on: free, 0)
+qs_ask    = QS+35   ; [6] the kinds each who wants specimens last asked for (a
+                    ;   bit each; by jobs.asm's jb_slot), so the next are new
+qs_askd   = QS+41   ; ... the stardate (low byte) of the last offer made, and
+qs_asko   = QS+42   ;   what that person had asked for before it
+                    ; (QS+43 on: free, 0)
 JOB_SPEC   = 1
 JOB_PARCEL = 2
 JOB_HARD   = $80
@@ -56,8 +60,8 @@ QE_PARCEL = 0
 QE_SPEC   = 1
 QE_GAVEUP = 2
 QS_LEN    = 48      ; (in one of the SaveKey's 64-byte pages)
-QS_VER    = 1
-QS_NEW    = 4       ; a stranger's standing, to start
+QS_VER    = 2       ; (1: standing on half the scale, doubled as it's loaded)
+QS_NEW    = 8       ; a stranger's standing, to start
 QS_N      = 11
 
 ; (the TALK screen's: the sector view's items, rebuilt when it's back)
@@ -98,7 +102,8 @@ qs_lv_l
 qs_lv_r
     txa
     rts
-qs_lvat   .byte 2, 7, 12
+qs_lvat   .byte 4, 14, 24
+QS_MAX    = 30
 
 ; ---- the jobs (docs/QUESTS.md 2; jobs.asm, words.asm) ----
 ; the era: the stardate / 10 (its low byte): A; tk_rem = what's over
@@ -148,7 +153,7 @@ qs_is_e
     and qs_shut,y
     rts
 
-; standing: person X's goes up or down by A (0-15 kept), and the news of it
+; standing: person X's goes up or down by A (0-QS_MAX kept), and the news of it
 qs_move
     stx qn_x
     sta qn_a
@@ -157,9 +162,9 @@ qs_move
     bpl qs_mv_p
     lda #0
 qs_mv_p
-    cmp #16
+    cmp #QS_MAX+1
     bcc qs_mv_s
-    lda #15
+    lda #QS_MAX
 qs_mv_s
     cmp qs_stand,x
     beq qs_mv_r             ; (as low or high as it goes)
@@ -211,8 +216,8 @@ qj_fail
     jsr qs_move
     jmp qj_end
 
-; the job's done: paid; standing up with its person (2, a hard one 3; 1 more
-; in half the time) and with A, who the parcel's for ($FF: none), by 1; down
+; the job's done: paid; standing up with its person (2, a hard one 3) and
+; with A, who the parcel's for ($FF: none), by 1; down
 ; with the opposite number (1, 2)
 qj_done
     sta qn_r
@@ -223,17 +228,10 @@ qj_done
     lda qj_pay+1
     sta pt_vl
     jsr pt_add
-    sec                     ; the stardates left x 2 >= those given?
-    lda qj_due
-    sbc gs_date
-    asl
-    cmp qj_time
     lda #2
-    adc #0
     bit qj_st
     bpl qj_dn_o
-    clc
-    adc #1
+    lda #3
 qj_dn_o
     ldx qj_who
     jsr qs_move
@@ -384,8 +382,9 @@ qs_load
     cmp #"Q"
     bne qs_ld_no
     lda QS+1
-    cmp #QS_VER
-    bne qs_ld_no
+    beq qs_ld_no
+    cmp #QS_VER+1
+    bcs qs_ld_no
     ldx #2
 qs_ld_l
     lda gs_seed+1,x
@@ -400,6 +399,15 @@ qs_ld_l
     lda sl_c1
     cmp qs_ck+1
     bne qs_ld_no
+    lda QS+1
+    cmp #QS_VER
+    beq qs_ld_r
+    ldx #QS_N-1             ; (version 1)
+qs_ld_2
+    asl qs_stand,x
+    dex
+    bpl qs_ld_2
+qs_ld_r
     rts
 qs_ld_no
     jmp qs_new

@@ -1,7 +1,8 @@
--- Save test (DESIGN.md 7.5, save.asm): run six times by tools/test_save.sh
+-- Save test (DESIGN.md 7.5, save.asm): run seven times by tools/test_save.sh
 -- with a SaveKey and one nvram directory (PHASE):
 --   A  a new voyage in slot 1, its state changed, docked (saved: VOYAGE SAVED)
 --   B  the voyage screen shows slot 1's summary; Continue: all of it back
+--   G  (the people's chunk as version 1) their standing doubled
 --   E  (a byte of the people's chunk broken) the voyage loads, all strangers
 --   F  (no such chunk: a voyage saved by 1.0) the same
 --   C  (a byte of the slot broken by the script) damaged; button 2, fire:
@@ -80,12 +81,16 @@ elseif phase == "B" then
     check("the job back", m:read_u8(0x152) == 2 and m:read_u8(0x153) == 3 and m:read_u8(0x154) == 99 and m:read_u8(0x158) == 0x56 and m:read_u8(0x159) == 17)
     check("the people's standing back", standing() == "1 2 3 4 5 6 7 8 9 10 11", standing())
     check("the hull's most", m:read_u8(0x258F) > 0, string.format("%d", m:read_u8(0x258F))) end)
+elseif phase == "G" then
+  step(30, "P1 Button 1", nil)
+  step(30, nil, function() check("version 1's standing doubled", standing() == "2 4 6 8 10 12 14 16 18 20 22", standing())
+    check("its job as it was", mem():read_u8(0x152) == 2 and mem():read_u8(0x154) == 99) end)
 elseif phase == "E" or phase == "F" then
   step(30, "P1 Button 1", nil)
   step(30, nil, function() local m = mem()
     check("the voyage still loads", m:read_u8(0x22FC) == 0 and m:read_u8(0x2591) == 1 and m:read_u8(0x2595) == 0x23)
     check("no job", m:read_u8(0x152) == 0)
-    check("its people strangers again", standing() == "4 4 4 4 4 4 4 4 4 4 4", standing()) end)
+    check("its people strangers again", standing() == "8 8 8 8 8 8 8 8 8 8 8", standing()) end)
 elseif phase == "C" then
   step(20, nil, function()
     local go, s1 = screen()

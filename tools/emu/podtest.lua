@@ -39,7 +39,7 @@ step(10, nil, function() local m = mem()
   check("three in four of the upgrades", U - u >= U // 4 and U - u <= (U + 3) // 4 and H - h >= H // 4 and H - h <= (H + 3) // 4, string.format("hull %d of %d, holds %d of %d", u, U, h, H))
   check("a new Ark", m:read_u8(0x258F) == 100 + 5 * u and m:read_u8(0x2386) == 100 + 5 * u and m:read_u8(0x2585) == 0 and m:read_u8(0x256B) == 0 and m:read_u8(0x25A0) == 0)
   check("the message", m:read_u8(0x259D) == (JOB and 7 or 4))
-  if JOB then check("the job lost too, Vane 1 down", m:read_u8(0x152) == 0 and m:read_u8(0x14C) == 3) end end)
+  if JOB then check("the job lost too, Vane 2 down", m:read_u8(0x152) == 0 and m:read_u8(0x14C) == 6) end end)
 emu.register_frame_done(function()
   f = f + 1
   if snap and scene > 0 and (f - scene == 50 or f - scene == 90 or f - scene == 115 or f - scene == 260) then
