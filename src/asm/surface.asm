@@ -3006,14 +3006,37 @@ pl_hd_bc
     bne pl_hd_s
     lda #CH_SHLOST
 pl_hd_s
-    sta hud_bot2+1
+    sta hud_bot2
     lda #CH_BAYL
-    sta hud_bot2+3
+    sta hud_bot2+1
     lda #CH_BAYR
-    sta hud_bot2+5
+    sta hud_bot2+3
     ldx pl_hold             ; in the bay
     lda pl_baych,x
-    sta hud_bot2+4
+    sta hud_bot2+2
+    lda #("/"-32)*2         ; the holds: used/all, as a port has it (09/15)
+    sta hud_bot2+7
+    jsr pt_holdused
+    ldy #5
+    jsr pl_hd_2
+    ldx gs_uhold
+    lda up_holds,x
+    ldy #8
+; A (0-99) as two digits at hud_bot2,y
+pl_hd_2
+    ldx #0
+pl_hd_2l
+    cmp #10
+    bcc pl_hd_2d
+    sbc #10
+    inx
+    bne pl_hd_2l
+pl_hd_2d
+    jsr tx_digit
+    sta hud_bot2+1,y
+    txa
+    jsr tx_digit
+    sta hud_bot2,y
     rts
 pl_baych  .byte 0, CH_CAUGHT, CH_ORE, CH_ORE
 

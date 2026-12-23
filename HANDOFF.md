@@ -18,6 +18,7 @@
   Relic is sold only if asked, not by docking.
 - **The opening:** the vault, the stolen Ark, Oma Brisk's advice; button 2 skips. A new
   voyage starts docked at her port. The five pictures and the portraits are the user's.
+- **The holds on a planet:** used and all, at the end of the bottom line.
 - **Fixed:** one galaxy in four had no blinker planet (PAIRS and SURVEY couldn't be
   earned; saved voyages are put right too); scrambled screens between modes.
 - Voyages saved in 1.0 load, everyone a stranger and the story not begun.
@@ -31,6 +32,8 @@ On a real 7800, none of it seen there yet by these notes:
    overrides).
 3. From the voyage screen into a new voyage and a saved one: black, then the screen.
 4. A 1.0 voyage on a SaveKey, loaded.
+5. On a planet, the holds count (`09/15`) at the bottom right: its last digit is in the
+   last column, so check the TV doesn't cut it off.
 
 A playtest, for the numbers (`jb_parcel`, `jb_spec` in `jobs.asm`; `qj_done` in
 `quest.asm`): the pay beside trading, the deadlines, how fast standing moves, Lady

@@ -399,7 +399,8 @@ that's out when a wave ends is taken aboard first.
 (yellow caught, outlined loose). Under it the scanner: the whole planet in
 16 cells between two end caps (towers, the Ark, creatures, the shuttle, the
 storm's rock). Bottom: the energy icon and bar; the shuttle (or a red cross
-while it's rebuilt) and its bay: empty, a creature, or ore.
+while it's rebuilt) and its bay: empty, a creature, or ore; the holds, used and
+all (`09/15`, as a port has it: goods, creatures in stasis, a job's parcel).
 
 **Worlds:** six, by palette (as the RP6502 game's): a new one each planet,
 sky and ground (grass, soil, stones) swapped: VERDA, RUBRA, GLACI, UMBRA,
