@@ -170,6 +170,15 @@ THEN DON'T STAND THERE. FILL THE LAST
 BERTHS AND BRING HER HOME TO ME.
 ```
 
+## 3b. The opening
+A new voyage starts with it (built 2026-12-24). Two pictures: the vault, forced open, and
+the Ark setting out. Fire turns the pages, button 2 skips it, and loading a voyage never
+shows it. The words are in `story/story.txt` (`@vault`, `@away`). What it sets up:
+- The Ark is stolen, and someone left a light on: Wren Adair (chapter 4).
+- You don't knock; a bell rings as you go.
+- The berths are in pairs, and you don't know why (chapter 3).
+- The dockmaster wants a word: Oma Brisk (chapter 1).
+
 ## 4. The endings
 
 Full pictures, with the text under them, as Gamma Force's.
@@ -234,7 +243,7 @@ Next visit: `IT DOESN'T WORK, DARLING. BUY IT BACK.`
   a moment starts again next time.
 - Lady Zill's deals come up whenever she's talked to: FIRE buys, LEFT sells her the
   Relic (asked twice), RIGHT is not now, and then her ordinary job.
-- `scene.asm` (bank 5): the pictures. `tools/scenes.py` converts `art/story/*.png` and
+- `scene.asm` (bank 1): the pictures, the endings' in bank 5, the opening's in 2 and 3. `tools/scenes.py` converts `art/story/*.png` and
   says which cells it had to change.
 - Row 2 of the BOUNTY tab: `NEXT: DR QUILL, ONCE HE TRUSTS YOU`.
 - The true ending plays the title's music. It's saved once it's over: switched off

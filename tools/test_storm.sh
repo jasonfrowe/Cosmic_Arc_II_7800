@@ -6,7 +6,7 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 A7800=${A7800:-$HOME/Software/a7800/mame64}
 cd "$(dirname "$A7800")"
-run() { DOCKED=$1 DIR=$2 HOLDFIRE=$3 "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+run() { DOCKED=$1 DIR=$2 HOLDFIRE=$3 "$A7800" a7800 -cart "$ROOT/build/test.a78" -video none -sound none -nothrottle \
   -autoboot_script "$ROOT/tools/emu/stormtest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "^docked|^shuttle|^result"; }
 OK=1
 for d in 0 1 2; do

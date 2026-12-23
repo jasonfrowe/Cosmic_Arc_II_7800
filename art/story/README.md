@@ -1,4 +1,6 @@
-# The ending's three pictures
+# The story's five pictures
+
+Three for the endings, and two for the opening (4 and 5 below).
 
 Same format as Gamma Force's story panels. The story and its words: `docs/STORY.md`.
 Concept art first, at any size and with any colours: aim for **about 3.3 to 1**
@@ -9,7 +11,7 @@ Concept art first, at any size and with any colours: aim for **about 3.3 to 1**
 |---|---|
 | Size | **160 x 96**, each pixel twice as wide as tall (drawing at 320 x 96 in doubled pixels is fine) |
 | Colours | The 7800's: `../atari7800.gpl`, or see `palette.png`. Others snap to the nearest |
-| Background | **One colour** for the whole picture, free everywhere. Black suits all three |
+| Background | **Black**, free everywhere (it also fills the screen round the picture) |
 | Cells | A grid of 8 x 16 pixels, 20 across and 6 down: `grid_guide_4x.png`. **3 colours a cell**, besides the background |
 | Colour groups | **6 groups of 3** for the whole picture. A cell uses one group |
 | Moving light | A colour can pulse or change over time. **Give anything that glows colours of its own**, used nowhere else |
@@ -54,6 +56,29 @@ leggy and one colour. He's old, he's been in a basket for years, and he's conten
 - **Nice to have:** a second chair, empty. A slit between the curtains with the red star.
 - **Groups:** curtain purples; lamp yellows (glows, weakly); cage golds; chair browns; star reds.
 - **Moves:** the lamp gutters, and settles lower.
+
+## 4. `vault.png`: the vault (opening, first picture)
+**The feeling:** somebody small, about to do something they shouldn't.
+- **Must have:** a round vault door in the side of an asteroid, forced open. **The Ark
+  inside**, huge and dark, only her edge catching the light. **You**, tiny, from behind,
+  with a crowbar. **One small lit window** beside the door: Wren Adair's light, and the
+  only warm colour in the picture.
+- **Nice to have:** a brass bell by the window (it rings as you leave, and again in the
+  story). Dust hanging in the doorway.
+- **Groups:** rock greys; Ark greys; the window (glows); you.
+- **Moves:** the window flickers. Later, a light comes on aboard the Ark.
+- Keep the player a silhouette: no face, no telling who.
+
+## 5. `away.png`: setting out (opening, second picture)
+**The feeling:** too big a ship, and nobody at the wheel who knows how.
+- **Must have:** the Ark under way, the same shape as in `lamp.png` but **with no lamp
+  lit**: an empty socket on top. The vault small behind her, its window still lit. The
+  dying star, large and dull red.
+- **Nice to have:** a tiny figure at the window. Dust streaming off the hull.
+- **Groups:** star reds; Ark greys; engine golds (glows); the window (glows).
+- **Moves:** the engine catches, falters, catches.
+- It's the pair of `lamp.png`: the same ship leaving in the dark, and coming home lit.
+  Drawing the two together would pay off.
 
 ## Putting them in
 Save them here under the names above, over the stand-ins, and run `tools/build.sh`. It

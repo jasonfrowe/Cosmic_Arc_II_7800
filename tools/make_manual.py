@@ -26,7 +26,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ROM = ROOT / "build" / "cosmicarc.a78"
+ROM = ROOT / "build" / "test.a78"
 GFX = ROOT / "src" / "gfx"
 MAN = ROOT / "docs" / "manual"
 IMG = MAN / "img"

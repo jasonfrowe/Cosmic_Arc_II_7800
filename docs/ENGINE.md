@@ -6,7 +6,8 @@ How the cart, the build and the code fit together. Design is in
 ## Build and run
 
 ```
-tools/build.sh                 # -> build/cosmicarc.a78 (needs wasmtime)
+tools/build.sh                 # -> build/cosmicarc.a78 (needs wasmtime), and build/test.a78:
+                               #    the same with no opening (one byte), for the tests
 tools/play.sh                  # the a7800 fork, SaveKey in port 2, -nomouse
 tools/snap.sh ROM DIR 60,120   # headless: screenshots + DIR/sound.wav
 cmake -B build && cmake --build build   # the same build, through CMake
@@ -55,10 +56,10 @@ used.
 | Bank | Where | Holds |
 |---|---|---|
 | 1 | $4000, fixed | the BASIC (game flow, the escape scene), banks.asm, text, text40 (the 40-column screens' rows and helpers; the achievements' checks), the sound player and the music (gen/music.asm), effects, the SaveKey, saved voyages (save.asm), the hardware check |
-| 2 | $8000, switched | deep space: space, fighter, pirates, vec, draw |
-| 3 | $8000, switched | the planet: surface.asm and its map (MARIA reads the map as it draws) |
+| 2 | $8000, switched | deep space: space, fighter, pirates, vec, draw; from $A000 the opening's first picture |
+| 3 | $8000, switched | the planet: surface.asm and its map (MARIA reads the map as it draws); from $A000 the opening's second picture |
 | 4 | $8000, switched | the map: sector.asm; the 40-column font at $A000; port.asm (the build's "bytes left" counts only after port.asm: about 4.7K more is free before the font) |
-| 5 | $8000, switched | the story's pictures (scene.asm at $8800; their font and runs before it, the three pictures at $9000, $A000, $B000: tools/scenes.py); full |
+| 5 | $8000, switched | the endings' pictures (their font and runs at $8000, their words after, the three pictures at $9000, $A000, $B000: tools/scenes.py); full |
 | 6 | $8000, switched | the close-up chart and the achievements (achieve.asm), the voyage screen (voyages.asm); a copy of the 40-column font at $A000 (`font320b.asm`) |
 | 7 | $8000, switched | the words of the people at the ports (words.asm; people.asm from `story/people.txt`), in only while they're written |
 | 8 | $8000, switched | the TALK screen (talk.asm); from $9000 the portraits and the text half of the 40-column font (`tools/faces.py`). Full but for its code's 4K (about 3.5K free: the build's "bytes left" doesn't count it) |
@@ -173,9 +174,10 @@ changes in its rows, and a node's lane down stays grey.
   star chart tiles: the two fonts are no longer the same.
 - The story (`story.asm`, bank 7) is pages 6, 7 and 9 of the TALK screen (`tk_pg`); its
   scratch, `st_*`, is $22F5-$22F9. The ending's pictures are a mode of their own
-  (`gs_go` = 5, `scene.asm`, bank 5): 160A for rows 0-5, 320A below. `sc_mid` changes CTRL
+  (`gs_go` = 5, `scene.asm`, bank 1; `scenedir.asm` says which bank each picture is in: the
+  opening's 2 and 3 from $A000, the endings' 5): 160A for rows 0-5, 320A below. `sc_mid` changes CTRL
   after 90 WSYNCs, in the 24 empty lines between. The display lists are built once; a page
-  is only new text. Bank 5's font is 8 lines (pages $80-$87), and holey DMA for 8-line
+  is only new text. Their font is 8 lines (the first 2K of a 4K block), and holey DMA for 8-line
   zones hides the code its upper half would show.
 - `jb_dock` settles a parcel before the voyage is saved on docking, then opens the
   TALK screen; `jb_late` is called at each warp, `jb_lost` by `gx_lost`.
@@ -318,7 +320,7 @@ tools/test_jobs.sh     # what everyone offers, checked against a search of its o
 tools/test_amends.sh   # POOR standing's free jobs, each kind done; Lady Zill's thefts, and
                        # the encounters while she's in a temper
 tools/test_rewards.sh  # every favour, before and after TRUSTED; keepsakes; KEEPSAKES
-tools/test_story.sh    # the six chapters, both endings, Lady Zill's deals, her pirates
+tools/test_story.sh    # the opening, the six chapters, both endings, Lady Zill's deals, her pirates
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures
 tools/test_pod.sh      # the Ark lost: the escape scene, home in a new Ark, a

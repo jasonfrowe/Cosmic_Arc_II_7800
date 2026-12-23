@@ -7,7 +7,7 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 A7800=${A7800:-$HOME/Software/a7800/mame64}
 cd "$(dirname "$A7800")"
-OUT=$(PEOPLE="$ROOT/story/people.txt" "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+OUT=$(PEOPLE="$ROOT/story/people.txt" "$A7800" a7800 -cart "$ROOT/build/test.a78" -video none -sound none -nothrottle \
   -autoboot_script "$ROOT/tools/emu/talktest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "^talk|^result")
 echo "$OUT" | grep -v "^result"
 echo "$OUT" | grep -q "^result 1" && echo "talk test: PASS" || { echo "talk test: FAIL"; exit 1; }

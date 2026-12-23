@@ -7,7 +7,7 @@ cd "$(dirname "$A7800")"
 OK=1
 for hh in "0 0" "1 1" "4 2 1" "5 2" "30 2" "4 2 2"; do
   set -- $hh
-  OUT=$(HULL=$1 HOLDS=$2 JOB=$3 "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+  OUT=$(HULL=$1 HOLDS=$2 JOB=$3 "$A7800" a7800 -cart "$ROOT/build/test.a78" -video none -sound none -nothrottle \
     -autoboot_script "$ROOT/tools/emu/podtest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "^pod|^result")
   echo "$OUT" | grep -v "^result"
   echo "$OUT" | grep -q "^result 1" || OK=0

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""story/story.txt -> src/gen/storytxt.asm (bank 7) and src/gen/scenetxt.asm
-(bank 5): the story's pages. A line ends with $FF, a page with $FE after its
+"""story/story.txt -> src/gen/storytxt.asm (bank 7) and src/gen/scenetxtN.asm (the
+pictures', N: each in its picture's bank): the story's pages. A line ends with $FF, a page with $FE after its
 last line. Bank 7's text is in the 40-column font's codes ((ASCII - 32) * 2),
-bank 5's in its own font's (ASCII - 32 + 4: tools/scenes.py). tools/build.sh
+the pictures' in their own font's (ASCII - 32 + 4: tools/scenes.py). tools/build.sh
 runs it.
 """
 import re
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BEATS = ["ledger", "six", "memory", "ansel", "pairs", "five", "wren", "relic", "zill", "lens", "home", "late"]
-SCENES = ["lamp", "basket", "drawing_room"]
+SCENES = ["lamp", "basket", "drawing_room", "vault", "away"]
 CAST = ["OMA BRISK", "PELL", "DR QUILL", "TENDER SIX", "HOLLIS VANE", "SISTER ANSEL", "JUNO KESH", "SANGO DUVAL", "MARROW", "WREN ADAIR"]
 LINE = 38
 
@@ -93,5 +93,11 @@ for i, s in enumerate(said):
         out += [labels[-1], page([t], c40)]
 out += [table("sy_clo", "<", labels), table("sy_chi", ">", labels)]
 (gen / "storytxt.asm").write_text("\n".join(out) + "\n")
-(gen / "scenetxt.asm").write_text("\n".join([head] + pages(["@" + s for s in SCENES], "sc", lambda c: ord(c) - 28)) + "\n")
+for i, s in enumerate(SCENES):
+    out, labels = [head, f"; {s}'s words, and where its pages are (sd_plo: the low bytes, then the high)"], []
+    for g in parts["@" + s]["pages"]:
+        labels.append(f"sc{i}_p{len(labels)}")
+        out += [labels[-1], page(g, lambda c: ord(c) - 28)]
+    out += [table(f"sc{i}_pt", "<", labels), table("   ", ">", labels), f"SC{i}_N = {len(labels)}"]
+    (gen / f"scenetxt{i}.asm").write_text("\n".join(out) + "\n")
 print(f"story: {len(BEATS)} moments, {len(SCENES)} pictures' words")

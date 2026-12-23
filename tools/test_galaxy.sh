@@ -9,7 +9,7 @@ A7800=${A7800:-$HOME/Software/a7800/mame64}
 cd "$(dirname "$A7800")"
 OK=1
 for s in 1 2 3 17 42 99 123 200 16 24 36 64; do
-  OUT=$(SEED=$s "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+  OUT=$(SEED=$s "$A7800" a7800 -cart "$ROOT/build/test.a78" -video none -sound none -nothrottle \
     -autoboot_script "$ROOT/tools/emu/galaxytest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "^seed|^result")
   echo "$OUT" | grep "^seed"
   echo "$OUT" | grep -q "^result 1" || OK=0

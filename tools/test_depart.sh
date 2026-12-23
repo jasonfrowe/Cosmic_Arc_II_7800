@@ -9,7 +9,7 @@ OK=1
 # (sector - 1, jumps to safe space, the lowest and highest wave)
 for c in "40 5 5 6" "40 9 6 6" "60 8 6 6" "61 9 7 7" "63 3 7 7"; do
   set -- $c
-  OUT=$(SEC=$1 JUMPS=$2 LO=$3 HI=$4 "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+  OUT=$(SEC=$1 JUMPS=$2 LO=$3 HI=$4 "$A7800" a7800 -cart "$ROOT/build/test.a78" -video none -sound none -nothrottle \
     -autoboot_script "$ROOT/tools/emu/departtest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "departures|^result")
   echo "$OUT" | grep -v "^result"
   echo "$OUT" | grep -q "^result 1" || OK=0

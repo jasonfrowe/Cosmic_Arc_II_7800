@@ -67,6 +67,7 @@
   dim gs_test = $259F
   dim gs_go = $259B
   dim gs_seed = $2597
+  dim st_scene = $22F9
   dim gs_slot = $2591
   dim hw_sk = $2595
   dim twtick2 = $2579
@@ -371,7 +372,12 @@ newgame
   jsr gx_new
   jsr qs_new
   jsr sl_save
+  lda #SC_VAULT           ; the opening
+  sta st_sc
+  lda sc_intro
+  sta gs_go
 end
+  if gs_go then goto scene
 sector
   asm
   lda #BANK_MAP
@@ -516,14 +522,12 @@ porthome
 end
   gosub mappal
   goto sectorloop
-  rem the story's pictures (scene.asm, bank 5: 160A, and 320A under it); a blank
+  rem the story's pictures (scene.asm: 160A, and 320A under it); a blank
   rem frame before the bank changes, and after
 scene
   clearscreen
   drawscreen
   asm
-  lda #BANK_SCENE
-  jsr bank_in
   jsr sc_enter
   lda #MUS_TITLE
   jsr mu_switch
@@ -531,6 +535,8 @@ end
 sceneloop
   sp_fire = 0
   if joy0fire1 then sp_fire = 1
+  sp_fire2 = 0
+  if joy0fire0 then sp_fire2 = 1
   asm
   jsr sc_frame
 end
@@ -544,7 +550,9 @@ end
   asm
   jsr sc_leave
 end
+  if gs_go = 5 then goto scene
   if gs_go = 4 then gosub mappal : goto talk
+  if st_scene = 4 then goto sector
   asm
   lda #BANK_MAP
   jsr bank_in
@@ -761,6 +769,8 @@ end
   inline savekey.asm
   inline save.asm
   inline quest.asm
+  inline scene.asm
+  inline scenedir.asm
   inline hwtest.asm
 
   rem ======================================================================
@@ -776,6 +786,21 @@ end
   inline fighter.asm
   inline pirates.asm
   inline draw.asm
+  rem the opening's first picture (scene.asm), what shows it at $A000
+  asm
+  if . > $A000
+  echo "bank 2: the code reaches the picture's font ($A000)"
+  err
+  endif
+  ds $A000 - ., 0
+end
+  inline scenetab2.asm
+  inline scenetxt3.asm
+  inline scenecol2.asm
+  asm
+  ds $B000 - ., 0
+end
+  inline scenes2.asm
 
   rem ======================================================================
   rem  Bank 3: the planet (surface.asm, and its map: MARIA reads the map's
@@ -788,6 +813,21 @@ end
 end
   inline surface.asm
   inline planetmap.asm
+  rem the opening's second picture, as bank 2's
+  asm
+  if . > $A000
+  echo "bank 3: the code reaches the picture's font ($A000)"
+  err
+  endif
+  ds $A000 - ., 0
+end
+  inline scenetab3.asm
+  inline scenetxt4.asm
+  inline scenecol3.asm
+  asm
+  ds $B000 - ., 0
+end
+  inline scenes3.asm
 
   rem ======================================================================
   rem  Bank 4: the sector map (sector.asm), and its 40-column font at $A000
@@ -816,7 +856,8 @@ end
   inline port.asm
 
   rem ======================================================================
-  rem  Bank 5: the story's pictures (scene.asm; tools/scenes.py, art/story).
+  rem  Bank 5: the story's pictures (tools/scenes.py, art/story; scene.asm
+  rem  shows them).
   rem  (It held the music once, which the NMI's player switched in
   rem  every frame: on the AstroCart every switch is a 16K copy, and while
   rem  it runs the 6502's reads of $8000-$BFFF come from PSRAM. The music
@@ -827,25 +868,19 @@ end
   asm
   .byte "CA",5
 end
-  inline scenetab.asm
-  asm
-  if . > $8800
-  echo "bank 5: the runs reach the code's place ($8800)"
-  err
-  endif
-  ds $8800 - ., 0
-end
-  inline scene.asm
-  inline scenetxt.asm
-  inline scenecol.asm
+  inline scenetab5.asm
+  inline scenetxt0.asm
+  inline scenetxt1.asm
+  inline scenetxt2.asm
+  inline scenecol5.asm
   asm
   if . > $9000
-  echo "bank 5: the code reaches the pictures' place ($9000)"
+  echo "bank 5: the words reach the pictures' place ($9000)"
   err
   endif
   ds $9000 - ., 0
 end
-  inline scenes.asm
+  inline scenes5.asm
 
   rem ======================================================================
   rem  Bank 6: the achievements' screen (achieve.asm), and its own copy of

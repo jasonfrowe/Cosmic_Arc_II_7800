@@ -34,6 +34,15 @@ if [ ! -f cosmicarc.bas.a78 ] || grep -q -i -E "error|unresolved|Compilation fai
 fi
 python3 "$ROOT/tools/gfxcheck.py" 7800.asm || { echo "BUILD FAILED: a group of frames split across graphics blocks"; exit 1; }
 python3 "$ROOT/tools/a78header.py" cosmicarc.bas.a78 "$ROOT/build/cosmicarc.a78"
+# the tests' copy: no opening (scene.asm's sc_intro, one byte)
+python3 - cosmicarc.bas.symbol.txt "$ROOT/build/cosmicarc.a78" "$ROOT/build/test.a78" <<'E'
+import re, sys
+a = int(re.search(r"^sc_intro\s+([0-9a-f]+)", open(sys.argv[1]).read(), re.M)[1], 16)
+rom = bytearray(open(sys.argv[2], "rb").read())
+assert rom[128 + a - 0x4000] == 5, "sc_intro isn't where it should be"
+rom[128 + a - 0x4000] = 0
+open(sys.argv[3], "wb").write(rom)
+E
 cp cosmicarc.bas.bin "$ROOT/build/cosmicarc.bin"
 grep -E "bytes of ROM space left|used as zone memory|bytes left in the 7800basic reserved area" build.log || true
 echo "built build/cosmicarc.a78"

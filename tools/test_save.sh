@@ -29,7 +29,7 @@ q[2],q[3]=c0,c1; b[0x7580:0x75B0]=q; open(p,'wb').write(b)" "$NV/a7800/joy2_save
     # break a byte of slot 1's galaxy ($7400 + $90)
     python3 -c "import sys; p=sys.argv[1]; b=bytearray(open(p,'rb').read()); b[0x7490]^=0x55; open(p,'wb').write(b)" "$NV/a7800/joy2_savekey" || ok=0
   fi
-  OUT=$(PHASE=$PHASE "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -joy2 savekey -nvram_directory "$NV" \
+  OUT=$(PHASE=$PHASE "$A7800" a7800 -cart "$ROOT/build/test.a78" -joy2 savekey -nvram_directory "$NV" \
     -video none -sound none -nothrottle -autoboot_script "$ROOT/tools/emu/savetest.lua" -skip_gameinfo -nomouse 2>&1 | grep -E "^save|^result")
   echo "$OUT" | grep -v "^result"
   echo "$OUT" | grep -q "^result 1" || ok=0

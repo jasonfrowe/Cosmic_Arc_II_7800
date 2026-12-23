@@ -1,29 +1,44 @@
 ; ===========================================================================
-; The story's pictures (bank 5; docs/STORY.md 4): the picture on rows 0-5
-; (160A), its words under it on rows 7-10 (320A), fire for the next page.
-; gs_go = 5, st_sc which; the BASIC's sceneloop.
+; The story's pictures (docs/STORY.md): the opening's, on a new voyage, and the
+; endings'. The picture on rows 0-5 (160A), its words under it on rows 7-10
+; (320A), fire for the next page (button 2: past the opening). gs_go = 5, st_sc
+; which; the BASIC's scene and sceneloop.
+;
+; This is in bank 1; each picture's in a bank with what's needed to show it
+; (scenedir.asm says where): a font, its runs, colours and words. The opening's
+; are in banks 2 and 3, after deep space's and the planet's code ($A000 on), the
+; endings' in 5.
 ;
 ; The display lists are built once, as it starts: a page is only new text in
 ; RAM. The mode changes from 160A to 320A on row 6, which is empty (sc_mid).
 ;
-; The bank ($8000 on): the font and the pictures' runs (tools/scenes.py), this
-; from $8800, the pictures from $9000. $9000 and $B000 are holes in MARIA's
-; holey DMA, so it's off for rows 0-5. The font is 8 lines, pages $80-$87, on
-; the lower half of each 16-line row; its upper half would read $88-$8F, this
-; code: the 8-line holes hide it.
+; $9000 and $B000 are holes in MARIA's holey DMA, so it's off for rows 0-5. The
+; font is 8 lines, in the first 2K of a 4K block, on the lower half of each
+; 16-line row; its upper half would read the 2K after: the 8-line holes hide it.
 ; ===========================================================================
 
 SC_DLL    = $1809   ; 7800basic's DLL: row 0's entry
-SC_SPACE  = 4       ; (codes 0-3 are the bank's signature)
+SC_SPACE  = 4       ; (codes 0-3: bank 5's signature)
 SC_WAIT   = 90      ; lines from drawscreen's end to row 6 (sc_mid): the change
                     ;  comes 5-17 lines into the 24 empty ones (measured)
 
+SC_VAULT  = 3       ; the opening's two (0-2: the endings')
+SC_AWAY   = 4
+
+sc_intro  .byte 5   ; what gs_go starts a voyage as: 5 the opening, 0 none (build/test.a78: most of the tests)
+
+; picture st_sc's bank in, and the screen made ready (after a blank frame)
 sc_enter
+    ldx st_sc
+    lda sd_bank,x
+    jsr bank_in
+sc_en_v
     lda visibleover
-    bne sc_enter
+    bne sc_en_v
     lda #%01000000          ; 160A
     sta sCTRL
-    lda #$80
+    ldx st_sc
+    lda sd_font,x
     sta sCHARBASE
     ldx #33                 ; the holes
 sc_en_h
@@ -39,20 +54,23 @@ sc_en_h2
     dex
     bpl sc_en_h
     ldx st_sc               ; the colours: 18 a picture
-    lda sc_c18,x
-    tax
+    lda sd_clo,x
+    sta sv_src
+    lda sd_chi,x
+    sta sv_src+1
     ldy #0
+    ldx #0
 sc_en_c
-    lda sc_cols,x
-    sta P0C1,y
-    inx
+    lda (sv_src),y
+    sta P0C1,x
     iny
-    tya                     ; (each palette's 4th place isn't a colour)
+    inx
+    txa                     ; (each palette's 4th place isn't a colour)
     and #3
     cmp #3
     bne sc_en_c
-    iny
-    cpy #24
+    inx
+    cpx #24
     bne sc_en_c
     lda #$08                ; the help, the words
     sta P6C2
@@ -62,6 +80,7 @@ sc_en_c
     sta st_p
     lda #1
     sta sv_pf
+    sta sv_pf2
     jsr sc_text
     ; the words' rows: two objects of 20
     ldx #11
@@ -76,17 +95,25 @@ sc_en_t
     cpx #6
     bne sc_en_t
     ; the picture: each row's runs
-    ldx st_sc
-    lda sc_r6,x
-    sta sc_row
     lda #0
     sta sc_y
 sc_en_r
-    ldx sc_row
-    lda sc_rlo,x
+    ldx st_sc
+    lda sd_rlo,x
     sta sv_src
-    lda sc_rhi,x
+    lda sd_rhi,x
     sta sv_src+1
+    ldy sc_y
+    lda (sv_src),y
+    pha
+    tya
+    clc
+    adc #6
+    tay
+    lda (sv_src),y
+    sta sv_src+1
+    pla
+    sta sv_src
     ldy #0
 sc_en_o
     sty sc_i
@@ -111,12 +138,8 @@ sc_en_o
     adc temp5
     adc temp1
     sta temp1
-    lda st_sc
-    asl
-    asl
-    asl
-    asl
-    adc #$90
+    ldx st_sc
+    lda sd_pic,x
     sta temp2
     lda sc_y
     asl
@@ -132,15 +155,11 @@ sc_en_o
     iny
     bne sc_en_o
 sc_en_n
-    inc sc_row
     inc sc_y
     lda sc_y
     cmp #6
     bne sc_en_r
     rts
-sc_c18    .byte 0, 18, 36
-sc_r6     .byte 0, 6, 12
-sc_row    = st_cast         ; (scratch: the cast's done, or not begun)
 sc_y      = sv_t0
 sc_i      = sv_t1
 
@@ -170,8 +189,18 @@ sc_frame
     lda visibleover
     bne sc_frame
     ldx st_sc               ; (sc_mid's black under the picture)
-    lda sc_bg,x
+    lda sd_bg,x
     sta BACKGRND
+    cpx #SC_VAULT           ; button 2: on past the opening
+    bcc sc_f_f
+    lda sp_fire2
+    beq sc_f_f
+    lda sv_pf2
+    bne sc_f_f
+    lda #SC_AWAY
+    sta st_sc
+    bne sc_f_m
+sc_f_f
     lda sp_fire
     beq sc_f_r
     lda sv_pf
@@ -181,7 +210,7 @@ sc_frame
     inc st_p
     ldx st_sc
     lda st_p
-    cmp sc_bn,x
+    cmp sd_n,x
     bcs sc_f_e
     jsr sc_text
     jmp sc_f_r
@@ -197,6 +226,8 @@ sc_f_m
 sc_f_r
     lda sp_fire
     sta sv_pf
+    lda sp_fire2
+    sta sv_pf2
     rts
 
 ; after drawscreen (the screen's just begun): 320A from row 6 on
@@ -221,14 +252,21 @@ sc_tx_c
     cpx #$FF
     bne sc_tx_c
     ldx st_sc
-    lda sc_bf,x
-    clc
-    adc st_p
-    tax
-    lda sc_plo,x
+    lda sd_plo,x            ; (its table: the pages' low bytes, then the high)
     sta sv_src
-    lda sc_phi,x
+    lda sd_phi,x
     sta sv_src+1
+    ldy st_p
+    lda (sv_src),y
+    pha
+    tya
+    clc
+    adc sd_n,x
+    tay
+    lda (sv_src),y
+    sta sv_src+1
+    pla
+    sta sv_src
     ldx #7
 sc_tx_r
     stx sc_i
@@ -255,6 +293,10 @@ sc_tx_n
     lda (sv_src),y
     cmp #$FE
     bne sc_tx_r
+    ldy #10
+    lda st_sc
+    cmp #SC_VAULT
+    bcc sc_tx_h
     ldy #SC_HELPN-1
 sc_tx_h
     lda sc_s_on,y
@@ -262,8 +304,8 @@ sc_tx_h
     dey
     bpl sc_tx_h
     rts
-SC_HELPN  = 11
-sc_s_on   .byte 42,45,54,41,30,4,43,51,4,51,50   ; 'FIRE: GO ON'
+SC_HELPN  = 28
+sc_s_on   .byte 42,45,54,41,30,4,43,51,4,51,50,4,4,4,38,57,56,56,51,50,4,22,30,4,55,47,45,52   ; 'FIRE: GO ON   BUTTON 2: SKIP' (the endings: the first 11)
 
 ; (after a blank frame) back to the maps' ways; what the story does next
 sc_leave
@@ -288,6 +330,13 @@ sc_lv_h
     sta tk_pg
     rts
 sc_lv_1
+    cpx #SC_VAULT           ; the vault: then away
+    bne sc_lv_2
+    inc st_sc
+    lda #5
+    sta gs_go
+    rts
+sc_lv_2
     dex
     bne sc_lv_r
     lda qs_story            ; the true ending: done, THE ARK earned

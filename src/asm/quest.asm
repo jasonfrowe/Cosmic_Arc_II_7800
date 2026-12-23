@@ -51,7 +51,8 @@ st_beat   = $22F6   ; the moment being told,
 st_p      = $22F7   ;   its page
 st_deal   = $22F8   ; 0 the relic, 1 the lens
 st_cast   = $22F8   ; who's coming aboard
-st_sc     = $22F9   ; the picture: 0 the lamp, 1 the basket, 2 the drawing room
+st_sc     = $22F9   ; the picture: 0 the lamp, 1 the basket, 2 the drawing room,
+                    ;   3 the vault, 4 away (the opening)
 JOB_SPEC   = 1
 JOB_PARCEL = 2
 JOB_HUNT   = 3      ; (amends only: pirates to destroy, qj_time of them; qj_due:

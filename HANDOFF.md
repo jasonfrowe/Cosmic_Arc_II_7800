@@ -7,7 +7,7 @@
 - Played on the web: GitHub Pages (from `main`) and jasonrowe.org/Atari7800.
 
 ## ROM left (last build)
-Bank 1 1.5K, 2 9.5K, 3 9.9K, 4 0.4K after the port code (and about 1.2K before the
+Bank 1 0.8K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K after the port code (and about 1.2K before the
 font), 6 4.1K, 7 4.8K, 8 about 3.3K of code. Banks 5 and 9 are full.
 Banks 1 and 4 are getting tight: put what can be there in 7.
 
@@ -27,11 +27,12 @@ Built:
   hull upgrade), and KEEPSAKES, the 17th achievement, for all 11.
 
 - **The story** (`docs/STORY.md`): six chapters on the TALK screen, the false ending and
-  the true one, THE ARK. The Relic is no longer sold by docking. The ending's three
-  pictures are stand-ins.
+  the true one, THE ARK. The Relic is no longer sold by docking.
+- **The opening:** a new voyage starts with the vault and the stolen Ark (button 2 skips).
+  All five pictures are stand-ins.
 
-Next: **the user's pictures** (`art/story/README.md`: put them in as `lamp.png`,
-`basket.png`, `drawing_room.png` and build), what moves in them, then the manual.
+Next: **the user's pictures** (`art/story/README.md`: put them in as `vault.png`,
+`away.png`, `lamp.png`, `basket.png`, `drawing_room.png` and build), what moves in them, then the manual.
 
 First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
 deadlines were short (longer now); standing moved too fast (about half as fast now);
