@@ -1,5 +1,6 @@
 -- Galaxy test: New Game with the seed's timing bytes set (SEED), then the
--- galaxy checked against docs/DESIGN.md 3.2's rules. tools/test_galaxy.sh
+-- galaxy checked against docs/DESIGN.md 3.2's rules, and
+-- at least one blinker planet. tools/test_galaxy.sh
 local fields = {}
 for tag, port in pairs(manager:machine():ioport().ports) do
   for name, field in pairs(port.fields) do fields[name] = field end
@@ -81,12 +82,19 @@ emu.register_frame_done(function()
       if n ~= 2 then table.insert(bad, string.format("%d planets in sectors %d-%d", n, b + 1, math.min(b + 5, 64))) break end
     end
     if ports ~= 11 then table.insert(bad, ports .. " ports, not 11") end
+    -- blinker planets: levels 4-5, sector + seed a multiple of 10 (pl_blinkp)
+    local nblink, sd = 0, m:read_u8(0x2597)
+    for k = 28, 63 do
+      local lv = (k >= 44 and 5 or 4) - ((info[k] >> 5) & 1)
+      if info[k] & 3 == 2 and lv >= 4 and ((k + sd) & 255) % 10 == 0 then nblink = nblink + 1 end
+    end
+    if nblink == 0 then table.insert(bad, "no blinker planet") end
     if (info[0] >> 2) & 7 ~= 0 then table.insert(bad, "home isn't BBB") end
     local sss = false
     for k = 1, 9 do if info[k] & 3 == 1 and (info[k] >> 2) & 7 == 7 then sss = true end end
     if not sss then table.insert(bad, "no SSS port in safe space") end
-    print(string.format("seed %d: %d warps (%d one-way), ports %d/%d/%d/%d, farthest %d hops, %d from safe space: %s",
-      seed, links, oneway, tierports[0], tierports[1], tierports[2], tierports[3], dist[63] or -1, maxd,
+    print(string.format("seed %d: %d warps (%d one-way), ports %d/%d/%d/%d, farthest %d hops, %d from safe space, %d blinker planets: %s",
+      seed, links, oneway, tierports[0], tierports[1], tierports[2], tierports[3], dist[63] or -1, maxd, nblink,
       #bad == 0 and "ok" or table.concat(bad, "; ")))
     print("result " .. (#bad == 0 and 1 or 0))
     manager:machine():exit()

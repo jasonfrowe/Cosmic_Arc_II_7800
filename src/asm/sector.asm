@@ -868,6 +868,44 @@ gx_pl_r
     rts
 gx_plth   .byte 10, 16, 28, 44
 
+; A blinker planet somewhere (surface.asm pl_blinkp: levels 4-5, sector +
+; gs_seed a multiple of 10)? If none, gs_seed goes up till there is: nothing
+; else reads it once the galaxy's made. (About one galaxy in four had none.)
+; On every sv_enter, so a voyage saved without one gets one too. 20 tries: a
+; sector's sum wraps past 255 once at most, so 10 in a row are on one side.
+gx_blink
+    lda #20
+    sta sv_t4
+gx_bk_s
+    ldx #63
+gx_bk_l
+    lda gx_info,x
+    and #3
+    cmp #GT_PLANET
+    bne gx_bk_n
+    jsr gx_plevel
+    cmp #4
+    bcc gx_bk_n
+    txa
+    clc
+    adc gs_seed
+gx_bk_m
+    cmp #10
+    bcc gx_bk_d
+    sbc #10
+    bcs gx_bk_m
+gx_bk_d
+    cmp #0
+    beq gx_bk_r
+gx_bk_n
+    dex
+    bpl gx_bk_l
+    inc gs_seed
+    dec sv_t4
+    bne gx_bk_s
+gx_bk_r
+    rts
+
 ; the Ark arrives at gs_dest: visited, its neighbours seen
 gx_arrive
     lda gs_dest
@@ -910,7 +948,8 @@ sv_enter
     sta sv_pf
     sta sv_pf2
     sta sv_dirty
-    jmp gx_arrive
+    jsr gx_arrive
+    jmp gx_blink
 
 sv_leave
     lda #%01010000          ; the game's: 160A, 2-byte characters

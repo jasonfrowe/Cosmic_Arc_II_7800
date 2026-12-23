@@ -16,6 +16,11 @@ local steps, si, t0, f = {}, 1, 0, 0
 local function step(wait, press, fn) table.insert(steps, {wait, press, fn}) end
 local CH = function(c) return (string.byte(c) - 32) * 2 end
 local function is(v, c) return v == CH(c) or v == CH(c) + 1 end   -- (the selected line: inverse)
+-- blinker planets in the galaxy with seed byte sd (levels 4-5, sector + sd a multiple of 10)
+local function blinkers(sd) local m, n = mem(), 0
+  for k = 28, 63 do local i = m:read_u8(0x2680 + k)
+    if i & 3 == 2 and (k >= 44 and 5 or 4) - ((i >> 5) & 1) >= 4 and ((k + sd) & 255) % 10 == 0 then n = n + 1 end end
+  return n end
 local phase = os.getenv("PHASE") or "A"
 local watch, wfrom = nil, 0
 local function screen()                                          -- the voyage screen: slots' states
@@ -40,6 +45,9 @@ if phase == "A" then
     m:write_u8(0x25F7, 7)                                                          -- pirates destroyed
     m:write_u8(0x26C5, m:read_u8(0x26C5) | 3)                                      -- sector 6 visited
     m:write_u8(0x25A9, 9)                                                          -- a port's stock
+    local none; for sd = 0, 255 do if blinkers(sd) == 0 then none = sd break end end
+    check("a seed with no blinker planet to save", none ~= nil)                    -- (as a 1.0 voyage could have)
+    if none then m:write_u8(0x2597, none) end
     m:write_u8(0x27F7, 1) end)
   step(30, "P1 Button 1", function() watch = "dock"; wfrom = f end)              -- DOCK (home's a port)
   step(30, nil, function() local m = mem()
@@ -63,6 +71,7 @@ elseif phase == "B" then
     check("the long block back", m:read_u8(0x25F5) == 0x15 and m:read_u8(0x25F7) == 7 and m:read_u8(0x25A9) == 9,
       string.format("ach %d kills %d stock %d", m:read_u8(0x25F5), m:read_u8(0x25F7), m:read_u8(0x25A9)))
     check("the galaxy back", m:read_u8(0x26C5) & 3 == 3)
+    check("a blinker planet found for it", blinkers(m:read_u8(0x2597)) > 0)
     check("the hull's most", m:read_u8(0x258F) > 0, string.format("%d", m:read_u8(0x258F))) end)
 elseif phase == "C" then
   step(20, nil, function()

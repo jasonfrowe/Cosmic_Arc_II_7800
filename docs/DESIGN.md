@@ -541,7 +541,9 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
   (2026-11-28: catching everything was too easy): one, on a blinker
   planet only, one sector in ten at levels 4-5 (`pl_blinkp`: sector +
   the seed's first byte, mod 10, is 0; nothing stored, so old saves
-  keep working);
+  keep working). **Every galaxy has at least one** (2026-12-23; about one
+  in four had none, so PAIRS and SURVEY couldn't be earned): arriving on the
+  map, `gx_blink` steps the seed's byte until there is, in saved voyages too;
   the storm rock's speed is the old global level 0, 2, 4, 6, 8's. **The
   guns' pace** (2026-11-27, from playtesting: level 4 was too hard) is a
   gentler table (`pl_lvstep`, `pl_lvper` in surface.asm): frames a line
@@ -621,6 +623,8 @@ Density / Holo scanner · Stealth (fewer encounters) · Hull plating. The
 Black Market sells level 3 and the unique items.
 
 ### 6.4 The clock, and no soft-locks
+
+(The collapse was dropped on 2026-12-23: decision 3.)
 
 - **Stardate**: one per warp. Alpha Ro collapses at a fixed stardate (for
   example 400). The HUD shows the star's state. Ports restock and planets
@@ -873,20 +877,21 @@ Fighter and pirate art from Spacewar.
 |---|---|---|
 | 1 | Toolchain | 7800basic + assembly, as in Gamma Force |
 | 2 | Galaxy | Seeded and generated at New Game, with the rules in §3.2 |
-| 3 | Clock | Fading-star deadline (§6.4) |
+| 3 | Clock | ~~Fading-star deadline (§6.4)~~ None: the dying star is story only, and never ends the voyage (2026-12-23) |
 | 4 | Hardware | AstroCart V4 FPGA design is the reference: large SuperGame carts, dual POKEY and MathUnit together are fine |
 | 5 | Controller | Two-button joystick required |
 | 6 | Manifest | About 24 species to start; adjust for ROM, sprites and balance. Art from the RP6502 game |
 | 7 | Seed | From the timing of the New Game button press; no seed entry |
 | 8 | Saves | SaveKey only (§7.5b); no High Score Cart fallback (2026-11-27: not worth the effort) |
 | 9 | Name | "Arc", as in the RP6502 game |
-| 10 | Story (2026-11-24) | The RP6502 port's "After the Ark": a salvager poaching with the old Ark (§1). The fading star stays as the clock |
+| 10 | Story (2026-11-24) | The RP6502 port's "After the Ark": a salvager poaching with the old Ark (§1). The fading star stays in the story (not as a clock: 3) |
 | 11 | Map and menu UI (2026-11-24) | The RP6502 port's layout (§3.6b): tab bar, status panel, chart cursor and chart warps, warp directions, one-way markers |
 | 12 | Pirates (2026-11-24) | Our own raiders and gunships; no borrowed designs (the port's TIE fighters are not used) |
 | 13 | Economy (2026-11-24) | The 7800's (§6.1c) is the reference; the RP6502 port's older economy is not taken |
 | 14 | Saving (2026-11-24) | At ports only (docking, leaving), not continuous: SaveKey writes are slow and wear the chip. Also when a voyage starts and when the Ark's lost, so losing it can't be undone by switching off (2026-11-27) |
 | 15 | Practice modes (2026-11-24) | Quick Deep Space and Quick Planet Run on the title, later |
 | 16 | Manual (2026-11-24) | Our own manual, laid out like the RP6502 port's (numbered HUD callouts, strategy guide, Captain's Log) |
+| 17 | Quests (2026-12-23) | People at the ports, standing, alignment and an ending: [QUESTS.md](QUESTS.md) (a draft) |
 
 ## Open questions
 

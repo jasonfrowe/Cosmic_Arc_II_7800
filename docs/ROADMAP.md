@@ -65,7 +65,7 @@ then link them together.
 - [x] Encounter roll → deep space (a wave for the tier); planet sector → land; back to the map; `test_journey.sh`
 - [x] Encounters leaving a planet or port; an encounter's strength from the jumps back to safe space; `test_depart.sh`
 - [ ] Density / holo scanners (the chart cursor and one-way warps: M4b)
-- [ ] The star's collapse (the stardate deadline)
+- [x] ~~The star's collapse (the stardate deadline)~~: dropped (2026-12-23), story only
 
 ## M4b: Map and menu UI (from the RP6502 port's review, 2026-11-24; DESIGN §3.6b) ✅ (2026-11-24)
 - [x] Room: bank 4 had 4.7K free before the font (the build's figure counts only after the port code); no move needed
@@ -131,6 +131,10 @@ then link them together.
 - [x] The Ark lost: about three in four of the hull and hold upgrades kept (`gx_salv`; `test_pod.sh`)
 - [x] The guns' sweep on level 3 and 4 planets half as fast again (30 and 45 lines a second; fractional speeds)
 - [x] Encounters no harder than wave 6, but wave 7 in sectors 62-64; DEEP RAID at wave 7 (it was given from wave 9, not 10: off by one); saves unaffected
+
+## Quests (2026-12-23; QUESTS.md)
+- [x] Every galaxy has a blinker planet (about one in four had none: PAIRS and SURVEY couldn't be earned); saved voyages get one too (`gx_blink`; `test_galaxy.sh`, `test_save.sh`)
+- [ ] The rest: QUESTS.md section 7
 
 ## After 1.0
 ### M7: Full game
