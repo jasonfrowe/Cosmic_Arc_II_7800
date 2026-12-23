@@ -1,6 +1,6 @@
-# The story: a draft (2026-12-24)
+# The story: a draft (2026-12-23)
 
-> Built 2026-12-24, with stand-in pictures until the user's are drawn. It replaces the
+> Built 2026-12-23, with the user's pictures. It replaces the
 > outline in `QUESTS.md` section 4. The words are in `story/story.txt`: edit that, and
 > rebuild (the copies below are the first draft).
 > The lines in the script blocks are what the screen would say: up to 38 characters
@@ -171,7 +171,7 @@ BERTHS AND BRING HER HOME TO ME.
 ```
 
 ## 3b. The opening
-A new voyage starts with it (built 2026-12-24). Two pictures: the vault, forced open, and
+A new voyage starts with it (built 2026-12-23). Two pictures: the vault, forced open, and
 the Ark setting out. Fire turns the pages, button 2 skips it, and loading a voyage never
 shows it. The words are in `story/story.txt` (`@vault`, `@away`). What it sets up:
 - The Ark is stolen, and someone left a light on: Wren Adair (chapter 4).
@@ -258,7 +258,7 @@ Next visit: `IT DOESN'T WORK, DARLING. BUY IT BACK.`
   false ending and the true one.
 - **The star** gets dimmer in the sector view's text only, for now.
 
-## 6. Decided (2026-12-24)
+## 6. Decided (2026-12-23)
 1. Lady Zill's family sold the beacons.
 2. Two endings.
 3. A Relic sold can always be got back, and the true ending with it.

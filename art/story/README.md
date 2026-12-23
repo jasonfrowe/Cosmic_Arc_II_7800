@@ -81,7 +81,10 @@ leggy and one colour. He's old, he's been in a basket for years, and he's conten
   Drawing the two together would pay off.
 
 ## Putting them in
-Save them here under the names above, over the stand-ins, and run `tools/build.sh`. It
+All five are in (2026-12-23). `lamp`, `basket` and `away` had a few pixels tidied here, so
+these copies are newer than the originals: change these, not those.
+
+To replace one, save it here under its name above, and run `tools/build.sh`. It
 prints each cell it had to change. `python3 tools/scenes.py --preview DIR` writes them as
 the 7800 will show them.
 

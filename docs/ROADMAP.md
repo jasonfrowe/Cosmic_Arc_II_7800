@@ -141,7 +141,8 @@ then link them together.
 - [x] Favours from TRUSTED people, FRIENDS' keepsakes, KEEPSAKES (the 17th achievement); `test_rewards.sh`
 - [x] The story: six chapters, two endings, THE ARK (the 18th achievement); the Relic sold only if asked; `test_story.sh`
 - [x] The opening: the vault, the stolen Ark, setting out; `test_story.sh`
-- [ ] The story's five pictures (`art/story/README.md`: the user's), and what moves in them
+- [x] The story's five pictures, the user's (`art/story`)
+- [ ] What moves in them (`art/story/README.md`)
 - [ ] The manual: TALK, people, jobs, standing, the story, the Relic's new rule
 - [ ] Play again: the specimens' time, how fast standing moves
 - [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for rows 1-8, the pink creatures' colour change mid-screen

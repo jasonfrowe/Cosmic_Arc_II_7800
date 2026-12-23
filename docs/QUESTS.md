@@ -233,7 +233,7 @@ neck. Her family stayed by the vault to wait for the Ark. You took it.
 
 ## 4. The story
 
-> `STORY.md` is the fuller draft (agreed 2026-12-24). Where they differ, it wins.
+> `STORY.md` is the fuller draft (agreed 2026-12-23). Where they differ, it wins.
 
 The manual already says the Ark was *stripped of its beacons*. **The Relic is the
 last of them.** The beacon called survivors to the Ark. Lit again, it can lead
@@ -321,7 +321,7 @@ replace the file and rebuild):
    **Playtest the pay, the time and how fast standing moves.**
 4. ~~POOR standing and amends; Lady Zill's thefts and pirates~~ (done 2026-12-23).
 5. ~~Favours, keepsakes, the achievements' fifth row~~ (done 2026-12-23).
-6. ~~The story and the ending~~ (done 2026-12-24, but for the pictures). Then the manual.
+6. ~~The story and the ending~~ (done 2026-12-23, but for the pictures). Then the manual.
 
 ## 8. Later
 - Grudges for others in POOR standing, as Lady Zill's.

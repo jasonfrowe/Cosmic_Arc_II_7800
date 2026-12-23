@@ -29,10 +29,10 @@ Built:
 - **The story** (`docs/STORY.md`): six chapters on the TALK screen, the false ending and
   the true one, THE ARK. The Relic is no longer sold by docking.
 - **The opening:** a new voyage starts with the vault and the stolen Ark (button 2 skips).
-  All five pictures are stand-ins.
+  All five pictures are the user's (2026-12-23).
 
-Next: **the user's pictures** (`art/story/README.md`: put them in as `vault.png`,
-`away.png`, `lamp.png`, `basket.png`, `drawing_room.png` and build), what moves in them, then the manual.
+Next: a playtest of the story, what moves in the pictures (`art/story/README.md`, not
+begun), then the manual.
 
 First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
 deadlines were short (longer now); standing moved too fast (about half as fast now);

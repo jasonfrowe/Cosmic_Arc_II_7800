@@ -528,7 +528,7 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
   last crate, shimmering in the beam's colours; it rises half as fast in
   the beam, and carried it's **a quarter speed across and a quarter going
   up**. Docked, it's aboard (RELIC ABOARD; lost with the Ark); RELIC is
-  earned at the next port. **It stays aboard** (since 2026-12-24: the story needs it,
+  earned at the next port. **It stays aboard** (since 2026-12-23: the story needs it,
   STORY.md) until sold: 5000, a line on any port's TRADE tab. `tools/test_relic.sh`.
 - Port messages show on row 11 (in place of the help) while they last.
 - **Planet levels 1-5** (`gx_plevel`): by the sector's number (its
