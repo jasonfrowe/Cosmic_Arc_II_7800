@@ -1,8 +1,8 @@
 # Quests: people, standing and the ending
 
 > Draft, 2026-12-23. Built so far: the blinker fix, the TALK screen, paid jobs, the
-> standing they move, amends, and Lady Zill's thefts and pirates. Not yet: favours,
-> keepsakes, the story. See section 7.
+> standing they move, amends, Lady Zill's thefts and pirates, favours, keepsakes and
+> their achievement. Not yet: the story. See section 7.
 > Numbers are starting points for playtesting.
 
 **Decided:** there's an ending. The dying star is story only: no timer ends the
@@ -80,7 +80,7 @@ and giving it up costs nothing, so it can't be failed:
 
 | | |
 |---|---|
-| Donation | 300 credits in safe space, 500 core, 800 mid-rim, 1,200 outer rim: given there and then |
+| Donation | 1,000 credits in safe space, 1,500 core, 2,000 mid-rim, 3,000 outer rim: given there and then |
 | Delivery | A parcel to a port, unpaid (who it's for thinks 1 better of you) |
 | Creatures | Two of one kind |
 | Pirates | Destroy 5, 6, 8 or 9 of them, by tier, from when it's taken; then report |
@@ -156,6 +156,15 @@ A keepsake is kept for good: losing the standing, or the Ark, doesn't take it. S
 all 11 can be collected in one voyage, one of a pair and then the other. **+ hull** is one free
 hull upgrade (500 credits if the hull is already at its most).
 
+Built 2026-12-23, all of the table:
+- A favour shows in gold under the person's standing, and works while it's TRUSTED or
+  better. It goes if the standing does.
+- A keepsake is given on the TALK screen, once the news of the job that did it is read.
+- Hollis Vane's: ports never seen are on the chart as if visited, without their warps.
+- Wren Adair's: one blinker world flashes on the chart, and is marked `BLINKERS`
+  under the cursor.
+- Pell's is for paid parcels, whoever they're from.
+
 **1. Oma Brisk.** Seventies, broad, reading glasses on a chain, a ledger under
 one arm. She logged your salvage claim and never asked what was in the vault.
 > YOU'RE LATE, YOU'RE SCORCHED, AND YOU
@@ -185,7 +194,7 @@ She pays the best of anyone in the core, and **she can't be trusted**:
 - **What she never takes:** the bank's savings (a reason to use it), kept pairs,
   the Relic, a parcel, a blinker, or a creature the job in hand needs.
 - **She holds a grudge** (built). While her standing is POOR she pays pirates to find you:
-  15% more chance of an encounter everywhere outside safe space, until you make
+  30 points more chance of an encounter (mid-rim: 45% to 75%) everywhere outside safe space, until you make
   amends. Hers are always creatures or a donation.
 
 **5. Tender Six.** One round eye, mismatched arms, old yellow paint. Sold for
@@ -294,13 +303,13 @@ replace the file and rebuild):
 
 ## 6. Fitting it in
 
-- **Saved:** `quest.asm`: 48 bytes at `$0140` (4 of them free, for the chapter,
-  keepsakes, the achievements), and a chunk of each save slot's spare 128 bytes with
+- **Saved:** `quest.asm`: 48 bytes at `$0140` (1 of them free, for the
+  chapter), and a chunk of each save slot's spare 128 bytes with
   its own mark and checksum. 1.0's voyages load, all strangers.
 - **ROM:** the portraits, a font and the TALK screen's code fill bank 8 but for
   about 3.5K. The words are in bank 7 (9K free), the jobs' in banks 4 and 1. Bank 5 is empty.
-- **Achievements:** the 4 x 4 screen and its two saved bytes are full. KEEPSAKES
-  (all 11) and the ending need a fifth row and a byte in the new chunk.
+- **Achievements** (built): KEEPSAKES, a gift from all 11, is the 17th, on a fifth row in
+  the status panel's place. Its bits are in the people's block (`gs_ach3`).
 
 ## 7. Order of work
 1. ~~Blinkers guaranteed~~ (done 2026-12-23).
@@ -309,7 +318,7 @@ replace the file and rebuild):
 3. ~~Specimens and courier jobs, offers, deadlines, alignment~~ (done 2026-12-23).
    **Playtest the pay, the time and how fast standing moves.**
 4. ~~POOR standing and amends; Lady Zill's thefts and pirates~~ (done 2026-12-23).
-5. Favours, keepsakes, the achievements' fifth row.
+5. ~~Favours, keepsakes, the achievements' fifth row~~ (done 2026-12-23).
 6. The story and the ending. Then the final portraits and the manual.
 
 ## 8. Later

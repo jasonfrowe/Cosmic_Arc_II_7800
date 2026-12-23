@@ -255,7 +255,7 @@ jb_ata    .byte JOB_PARCEL, JOB_PARCEL, JOB_SPEC, JOB_SPEC, JOB_PARCEL, JOB_PARC
 jb_atb    .byte JOB_GIVE, JOB_GIVE, JOB_GIVE, JOB_GIVE, JOB_HUNT, JOB_GIVE, JOB_GIVE, JOB_HUNT, JOB_GIVE, JOB_GIVE, JOB_HUNT
 ; by tier: pirates to destroy; credits to give (hundreds, BCD)
 jb_hunt   .byte 5, 6, 8, 9
-jb_give   .byte $03, $05, $08, $12
+jb_give   .byte $10, $15, $20, $30
 
 ; who wants specimens: their place in qs_ask
 jb_slot   .byte 0, 0, 0, 1, 0, 0, 2, 0, 3, 4, 5
@@ -330,9 +330,15 @@ jb_p_hn1
 jb_p_y
     stx jb_k                ; port X, A warps off
     sta jb_rt
-    asl                     ; the time: twice that and 4
+    asl                     ; the time: twice that and 4 (Pell's favour: 3 more)
     clc
     adc #4
+    ldy qs_stand+QS_PELL
+    cpy #QS_TRUST
+    bcc jb_p_t
+    clc
+    adc #3
+jb_p_t
     sta jo_time
     ldy #$FF                ; its sector
 jb_p_s
@@ -1076,10 +1082,19 @@ jb_s_light .byte 0,("L"-32)*2,("I"-32)*2,("G"-32)*2,("H"-32)*2,("T"-32)*2,("E"-3
 
 ; the chart: the job's sector, a ! blinking (visited yet or not)
 jb_mark
-    lda qj_st
-    beq jb_mk_r
     lda sv_tick
     and #16
+    bne jb_mk_j
+    ldx ch_blk              ; ... and Wren's blinker world, a *, in turn with it
+    bmi jb_mk_r
+    lda #<jb_star
+    sta temp1
+    lda #>jb_star
+    sta temp2
+    lda #(P_RED << 5) | 31
+    bne jb_mk_p
+jb_mk_j
+    lda qj_st
     beq jb_mk_r
     ldx qj_dst
     lda #<jb_excl
@@ -1087,6 +1102,7 @@ jb_mark
     lda #>jb_excl
     sta temp2
     lda #(P_GOLD << 5) | 31
+jb_mk_p
     sta temp3
     lda gx_cell,x
     and #15
@@ -1109,3 +1125,38 @@ jb_mark
 jb_mk_r
     rts
 jb_excl   .byte ("!"-32)*2
+jb_star   .byte ("*"-32)*2
+
+; C = 1: what's in sector X is known: visited, or a port and Hollis Vane's
+; favour, or the blinker world of Wren Adair's (ch_blk, or $FF: set as the chart opens)
+ch_blk    = $23CD
+ch_known
+    lda gx_flag,x
+    lsr
+    bcs ch_kn_r
+    cpx ch_blk
+    beq ch_kn_r             ; (C = 1)
+    lda gx_info,x
+    and #3
+    cmp #GT_PORT
+    clc
+    bne ch_kn_r
+    lda qs_stand+QS_VANE
+    cmp #QS_TRUST
+ch_kn_r
+    rts
+; the chart's row 9: a blinker world (and not next door: FIRE: WARP's place)
+ch_blink
+    ldx sv_t3
+    cpx ch_blk
+    bne ch_kn_r
+    ldx #9
+    lda #30
+    jsr sv_at
+    lda #P_RED
+    jsr sv_pen
+    lda #<jb_s_blk
+    ldy #>jb_s_blk
+    ldx #8
+    jmp sv_puts
+jb_s_blk .byte ("B"-32)*2,("L"-32)*2,("I"-32)*2,("N"-32)*2,("K"-32)*2,("E"-32)*2,("R"-32)*2,("S"-32)*2   ; 'BLINKERS' (8)

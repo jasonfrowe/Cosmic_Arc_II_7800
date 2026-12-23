@@ -50,7 +50,7 @@ if PART == "amends" then
     talk(p, function() local st, id = r(O), "person " .. p .. ": " .. dump(O); local ty, T = st & 7, tier(ports[p + 1])
       seen[ty] = (seen[ty] or 0) + 1
       check("amends, one of theirs", st & 0xC0 == 0x40 and (ty == SUITS[p][1] or ty == SUITS[p][2]), id)
-      if ty == 4 then check("a donation", r(O + PAY) == ({3, 5, 8, 0x12})[T + 1] and txt(9, 1):match("^DONATE %d%d00 CREDITS$") and txt(10, 1) == "TO MAKE AMENDS" and txt(11, 1):match("^FIRE: DONATE"), id .. txt(9, 1) .. txt(10, 1))
+      if ty == 4 then check("a donation", r(O + PAY) == ({0x10, 0x15, 0x20, 0x30})[T + 1] and txt(9, 1):match("^DONATE %d%d00 CREDITS$") and txt(10, 1) == "TO MAKE AMENDS" and txt(11, 1):match("^FIRE: DONATE"), id .. txt(9, 1) .. txt(10, 1))
       else check("unpaid", r(O + PAY) == 0 and r(O + PAY + 1) == 0 and txt(10, 1):match("^TO MAKE AMENDS, UNPAID") and txt(11, 1):match("^FIRE: TAKE JOB"), id .. txt(10, 1)) end
       if ty == 1 then local t, k = 0, 0; for i = 0, 4 do t = t + r(O + WANT + i); if r(O + WANT + i) > 0 then k = k + 1 end end; check("two of a kind", t == 2 and k == 1, id) end
       if ty == 2 then check("a parcel", r(O + SIZE) == 2 or r(O + SIZE) == 3, id) end
@@ -77,14 +77,14 @@ if PART == "amends" then
   get(3, 4)                                                       -- Lady Zill: a donation
   step(2, nil, function() check("the donation", r(O) == 0x44, dump(O)); setcreds(123) end)
   step(14, "P1 Button 1", nil)
-  step(4, nil, function() check("not enough credits", creds() == 123 and r(0x14A) == 1 and txt(11, 1) == "NOT ENOUGH CREDITS", txt(11, 1)); setcreds(2000) end)
+  step(4, nil, function() check("not enough credits", creds() == 123 and r(0x14A) == 1 and txt(11, 1) == "NOT ENOUGH CREDITS", txt(11, 1)); setcreds(5000) end)
   step(14, "P1 Button 1", nil)
   step(14, "P1 Button 1", nil)
-  step(4, nil, function() check("given: a stranger again, Quill as he was", creds() == 1500 - (tier(ports[4]) - 1) * 300 and standing() == "8 8 8 8 8 8 8 8 8 8 8" and r(J) == 0, creds() .. " / " .. standing())
+  step(4, nil, function() check("given: a stranger again, Quill as he was", creds() == 5000 - ({1000, 1500, 2000, 3000})[tier(ports[4]) + 1] and standing() == "8 8 8 8 8 8 8 8 8 8 8" and r(J) == 0, creds() .. " / " .. standing())
     check("its news", txt(6, 1) == "AMENDS MADE" and txt(7, 1) == "LADY ZILL STANDING UP: STRANGER", txt(6, 1) .. " / " .. txt(7, 1)); snap() end)
   step(14, "P1 Button 1", nil)
   step(14, "P1 Button 1", nil)
-  step(4, nil, function() check("... and only once", creds() >= 1200 and r(J) == 0 and txt(9, 1):match("^NO WORK NOW"), creds() .. txt(9, 1)) end)
+  step(4, nil, function() check("... and only once", creds() >= 2000 and r(J) == 0 and txt(9, 1):match("^NO WORK NOW"), creds() .. txt(9, 1)) end)
   untalk()
   get(9, 3)                                                       -- Marrow: pirates
   step(2, nil, function() w(0x25F7, 0xFE); w(0x25F8, 0) end)
@@ -173,7 +173,7 @@ else
     step(5, nil, function() if not odds then at(6); stands(8); w(0x14A, z); w(J, 0); w(0x259D, 0); for a = 0x25F5, 0x25F6 do w(a, 255); w(a + 9, 255) end; w(0x22FC, 0); w(0x22FB, 0); w(0x27F7, 1) end end)
     step(2, nil, function() if odds then return end
       for k = 0, r(0x22FA) - 1 do local d = r(0x22F0 + k); if d < 64 and tier(d) > 0 then w(0x22FB, k)
-        want = ({30, 45, 60})[tier(d)] + (r(0x2680 + d) & 3 == 3 and 25 or 0) + (z < 4 and 15 or 0) end end end)
+        want = ({30, 45, 60})[tier(d)] + (r(0x2680 + d) & 3 == 3 and 25 or 0) + (z < 4 and 30 or 0) end end end)
     for k = 1, 9 do step(1, k <= 5 and "P1 Button 1" or nil, function() if not odds and r(0x259B) == 1 then odds = r(0x27F4) end end) end
   end
   step(1, nil, function() check("the odds with Lady Zill at " .. z, odds and odds == want, tostring(odds) .. ", not " .. tostring(want)); note = "odds " .. tostring(odds) .. "%, " end)

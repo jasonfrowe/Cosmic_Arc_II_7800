@@ -121,6 +121,11 @@ vs_rd_b
 vs_rd_bn
     dec vs_row
     bne vs_rd_b
+    lda gs_ach3             ; (and KEEPSAKES)
+    lsr
+    bcc vs_rd_k
+    iny
+vs_rd_k
     tya
     sta vs_sum+7,x
     lda #1

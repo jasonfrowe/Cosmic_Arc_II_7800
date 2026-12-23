@@ -322,6 +322,13 @@ pt_bounty
     sta pt_tb
     jsr pt_pidx
     lda pt_glut,x
+    cpx #QS_DUVAL           ; (Sango Duval's favour: they never fall here)
+    bne pt_bo_d
+    ldy qs_stand+QS_DUVAL
+    cpy #QS_TRUST
+    bcc pt_bo_d
+    lda #0
+pt_bo_d
     cmp #4
     bcc pt_bo_g
     lda #4
@@ -331,7 +338,39 @@ pt_bo_g
     adc #9
     ldy #3
     jsr pt_mulsh
+    sta pt_tb
+    jsr pt_pidx
+    cpx #QS_ZILL            ; (Lady Zill's: a quarter more here)
+    bne pt_bo_z
+    lda qs_stand+QS_ZILL
+    cmp #QS_TRUST
+    bcc pt_bo_z
+    lda pt_tb
+    lsr
+    lsr
+    clc
+    adc pt_tb
     jmp pt_bcd
+pt_bo_z
+    lda pt_tb
+    jmp pt_bcd
+
+; energy a point here (A, < 10; Tender Six's favour: half, there)
+pt_rep
+    jsr pt_pidx
+    stx pt_td
+    jsr pt_tier
+    tax
+    lda pt_repc,x
+    ldx pt_td
+    cpx #QS_SIX
+    bne pt_rp_r
+    ldy qs_stand+QS_SIX
+    cpy #QS_TRUST
+    bcc pt_rp_r
+    lsr
+pt_rp_r
+    rts
 
 ; ---- the screen ----
 ;   0  the tab bar (TRADE, BOUNTY, SHIPYARD, TALK, and BANK in safe space)
@@ -712,9 +751,7 @@ pt_b_yard
     jsr sv_dec3
     lda #3
     jsr sv_skip
-    jsr pt_tier
-    tax
-    lda pt_repc,x
+    jsr pt_rep
     jsr tx_digit
     jsr sv_putc
     lda #<pt_s_each1
@@ -1134,13 +1171,13 @@ pt_yard
     ; energy to the full, while the credits last
     lda #0
     sta sv_t4
+    jsr pt_rep
+    sta pt_td
 pt_y1_l
     lda sp_energy
     cmp sp_enmax
     bcs pt_y1_d
-    jsr pt_tier
-    tax
-    lda pt_repc,x
+    lda pt_td
     sta pt_vl
     lda #0
     sta pt_vh

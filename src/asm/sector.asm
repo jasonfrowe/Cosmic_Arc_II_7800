@@ -132,6 +132,7 @@ MSG_POD   = 4
 MSG_LATE  = 6       ; (the job's: with its person's name; jobs.asm)
 MSG_JLOST = 7
 MSG_THIEF = 8       ; (Lady Zill's: jb_thmsg)
+MSG_POD5  = 9       ; (MSG_POD, with Oma Brisk's favour: 20%)
 MSG_ACH   = 5       ; (ACHIEVEMENT: its name; gs_achi)
 
 ; ---------------------------------------------------------------------------
@@ -799,7 +800,11 @@ gx_lost
     ldx #5
 gx_ls_k
     sta gs_stasis,x
+    ldy qs_stand+QS_QUILL   ; (Dr Quill's favour: the kept ones safe)
+    cpy #QS_TRUST
+    bcs gx_ls_q
     sta gs_keep,x
+gx_ls_q
     dex
     bpl gx_ls_k
     lda gs_relst            ; the relic aboard: back on its planet
@@ -824,8 +829,23 @@ gx_ls_c
     ror gs_cred+2
     dex
     bne gx_ls_c
-    lda #MSG_POD
-    sta gs_msg
+    ldy #MSG_POD
+    lda qs_stand+QS_OMA     ; Oma Brisk's: twice that
+    cmp #QS_TRUST
+    bcc gx_ls_o
+    sed
+    clc
+    ldx #2
+gx_ls_d
+    lda gs_cred,x
+    adc gs_cred,x
+    sta gs_cred,x
+    dex
+    bpl gx_ls_d
+    cld
+    ldy #MSG_POD5
+gx_ls_o
+    sty gs_msg
     jsr jb_lost             ; (the job too)
     lda #AC_POD
     jmp ac_set
@@ -1197,6 +1217,12 @@ sv_b_mt
     lda gs_msg
     cmp #MSG_LATE
     bcc sv_b_nm
+    cmp #MSG_POD5
+    bne sv_b_nj
+    lda #("2"-32)*2         ; (10% to 20%)
+    sta $2200+3*40+30
+    bne sv_b_nm
+sv_b_nj
     jsr jb_name
 sv_b_nm
     ; the items: rows 4-8, two a row (20 columns each, its bar 19 wide)
@@ -1564,6 +1590,13 @@ sv_input
     sta sv_dirty
     lda #SFX_BEEP
     jsr sfx
+    jsr gx_blink            ; (X: a blinker world)
+    lda qs_stand+QS_WREN    ; Wren Adair's favour: it's on the chart
+    cmp #QS_TRUST
+    bcs sv_i_w
+    ldx #$FF
+sv_i_w
+    stx ch_blk
     jmp ch_home
 sv_i_nc
     ; the stick (fresh pushes): up/down a row, left/right a column
@@ -1697,21 +1730,24 @@ sv_encroll
     clc
     adc sv_t3
     sta sv_t3
-    cpy #0                  ; Lady Zill in a temper (POOR): 15% more, outside
+    cpy #0                  ; Lady Zill in a temper (POOR): 30% more, outside
     beq sv_er_nz            ;  safe space
     lda qs_stand+QS_ZILL
     jsr qs_level
     bne sv_er_nz
     lda sv_t3
     clc
-    adc #15
+    adc #30
     sta sv_t3
 sv_er_nz
     ldx gs_dest
     lda gx_info,x
     and #3
-    cmp #GT_NEBULA          ; nebulae: pirates hide in them
-    bne sv_er_nn
+    cmp #GT_NEBULA          ; nebulae: pirates hide in them (Sister Ansel's
+    bne sv_er_nn            ;  favour: she says where)
+    lda qs_stand+QS_ANSEL
+    cmp #QS_TRUST
+    bcs sv_er_nn
     lda sv_t3
     clc
     adc #25
@@ -1763,6 +1799,17 @@ sv_depart
     lda #0
     sta gs_go
     sta sv_t3
+    ldx gs_sec              ; (Juno Kesh's favour: nobody waits outside ports)
+    lda gx_info,x
+    and #3
+    cmp #GT_PORT
+    bne sv_dp_e
+    lda qs_stand+QS_JUNO
+    cmp #QS_TRUST
+    bcc sv_dp_e
+    clc
+    rts
+sv_dp_e
     lda gs_sec
     jmp sv_encroll
 
@@ -1814,14 +1861,15 @@ ch_b_s
     lda gx_flag,x
     and #3                  ; (bits 2-7: the jumps back to safe space)
     bne ch_b_s1
+    jsr ch_known            ; (never seen, but told of)
+    bcs ch_b_s1
     jmp ch_b_sn
 ch_b_s1
     lda gx_cell,x
     jsr ch_cellat           ; sv_dst: its node
     ldx sv_t3
-    lda gx_flag,x
-    and #1
-    beq ch_b_unk
+    jsr ch_known
+    bcc ch_b_unk
     lda #248                ; (the Ark's: on top, in gold)
     cpx gs_sec
     beq ch_b_sym
@@ -2035,9 +2083,8 @@ ch_nodes
     ldx #63
 ch_nd_l
     stx sv_t4
-    lda gx_flag,x
-    and #1
-    beq ch_nd_n
+    jsr ch_known
+    bcc ch_nd_n
     lda gx_info,x
     and #3
     tay
@@ -2127,6 +2174,8 @@ ch_in_r_far1888
     lda gx_flag,x
     and #3
     bne ch_in_r_far1893
+    jsr ch_known
+    bcs ch_in_r_far1893
     jmp ch_in_r
 ch_in_r_far1893
     lda sv_t3               ; one jump away? (sv_t4: the way, or $FF)
@@ -2158,9 +2207,8 @@ ch_in_w
     lda #2
     jsr sv_skip
     ldx sv_t3
-    lda gx_flag,x
-    and #1
-    beq ch_in_u
+    jsr ch_known
+    bcc ch_in_u
     jsr sv_brief
     jmp ch_in_h
 ch_in_u
@@ -2185,7 +2233,9 @@ ch_in_h
     jmp sv_puts
 ch_in_j
     lda sv_t4
-    bmi ch_in_r
+    bpl ch_in_f
+    jmp ch_blink
+ch_in_f
     ldx #9
     lda #29
     jsr sv_at
@@ -2388,9 +2438,9 @@ tx_mrefuel .byte ("R"-32)*2,("E"-32)*2,("F"-32)*2,("U"-32)*2,("E"-32)*2,("L"-32)
            .byte ("S"-32)*2,("O"-32)*2,("O"-32)*2,("N"-32)*2
 tx_mdrift  .byte ("O"-32)*2,("U"-32)*2,("T"-32)*2,0,("O"-32)*2,("F"-32)*2,0,("F"-32)*2,("U"-32)*2,("E"-32)*2,("L"-32)*2
            .byte (":"-32)*2,0,("A"-32)*2,("D"-32)*2,("R"-32)*2,("I"-32)*2,("F"-32)*2,("T"-32)*2
-sv_msglo   .byte <tx_mrefuel, <tx_mdrift, <tx_mbarren, <tx_mpod, <tx_mpod, <tx_mlate, <tx_mjlost
-sv_msghi   .byte >tx_mrefuel, >tx_mdrift, >tx_mbarren, >tx_mpod, >tx_mpod, >tx_mlate, >tx_mjlost
-sv_msglen  .byte 22, 19, 32, 37, 37, 25, 25
+sv_msglo   .byte <tx_mrefuel, <tx_mdrift, <tx_mbarren, <tx_mpod, <tx_mpod, <tx_mlate, <tx_mjlost, <tx_mpod, <tx_mpod
+sv_msghi   .byte >tx_mrefuel, >tx_mdrift, >tx_mbarren, >tx_mpod, >tx_mpod, >tx_mlate, >tx_mjlost, >tx_mpod, >tx_mpod
+sv_msglen  .byte 22, 19, 32, 37, 37, 25, 25, 37, 37
 tx_mlate .byte ("J"-32)*2,("O"-32)*2,("B"-32)*2,0,("L"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,("."-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0   ; 'JOB LATE. STANDING DOWN: ' (25)
 tx_mjlost .byte ("A"-32)*2,("R"-32)*2,("K"-32)*2,0,("L"-32)*2,("O"-32)*2,("S"-32)*2,("T"-32)*2,("."-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0   ; 'ARK LOST. STANDING DOWN: ' (25)
 tx_mach .byte ("A"-32)*2,("C"-32)*2,("H"-32)*2,("I"-32)*2,("E"-32)*2,("V"-32)*2,("E"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("T"-32)*2,(":"-32)*2,0   ; 'ACHIEVEMENT: ' (13)

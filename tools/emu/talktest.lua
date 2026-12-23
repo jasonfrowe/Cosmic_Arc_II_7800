@@ -32,7 +32,7 @@ for p = 0, 10 do
     for s = 0, 63 do if m:read_u8(0x2680 + s) & 3 == 1 then
       if n == p then m:write_u8(0x2590, s); m:write_u8(0x259C, s); m:write_u8(0x259E, (m:read_u8(0x2680 + s) >> 6) == 0 and 5 or 4) end
       n = n + 1 end end
-    m:write_u8(0x147 + p, PTS[p + 1]); m:write_u8(0x27FB, 2) end)   -- (the SHIPYARD tab)
+    m:write_u8(0x147 + p, PTS[p + 1]); m:write_u8(0x16C, 255); m:write_u8(0x16D, 7); m:write_u8(0x27FB, 2) end)   -- (the SHIPYARD tab)
   step(16, "P1 Button 2", nil)
   step(40, nil, nil)                                            -- (their offer worked out: jobs.asm)
   step(8, nil, function() local m = mem(); local who, lv = people[p + 1], WANT[p + 1]

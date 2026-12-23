@@ -107,6 +107,7 @@ local function offer(p) -- the offer's right?
     check("... drawn, row 8's holey DMA off", drawn == nk and r(0x1809 + 8 * 3) & 0x40 == 0, drawn .. " of " .. nk)
     check("the specimens' words", txt(9, 1):match("^WANTED: %d %u"), txt(9, 1))
   end
+  if time and r(O) & 7 == 2 and r(0x148) >= 14 then time = time + 3 end   -- (Pell's favour)
   if time then check("the time", r(O + TIME) == time, id .. " want " .. time) end
   local base = pay
   if SIDE[p + 1] == 2 then pay = pay + base // 2 end
@@ -118,7 +119,8 @@ end
 
 step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                   -- New Game
-step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if kind(s) == 1 then ports[#ports + 1] = s end end end) -- dock at home
+step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if kind(s) == 1 then ports[#ports + 1] = s end end
+  w(0x16C, 255); w(0x16D, 7); w(0x16E, 0x11); w(0x25FE, 255); w(0x25FF, 255) end) -- (keepsakes had, achievements announced); dock at home
 -- every person's offers
 local DATES, LV = {3, 47, 258, 1234}, {{8, 8, 8, 8}, {14, 27, 18, 3}}
 local seen = {}

@@ -4,6 +4,8 @@
 #   [NAME]           up to 12 characters
 #   title: ...       up to 26
 #   side: good, evil or neutral
+#   favour: ...      up to 30: what their trust is worth (the game's, not only words)
+#   keepsake: ...    up to 38: what they give a friend
 #   poor: stranger: trusted: friend:     what they say, by standing: up to
 #                    2 lines of 38 (indented lines carry on)
 # Capitals, figures and ordinary punctuation only.
@@ -11,6 +13,8 @@
 [OMA BRISK]
 title: DOCKMASTER AND BANKER
 side: neutral
+favour: KEEP A FIFTH IF THE ARK'S LOST
+keepsake: THE KEY TO THE VAULT YOU ROBBED
 poor: THE BERTH FEE'S DOUBLED. YOU KNOW WHY.
   I WROTE IT IN THE LEDGER. IN RED.
 stranger: YOU'RE LATE, YOU'RE SCORCHED, AND YOU
@@ -23,6 +27,8 @@ friend: MIND THE THIRD STEP. YOU'RE NO USE TO
 [PELL]
 title: JUNIOR SHIPPING CLERK
 side: good
+favour: 3 MORE STARDATES A PARCEL
+keepsake: FORM NINE, FRAMED
 poor: THERE'S A FORM FOR THIS. IT'S THE ONE
   WITH THE LITTLE SKULL ON IT.
 stranger: FORM NINE SAYS NO POACHERS. FORM TEN
@@ -35,6 +41,8 @@ friend: I BROKE A RULE FOR YOU TODAY. A SMALL
 [DR QUILL]
 title: ANIMAL DOCTOR
 side: good
+favour: KEPT PAIRS SURVIVE A LOST ARK
+keepsake: A FANG, PULLED FROM HIS ARM
 poor: I'VE JUST STITCHED UP SOMETHING YOU
   SOLD. WAIT OUTSIDE.
 stranger: I DON'T LIKE HOW YOU GOT THEM. I LIKE
@@ -47,6 +55,8 @@ friend: IT PURRED. IT HAS NEVER PURRED FOR
 [LADY ZILL]
 title: RICH, AND BORED
 side: evil
+favour: BOUNTIES HERE UP A QUARTER
+keepsake: A JEWELLED COLLAR IN YOUR SIZE
 poor: DARLING. I'VE TOLD SOME DREADFUL MEN
   WHERE YOU PARK.
 stranger: OH, DARLING, IT BITES! I'LL TAKE TWO.
@@ -59,6 +69,8 @@ friend: YOU'RE MY FAVOURITE. I HAD THE OLD
 [TENDER SIX]
 title: DOCKYARD MACHINE
 side: neutral
+favour: REPAIRS HERE AT HALF PRICE
+keepsake: ONE OF THE ARK'S FIRST PLATES
 poor: I HAVE LOGGED YOUR CONDUCT. THE LOG IS
   FULL.
 stranger: YOUR LEFT COUPLING IS LOOSE. IT WAS
@@ -71,6 +83,8 @@ friend: WHEN YOU ARE DOCKED I AM NOT SCRAP. I
 [HOLLIS VANE]
 title: CHARTMAKER
 side: neutral
+favour: EVERY PORT ON YOUR CHART
+keepsake: HIS FIRST CHART, ALL WRONG
 poor: THERE'S A WARP I COULD WARN YOU ABOUT.
   I DON'T BELIEVE I WILL.
 stranger: MY CHART SAYS THERE'S A WARP THERE. IF
@@ -83,6 +97,8 @@ friend: I NAMED A NEBULA AFTER YOU. IT'S A
 [SISTER ANSEL]
 title: WATCHER OF THE STAR
 side: good
+favour: NEBULAE NO WORSE THAN SPACE
+keepsake: A SMOKED-GLASS LENS
 poor: THE STAR IS DYING AND STILL IT KEEPS
   ITS WORD BETTER THAN YOU.
 stranger: IT WAS DIMMER TODAY. IT IS ALWAYS
@@ -95,6 +111,8 @@ friend: IT WAS NO DIMMER TODAY. I CHECKED
 [JUNO KESH]
 title: RETIRED. HONESTLY.
 side: evil
+favour: SAFE DEPARTURES FROM PORTS
+keepsake: A BADGE SHE CUT OFF, AND PLATING
 poor: LAST ONE WHO CROSSED ME IS STILL OUT
   THERE. MOST OF THEM IS, ANYWAY.
 stranger: DON'T SHAKE IT. DON'T SCAN IT. AND IF
@@ -107,6 +125,8 @@ friend: IF THEY EVER CATCH YOU, YOU NEVER MET
 [SANGO DUVAL]
 title: SHOWMAN
 side: evil
+favour: BOUNTIES HERE NEVER FALL
+keepsake: A FRONT-ROW TICKET, GOOD FOR LIFE
 poor: THE LAST ACT YOU BROUGHT ATE THE
   FRONT ROW. THE PAYING FRONT ROW!
 stranger: THEY HAVE SEEN HOPPERS HOP. BRING ME
@@ -119,6 +139,8 @@ friend: FOR YOU, NO CHARGE. STAND WELL BACK
 [MARROW]
 title: BOUNTY BROKER
 side: evil
+favour: PIRATES PAY DOUBLE
+keepsake: YOUR OWN WANTED POSTER
 poor: THERE'S A NAME ON MY LIST. IT'S SPELT
   LIKE YOURS.
 stranger: SIT. NOT THERE. THAT CHAIR'S PAID FOR.
@@ -129,6 +151,8 @@ friend: SOMEBODY OFFERED ME MONEY FOR YOU. I
 [WREN ADAIR]
 title: LAST OF THE ARK'S CREW
 side: good
+favour: A BLINKER WORLD ON YOUR CHART
+keepsake: HER BRASS BELL
 poor: YOU TOOK THE SHIP. I THOUGHT YOU MIGHT
   LEAVE US THE HOPE.
 stranger: WE KEPT A LIGHT ON FOR THAT SHIP. YOU

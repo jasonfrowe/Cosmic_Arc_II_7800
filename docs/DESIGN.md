@@ -648,7 +648,7 @@ Black Market sells level 3 and the unique items.
 ### 6.5b As built: achievements instead of a single win (M5)
 
 There's no winning or losing the voyage: the Ark lost, the escape pod gets
-home (6.1c), and play goes on. Instead, **16 achievements**, each its own
+home (6.1c), and play goes on. Instead, **16 achievements** (a 17th since: KEEPSAKES, QUESTS.md), each its own
 icon on a 4 x 4 screen (bank 6; from the star chart, button 2), grey until
 earned, then in colour; the stick picks one and row 10 says what it takes,
 with progress where it counts. A new one is announced on the map

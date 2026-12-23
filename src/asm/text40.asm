@@ -580,6 +580,8 @@ AC_TRADE  = 12      ; AC_SOLD goods sold at ports
 AC_BANKER = 13      ; 5,000 in the bank
 AC_LOADED = 14      ; 20 holds full
 AC_POD    = 15      ; home in the escape pod
+AC_KEEP   = 16      ; all 11 keepsakes (gs_ach3, quest.asm)
+AC_N      = 17
 AC_DATE   = 150
 AC_KILLS  = 50
 AC_ROCKS  = 5
@@ -603,7 +605,7 @@ ac_s_hi
     ora gs_ach+1
     sta gs_ach+1
     rts
-ac_bit    .byte 1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128
+ac_bit    .byte 1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128, 1
 
 ; the ones the voyage's state shows
 ac_check
@@ -706,6 +708,13 @@ ac_c_14
     lda #AC_LOADED
     jsr ac_set
 ac_c_r
+    jsr qs_kept
+    cmp #QS_N
+    bcc ac_c_r2
+    lda gs_ach3
+    ora #1
+    sta gs_ach3
+ac_c_r2
     rts
 
 ; check, and one not yet announced: C = 1, gs_achi (and now announced)
@@ -745,7 +754,18 @@ ac_n_n
     inx
     cpx #16
     bne ac_n_l
+    lda gs_ach3             ; (KEEPSAKES)
+    and #$11
+    cmp #1
     clc
+    bne ac_n_r
+    lda gs_ach3
+    ora #$10
+    sta gs_ach3
+    lda #AC_KEEP
+    sta gs_achi
+    sec
+ac_n_r
     rts
 
 ; their names (9 characters each)
@@ -766,3 +786,4 @@ ac_names
     .byte ("B"-32)*2,("A"-32)*2,("N"-32)*2,("K"-32)*2,("E"-32)*2,("R"-32)*2,0,0,0   ; 'BANKER   ' (9)
     .byte ("L"-32)*2,("O"-32)*2,("A"-32)*2,("D"-32)*2,("E"-32)*2,("D"-32)*2,0,0,0   ; 'LOADED   ' (9)
     .byte ("L"-32)*2,("I"-32)*2,("F"-32)*2,("E"-32)*2,("B"-32)*2,("O"-32)*2,("A"-32)*2,("T"-32)*2,0   ; 'LIFEBOAT ' (9)
+    .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,("S"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,("S"-32)*2   ; 'KEEPSAKES' (9)

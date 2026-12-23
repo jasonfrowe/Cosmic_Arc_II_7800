@@ -33,7 +33,10 @@ qs_askd   = QS+41   ; ... the stardate (low byte) of the last offer made, and
 qs_asko   = QS+42   ;   what that person had asked for before it
 qs_thief  = QS+43   ; the era of Lady Zill's last theft (0 at first: so none in
                     ;   the first ten stardates)
-                    ; (QS+44 on: free, 0)
+qs_keep   = QS+44   ; [2] keepsakes, by person (a bit each)
+gs_ach3   = QS+46   ; achievements past the 16: earned (bit 0 KEEPSAKES), and
+                    ;   announced (bit 4)
+                    ; (QS+47: free, 0: the story's chapter)
 JOB_SPEC   = 1
 JOB_PARCEL = 2
 JOB_HUNT   = 3      ; (amends only: pirates to destroy, qj_time of them; qj_due:
@@ -68,7 +71,18 @@ QE_GAVEUP = 2
 QE_AMENDS = 3
 tk_th     = $01A3   ; Lady Zill's theft, for the message: the kind, 5 credits
 tk_tha    = $019F   ; [2] (jobs.asm's scratch too) ... how many (BCD)
-QS_ZILL   = 3       ; (who she is)
+; who's who
+QS_OMA    = 0
+QS_PELL   = 1
+QS_QUILL  = 2
+QS_ZILL   = 3
+QS_SIX    = 4
+QS_VANE   = 5
+QS_ANSEL  = 6
+QS_JUNO   = 7
+QS_DUVAL  = 8
+QS_MARROW = 9
+QS_WREN   = 10
 QS_LEN    = 48      ; (in one of the SaveKey's 64-byte pages)
 QS_VER    = 2       ; (1: standing on half the scale, doubled as it's loaded)
 QS_NEW    = 8       ; a stranger's standing, to start
@@ -114,6 +128,8 @@ qs_lv_r
     rts
 qs_lvat   .byte 4, 14, 24
 QS_MAX    = 30
+QS_TRUST  = 14      ; TRUSTED: their favour's yours (QUESTS.md 3)
+QS_FRIEND = 24
 
 ; ---- the jobs (docs/QUESTS.md 2; jobs.asm, words.asm) ----
 ; the era: the stardate / 10 (its low byte): A; tk_rem = what's over
@@ -161,6 +177,22 @@ qs_is_e
     ldx tk_who
     jsr qs_bit
     and qs_shut,y
+    rts
+
+; A = keepsakes had
+qs_kept
+    lda qs_keep
+    sta qn_x
+    lda qs_keep+1
+    sta qn_r
+    lda #0
+    ldx #16
+qs_kp_l
+    lsr qn_r
+    ror qn_x
+    adc #0
+    dex
+    bne qs_kp_l
     rts
 
 ; standing: person X's goes up or down by A (0-QS_MAX kept), and the news of it

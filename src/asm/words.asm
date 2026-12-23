@@ -45,7 +45,25 @@ qw_build
     jsr sv_puts
     lda tk_lvl
     jsr qw_level
+    lda tk_lvl              ; what their trust is worth: row 4
+    cmp #2
+    bcc qw_b_nf
+    ldx #4
+    lda #10
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    ldx tk_who
+    lda qw_flo,x
+    ldy qw_fhi,x
+    ldx #30
+    jsr sv_puts
+qw_b_nf
     lda tk_pg               ; what's happened, or what they say
+    cmp #5
+    bne qw_b_ng
+    jmp qw_given
+qw_b_ng
     cmp #1
     bne qw_b_say
     jmp qw_news
@@ -591,6 +609,119 @@ qw_evs    .byte qw_s_ev0-qw_s_0, qw_s_ev1-qw_s_0, qw_s_ev2-qw_s_0, qw_s_ev3-qw_s
 
 ; ---- what the player asked for (tk_act: 1 fire, 2 left) ----
 qw_act
+    jsr qw_acts             ; and then: a friend, with nothing of theirs yet?
+    lda tk_pg
+    bne qw_g_r
+    ldx tk_who
+    lda qs_stand,x
+    cmp #QS_FRIEND
+    bcc qw_g_r
+    jsr qs_bit
+    sta qn_a
+    and qs_keep,y
+    bne qw_g_r
+    lda qn_a
+    ora qs_keep,y
+    sta qs_keep,y
+    lda #5
+    sta tk_pg
+    ldx tk_who
+    lda qw_hull,x           ; (three come with a hull upgrade; or 500 credits,
+    beq qw_g_s              ;  if it's at its most)
+    lda gs_ulas
+    cmp #EN_UPS
+    bcs qw_g_c
+    inc gs_ulas
+    jsr en_setmax
+    lda sp_energy
+    clc
+    adc #EN_STEP
+    sta sp_energy
+    lda #1
+    bne qw_g_s
+qw_g_c
+    lda #$05
+    sta pt_vh
+    lda #0
+    sta pt_vl
+    jsr pt_add
+    lda #2
+qw_g_s
+    sta tk_ev
+    lda #SFX_CLEAR
+    jmp sfx
+qw_g_r
+    rts
+qw_hull   .byte 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1     ; Tender Six, Juno Kesh, Wren Adair
+
+; a keepsake's page (rows 6-9)
+qw_given
+    ldx #6
+    lda #1
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_gift
+    ldx #>qw_s_gift
+    jsr qw_line
+    ldx #7
+    lda #1
+    jsr sv_at
+    lda #P_WHITE
+    jsr sv_pen
+    ldx tk_who
+    lda qw_flo,x
+    clc
+    adc #30
+    pha
+    lda qw_fhi,x
+    adc #0
+    tay
+    pla
+    ldx #QW_LINE
+    jsr sv_puts
+    lda tk_ev
+    beq qw_gv_n
+    ldx #8
+    lda #1
+    jsr sv_at
+    lda #P_WHITE
+    jsr sv_pen
+    lda #<qw_s_ghull
+    ldx #>qw_s_ghull
+    ldy tk_ev
+    dey
+    beq qw_gv_h
+    lda #<qw_s_gcred
+    ldx #>qw_s_gcred
+qw_gv_h
+    jsr qw_line
+qw_gv_n
+    ldx #9
+    lda #1
+    jsr sv_at
+    lda #P_CYAN
+    jsr sv_pen
+    lda #<qw_s_gn
+    ldx #>qw_s_gn
+    jsr qw_line
+    lda #P_WHITE
+    jsr sv_pen
+    jsr qs_kept
+    jsr sv_dec2
+    lda #<qw_s_of11
+    ldx #>qw_s_of11
+    jsr qw_line
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda #P_GREY
+    jsr sv_pen
+    lda #<qw_s_on
+    ldx #>qw_s_on
+    jmp qw_line
+
+qw_acts
     ldx tk_act
     lda #0
     sta tk_act
@@ -728,6 +859,10 @@ qw_a_left
     bne qw_a_x_far728
     jmp qw_a_x
 qw_a_x_far728
+    cmp #5
+    bne qw_a_n5
+    jmp qw_a_x
+qw_a_n5
     ldx qj_st
     bne qw_a_x_far730
     jmp qw_a_x
@@ -866,3 +1001,8 @@ qw_s_donate .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("D"-
 qw_s_report .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("R"-32)*2,("E"-32)*2,("P"-32)*2,("O"-32)*2,("R"-32)*2,("T"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: REPORT   BUTTON 2: NEXT TAB'
 qw_s_nocred .byte ("N"-32)*2,("O"-32)*2,("T"-32)*2,0,("E"-32)*2,("N"-32)*2,("O"-32)*2,("U"-32)*2,("G"-32)*2,("H"-32)*2,0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; 'NOT ENOUGH CREDITS'
 qw_s_sure2 .byte ("S"-32)*2,("U"-32)*2,("R"-32)*2,("E"-32)*2,("?"-32)*2,0,("I"-32)*2,("T"-32)*2,0,("C"-32)*2,("O"-32)*2,("S"-32)*2,("T"-32)*2,("S"-32)*2,0,("N"-32)*2,("O"-32)*2,("T"-32)*2,("H"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,("."-32)*2,0,("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2,(":"-32)*2,0,("Y"-32)*2,("E"-32)*2,("S"-32)*2,$FF   ; 'SURE? IT COSTS NOTHING. LEFT: YES'
+qw_s_gift .byte ("A"-32)*2,0,("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,("S"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,(","-32)*2,0,("F"-32)*2,("R"-32)*2,("O"-32)*2,("M"-32)*2,0,("A"-32)*2,0,("F"-32)*2,("R"-32)*2,("I"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,(":"-32)*2,$FF   ; 'A KEEPSAKE, FROM A FRIEND:'
+qw_s_ghull .byte ("."-32)*2,("."-32)*2,("."-32)*2,0,("A"-32)*2,("N"-32)*2,("D"-32)*2,0,("A"-32)*2,0,("H"-32)*2,("U"-32)*2,("L"-32)*2,("L"-32)*2,0,("U"-32)*2,("P"-32)*2,("G"-32)*2,("R"-32)*2,("A"-32)*2,("D"-32)*2,("E"-32)*2,$FF   ; '... AND A HULL UPGRADE'
+qw_s_gcred .byte ("."-32)*2,("."-32)*2,("."-32)*2,0,("A"-32)*2,("N"-32)*2,("D"-32)*2,0,("5"-32)*2,("0"-32)*2,("0"-32)*2,0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; '... AND 500 CREDITS'
+qw_s_gn .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,("S"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,("S"-32)*2,0,$FF   ; 'KEEPSAKES '
+qw_s_of11 .byte ("/"-32)*2,("1"-32)*2,("1"-32)*2,$FF   ; '/11'

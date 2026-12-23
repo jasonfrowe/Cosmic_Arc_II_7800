@@ -6,11 +6,17 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 A7800=${A7800:-$HOME/Software/a7800/mame64}
 cd "$(dirname "$A7800")"
+TMP=$(mktemp -d) || exit 1
+trap 'rm -rf "$TMP"' EXIT
 OK=1
-for PART in amends theft grudge8 grudge3; do
-  OUT=$(PART=$PART "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
-    -autoboot_script "$ROOT/tools/emu/amendstest.lua" -skip_gameinfo -nomouse ${SNAP:+-snapshot_directory "$SNAP"} 2>&1 | grep -E "^amends|^result|rror")
-  echo "$OUT" | grep -v "^result"
-  echo "$OUT" | grep -q "^result 1" || OK=0
+PARTS="amends theft grudge8 grudge3"
+for PART in $PARTS; do                  # (side by side: they share nothing)
+  PART=$PART "$A7800" a7800 -cart "$ROOT/build/cosmicarc.a78" -video none -sound none -nothrottle \
+    -autoboot_script "$ROOT/tools/emu/amendstest.lua" -skip_gameinfo -nomouse ${SNAP:+-snapshot_directory "$SNAP/$PART"} > "$TMP/$PART" 2>&1 &
+done
+wait
+for PART in $PARTS; do
+  grep -E "^amends|rror" "$TMP/$PART"
+  grep -q "^result 1" "$TMP/$PART" || OK=0
 done
 [ $OK = 1 ] && echo "amends test: PASS" || { echo "amends test: FAIL"; exit 1; }

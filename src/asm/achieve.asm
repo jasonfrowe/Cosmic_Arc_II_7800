@@ -9,8 +9,8 @@
 ; row between); the Ark's sector marked.
 ;
 ; The achievements (bank 6, with its own copy of the 40-column font at
-; $A000): 16 in a 4 x 4 grid, an icon (two glyphs of the font: grey until
-; earned, then in colour) over each name; the stick picks one, and row 10
+; $A000): 16 in a 4 x 4 grid and a 17th under it, an icon (two glyphs of the font: grey until
+; earned, then in colour) over each name; the stick picks one, and row 11
 ; says what it takes (and how far along). Button 2 or fire: back to the
 ; map. Reached from the star chart (button 2: gs_go = 3, the BASIC's
 ; achloop). The checks themselves are in text40.asm (bank 1).
@@ -71,7 +71,7 @@ ac_f_nd
     rts
 ac_f_ic
     ; the icons: one object each (two glyphs), grey or in colour
-    ldx #15
+    ldx #AC_N-1
 ac_f_i
     stx ac_i
     txa
@@ -116,6 +116,11 @@ ac_x      .byte 16, 56, 96, 136     ; (column 4 + 10 x: 4 units a character)
 ; C = 1: achievement X earned (X kept)
 ac_has
     lda ac_bit,x
+    cpx #16
+    bcc ac_h_16
+    and gs_ach3
+    jmp ac_h_r
+ac_h_16
     cpx #8
     bcs ac_h_hi
     and gs_ach
@@ -183,8 +188,12 @@ ac_i_lt
     sbc #1
     bcc ac_i_r
 ac_i_set
-    cmp #16
+    cmp #AC_N
+    bcc ac_i_st2
+    cmp #20
     bcs ac_i_r
+    lda #AC_N-1             ; (the fifth row: just the one)
+ac_i_st2
     sta sv_sel
     inc sv_dirty
     lda #SFX_BEEP
@@ -199,11 +208,10 @@ ac_build
     lda #3                  ; the frame
     ldx #0
     ldy #4
-    jsr sv_tabbar
-    jsr sv_status
+    jsr sv_tabbar           ; (no status panel: the fifth row's there)
     ; the names: row 2 + 2 x its row, column 10 x its column (earned white,
     ; not yet grey; the selected one a gold bar)
-    ldx #15
+    ldx #AC_N-1
 ac_b_n
     stx ac_i
     txa
@@ -261,8 +269,8 @@ ac_b_nx
     ldx ac_i
     dex
     bpl ac_b_n
-    ; row 9: what the selected one takes, and how far along
-    ldx #9
+    ; row 11: what the selected one takes, and how far along
+    ldx #11
     lda #1
     jsr sv_at
     ldx sv_sel
@@ -351,6 +359,10 @@ ac_ct_5
     bcs ac_ct_99
     rts
 ac_ct_6
+    cmp #6
+    beq ac_ct_7
+    jmp qs_kept             ; 7: keepsakes
+ac_ct_7
     lda gs_sold             ; 6: goods sold
     cmp #100
     bcs ac_ct_99
@@ -374,11 +386,13 @@ ac_codes
     .byte 232, 234
     .byte 236, 238
     .byte 240, 242
-ac_prog   .byte 1, 2, 3, 4, 0, 0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0
-ac_max    .byte 6, 6, 50, 64, 0, 0, 0, 0, 0, 5, 0, 0, 50, 0, 0, 0
-ac_dlo    .byte <ac_d0, <ac_d1, <ac_d2, <ac_d3, <ac_d4, <ac_d5, <ac_d6, <ac_d7, <ac_d8, <ac_d9, <ac_d10, <ac_d11, <ac_d12, <ac_d13, <ac_d14, <ac_d15
-ac_dhi    .byte >ac_d0, >ac_d1, >ac_d2, >ac_d3, >ac_d4, >ac_d5, >ac_d6, >ac_d7, >ac_d8, >ac_d9, >ac_d10, >ac_d11, >ac_d12, >ac_d13, >ac_d14, >ac_d15
-ac_dlen   .byte 25, 32, 18, 18, 25, 31, 25, 32, 32, 24, 15, 26, 22, 21, 13, 26
+    .byte 168, 170          ; (bank 6's font only: the star chart's tiles)
+ac_prog   .byte 1, 2, 3, 4, 0, 0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 7
+ac_max    .byte 6, 6, 50, 64, 0, 0, 0, 0, 0, 5, 0, 0, 50, 0, 0, 0, 11
+ac_dlo    .byte <ac_d0, <ac_d1, <ac_d2, <ac_d3, <ac_d4, <ac_d5, <ac_d6, <ac_d7, <ac_d8, <ac_d9, <ac_d10, <ac_d11, <ac_d12, <ac_d13, <ac_d14, <ac_d15, <ac_d16
+ac_dhi    .byte >ac_d0, >ac_d1, >ac_d2, >ac_d3, >ac_d4, >ac_d5, >ac_d6, >ac_d7, >ac_d8, >ac_d9, >ac_d10, >ac_d11, >ac_d12, >ac_d13, >ac_d14, >ac_d15, >ac_d16
+ac_dlen   .byte 25, 32, 18, 18, 25, 31, 25, 32, 32, 24, 15, 26, 22, 21, 13, 26, 29
+ac_d16 .byte ("A"-32)*2,0,("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,("S"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,0,("F"-32)*2,("R"-32)*2,("O"-32)*2,("M"-32)*2,0,("A"-32)*2,("L"-32)*2,("L"-32)*2,0,("1"-32)*2,("1"-32)*2,0,("P"-32)*2,("E"-32)*2,("O"-32)*2,("P"-32)*2,("L"-32)*2,("E"-32)*2   ; 'A KEEPSAKE FROM ALL 11 PEOPLE' (29)
 ac_d0 .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,0,("A"-32)*2,0,("P"-32)*2,("A"-32)*2,("I"-32)*2,("R"-32)*2,0,("O"-32)*2,("F"-32)*2,0,("E"-32)*2,("V"-32)*2,("E"-32)*2,("R"-32)*2,("Y"-32)*2,0,("K"-32)*2,("I"-32)*2,("N"-32)*2,("D"-32)*2   ; 'KEEP A PAIR OF EVERY KIND' (25)
 ac_d1 .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,0,("O"-32)*2,("N"-32)*2,("E"-32)*2,0,("O"-32)*2,("F"-32)*2,0,("E"-32)*2,("A"-32)*2,("C"-32)*2,("H"-32)*2,0,("B"-32)*2,("Y"-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("R"-32)*2,("D"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,0,("1"-32)*2,("5"-32)*2,("0"-32)*2   ; 'KEEP ONE OF EACH BY STARDATE 150' (32)
 ac_d2 .byte ("D"-32)*2,("E"-32)*2,("S"-32)*2,("T"-32)*2,("R"-32)*2,("O"-32)*2,("Y"-32)*2,0,("5"-32)*2,("0"-32)*2,0,("P"-32)*2,("I"-32)*2,("R"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,("S"-32)*2   ; 'DESTROY 50 PIRATES' (18)

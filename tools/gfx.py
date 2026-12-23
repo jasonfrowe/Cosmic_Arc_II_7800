@@ -819,6 +819,28 @@ ICONS = [
 ]
 
 
+# ... and a 17th, KEEPSAKES: a parcel tied with a bow. In bank 6's copy of the
+# font only, over two of the star chart's tiles (codes 168, 170).
+ICON_KEEP = [
+    "................",
+    "....###..###....",
+    "...#...##...#...",
+    "...#...##...#...",
+    "....###..###....",
+    "..############..",
+    "..#....##....#..",
+    "..############..",
+    "...#...##...#...",
+    "...#...##...#...",
+    "...#...##...#...",
+    "...#...##...#...",
+    "...##########...",
+    "................",
+    "................",
+    "................",
+]
+
+
 def icon_glyphs():
     t = {}
     for i, rows in enumerate(ICONS):
@@ -936,6 +958,11 @@ def font320():
             out.append("    .byte " + ",".join(str(v) for v in b[k:k + 32]))
     (ROOT / "src" / "asm" / "font320.asm").write_text("\n".join(out) + "\n")
     # bank 6's copy (7800basic won't inline one file twice)
+    for p in range(16):
+        r, at = ICON_KEEP[15 - p], 3 + p * 8 + 168 // 32
+        b = out[at].split(None, 1)[1].split(",")
+        b[168 % 32], b[170 % 32] = (str(int(h.replace("#", "1").replace(".", "0"), 2)) for h in (r[:8], r[8:]))
+        out[at] = "    .byte " + ",".join(b)
     (ROOT / "src" / "asm" / "font320b.asm").write_text("\n".join(out) + "\n")
 
 

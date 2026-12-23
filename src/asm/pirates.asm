@@ -1006,7 +1006,13 @@ pr_dm_e
     cmp #PR_MISS
     beq pr_dm_boom
     tay                     ; a pirate: its bounty in credits (BCD), and
-    sed                     ;  one more for the tally (achievements)
+    ldx #1                  ;  one more for the tally (achievements)
+    lda qs_stand+QS_MARROW  ; (Marrow's favour: twice the bounty)
+    cmp #QS_TRUST
+    bcc pr_dm_m
+    inx
+pr_dm_m
+    sed
     clc
     lda gs_cred+2
     adc pr_cred-1,y
@@ -1017,7 +1023,10 @@ pr_dm_e
     lda gs_cred
     adc #0
     sta gs_cred
+    dex
+    bne pr_dm_m
     cld
+    ldx pr_slot
     inc gs_kills
     bne pr_dm_k2
     inc gs_kills+1
