@@ -62,7 +62,7 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
   achievements). On the star chart the stick moves the cursor and fire
   warps to the sector under it when it's one jump away. A red `>` on a
   warp: there's no way back.
-- **A starport:** button 2 changes tab (trade, bounty, shipyard, bank),
+- **A starport:** button 2 changes tab (trade, bounty, shipyard, talk, bank),
   the stick picks a line, fire trades; on bio-bounty, left keeps one for the
   manifest.
 - **The voyage screen** (after the title, with a SaveKey): pick a slot;

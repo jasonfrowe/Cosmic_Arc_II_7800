@@ -454,10 +454,10 @@ sv_tb_n
     ldy #40
     jmp sv_inv
 ; the tabs: the map's pages, a port's
-sv_tabcol .byte 2, 11, 19, 30,  3, 12, 22, 34
-sv_tablen .byte 6, 5, 8, 7,  5, 6, 8, 4
-sv_tablo  .byte <tx_tsec, <tx_tcha, <tx_tclo, <tx_tach, <tx_ttra, <tx_tbou, <tx_tyar, <tx_tban
-sv_tabhi  .byte >tx_tsec, >tx_tcha, >tx_tclo, >tx_tach, >tx_ttra, >tx_tbou, >tx_tyar, >tx_tban
+sv_tabcol .byte 2, 11, 19, 30,  2, 9, 17, 27, 33
+sv_tablen .byte 6, 5, 8, 7,  5, 6, 8, 4, 4
+sv_tablo  .byte <tx_tsec, <tx_tcha, <tx_tclo, <tx_tach, <tx_ttra, <tx_tbou, <tx_tyar, <tx_ttal, <tx_tban
+sv_tabhi  .byte >tx_tsec, >tx_tcha, >tx_tclo, >tx_tach, >tx_ttra, >tx_tbou, >tx_tyar, >tx_ttal, >tx_tban
 tx_tsec .byte ("S"-32)*2,("E"-32)*2,("C"-32)*2,("T"-32)*2,("O"-32)*2,("R"-32)*2   ; 'SECTOR' (6)
 tx_tcha .byte ("C"-32)*2,("H"-32)*2,("A"-32)*2,("R"-32)*2,("T"-32)*2   ; 'CHART' (5)
 tx_tclo .byte ("C"-32)*2,("L"-32)*2,("O"-32)*2,("S"-32)*2,("E"-32)*2,0,("U"-32)*2,("P"-32)*2   ; 'CLOSE UP' (8)
@@ -465,6 +465,7 @@ tx_tach .byte ("A"-32)*2,("C"-32)*2,("H"-32)*2,("I"-32)*2,("E"-32)*2,("V"-32)*2,
 tx_ttra .byte ("T"-32)*2,("R"-32)*2,("A"-32)*2,("D"-32)*2,("E"-32)*2   ; 'TRADE' (5)
 tx_tbou .byte ("B"-32)*2,("O"-32)*2,("U"-32)*2,("N"-32)*2,("T"-32)*2,("Y"-32)*2   ; 'BOUNTY' (6)
 tx_tyar .byte ("S"-32)*2,("H"-32)*2,("I"-32)*2,("P"-32)*2,("Y"-32)*2,("A"-32)*2,("R"-32)*2,("D"-32)*2   ; 'SHIPYARD' (8)
+tx_ttal .byte ("T"-32)*2,("A"-32)*2,("L"-32)*2,("K"-32)*2   ; 'TALK' (4)
 tx_tban .byte ("B"-32)*2,("A"-32)*2,("N"-32)*2,("K"-32)*2   ; 'BANK' (4)
 
 ; Rows 10-11: the status panel. Its labels as an inverse cyan bar, the

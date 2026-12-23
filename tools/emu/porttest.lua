@@ -92,10 +92,11 @@ step(10, nil, function() check("too dear (300 for 500)", mem():read_u8(0x2588) =
   setcred(1500); mem():write_u8(0x22FB, 2); mem():write_u8(0x27F7, 1) end)
 step(30, "P1 Button 1", nil)
 step(10, nil, function() check("the holds upgrade (1000)", mem():read_u8(0x2589) == 1 and credits() == 500, string.format("level %d, credits %d", mem():read_u8(0x2589), credits())) end)
+step(20, "P1 Button 2", nil)                                   -- (TALK: test_talk.sh)
 -- BANK (home: safe space): deposit 100, deposit all, withdraw 100
 local function bank() return bcd(mem():read_u8(0x25A6)) * 10000 + bcd(mem():read_u8(0x25A7)) * 100 + bcd(mem():read_u8(0x25A8)) end
 step(20, "P1 Button 2", function() local m = mem(); setcred(1000); m:write_u8(0x25A6, 0); m:write_u8(0x25A7, 0); m:write_u8(0x25A8, 0) end)
-step(20, nil, function() check("the bank's tab (safe space)", mem():read_u8(0x27FB) == 3) end)
+step(20, nil, function() check("the bank's tab (safe space)", mem():read_u8(0x27FB) == 4 and mem():read_u8(0x22FC) == 2) end)
 step(30, "P1 Button 1", nil)
 step(10, nil, function() check("deposit 100", credits() == 900 and bank() == 100, credits() .. "/" .. bank()); mem():write_u8(0x22FB, 1); mem():write_u8(0x27F7, 1) end)
 step(30, "P1 Button 1", nil)

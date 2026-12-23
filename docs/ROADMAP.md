@@ -134,7 +134,10 @@ then link them together.
 
 ## Quests (2026-12-23; QUESTS.md)
 - [x] Every galaxy has a blinker planet (about one in four had none: PAIRS and SURVEY couldn't be earned); saved voyages get one too (`gx_blink`; `test_galaxy.sh`, `test_save.sh`)
+- [x] The TALK tab: 11 people, their portraits (stand-ins) and words by standing; standing saved with the voyage; `test_talk.sh`
+- [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for four rows
 - [ ] The rest: QUESTS.md section 7
+- [ ] The manual: the TALK tab, people, standing, jobs (`manualshots.lua` takes a `port_talk` shot already)
 
 ## After 1.0
 ### M7: Full game

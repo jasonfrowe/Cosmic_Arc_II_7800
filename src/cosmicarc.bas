@@ -369,6 +369,7 @@ newgame
   lda #BANK_MAP
   jsr bank_in
   jsr gx_new
+  jsr qs_new
   jsr sl_save
 end
 sector
@@ -403,6 +404,7 @@ end
   if gs_go = 1 then goto encounter
   if gs_go = 2 then goto landplanet
   if gs_go = 3 then goto achieve
+  if gs_go = 4 then goto talk
   goto sectorloop
   rem the voyage screen (voyages.asm, bank 6): the SaveKey's three slots
 voyages
@@ -475,6 +477,34 @@ end
   drawscreen
   if gs_go = 3 then goto achloop
   goto sector
+  rem a starport's TALK tab (talk.asm, bank 8: 320A, and a 320C portrait);
+  rem then the port's next tab
+talk
+  asm
+  lda #BANK_TALK
+  jsr bank_in
+  jsr tk_enter
+end
+talkloop
+  sp_fire = 0
+  if joy0fire1 then sp_fire = 1
+  sp_fire2 = 0
+  if joy0fire0 then sp_fire2 = 1
+  clearscreen
+  asm
+  jsr tk_frame
+end
+  drawscreen
+  if gs_go = 4 then goto talkloop
+  asm
+  jsr tk_leave
+  lda #BANK_MAP
+  jsr bank_in
+  jsr sv_enter
+  jsr pt_back
+end
+  gosub mappal
+  goto sectorloop
   rem an encounter on the way: deep space, a wave for the tier
 encounter
   asm
@@ -682,6 +712,7 @@ end
   inline sfx.asm
   inline savekey.asm
   inline save.asm
+  inline quest.asm
   inline hwtest.asm
 
   rem ======================================================================
@@ -767,17 +798,37 @@ font320b
 end
   inline font320b.asm
 
+  rem ======================================================================
+  rem  Bank 7: the words of the people at the starports (words.asm; people.asm
+  rem  from story/people.txt). In only while they're written to the screen.
+  rem ======================================================================
   bank 7
   rem signature, read at $8000 by hwtest.asm
   asm
   .byte "CA",7
 end
+  inline words.asm
+  inline people.asm
 
+  rem ======================================================================
+  rem  Bank 8: the TALK screen (talk.asm), the portraits and the text half of
+  rem  the 40-column font ($9000 on: tools/faces.py, art/faces)
+  rem ======================================================================
   bank 8
   rem signature, read at $8000 by hwtest.asm
   asm
   .byte "CA",8
 end
+  inline talk.asm
+  inline facetab.asm
+  asm
+  if . > $9000
+  echo "bank 8: the code reaches the portraits' place ($9000)"
+  err
+  endif
+  ds $9000 - ., 0
+end
+  inline faces.asm
 
   rem ======================================================================
   rem  The last bank: graphics (MARIA reads them from here at any time).

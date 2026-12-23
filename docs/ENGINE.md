@@ -60,7 +60,8 @@ used.
 | 4 | $8000, switched | the map: sector.asm; the 40-column font at $A000; port.asm (the build's "bytes left" counts only after port.asm: about 4.7K more is free before the font) |
 | 5 | $8000, switched | free (it held the music: see below) |
 | 6 | $8000, switched | the close-up chart and the achievements (achieve.asm), the voyage screen (voyages.asm); a copy of the 40-column font at $A000 (`font320b.asm`) |
-| 7-8 | $8000, switched | free |
+| 7 | $8000, switched | the words of the people at the ports (words.asm; people.asm from `story/people.txt`), in only while they're written |
+| 8 | $8000, switched | the TALK screen (talk.asm); from $9000 the portraits and the text half of the 40-column font (`tools/faces.py`). Full but for its code's 4K (about 3.5K free: the build's "bytes left" doesn't count it) |
 | 9 | $C000, fixed | graphics (MARIA reads them at any time), 7800basic's runtime |
 
 `bank_in` (`banks.asm`, A = bank) switches a bank in (`sta $8000` with the
@@ -149,6 +150,25 @@ objects on top in their colour (`ch_nodes`, each frame), their cells in the
 text blank (248, or 250 with the lane down). So the chart needs no colour
 changes in its rows, and a node's lane down stays grey.
 
+## The TALK screen's portraits (320C beside 320A)
+
+MARIA picks between 320A and 320C object by object (the write mode bit of a
+5-byte display list header), so a portrait sits beside 320A text on the same
+lines. A 320C byte is four pixels: D7 D6 the first pair, its palette D3 D2;
+D5 D4 the second, D1 D0. The header's palette adds 4, and only colour 2 of a
+palette shows. So a portrait has four colours of its own (palettes 4-7,
+colour 2; `tk_fcol`), and this screen's text keeps to palettes 0-3.
+
+Each is 56 x 64, four 16-line cells of 14 bytes. All 11 and half the font fill
+$9000-$BFFF. **$9000 and $B000 are holes** while holey DMA is on (7800basic's
+DLL has it on for every row): `tk_enter` clears the bit in rows 1-4's DLL
+entries ($180C on) and `tk_leave` sets it again. Nothing else is drawn in those
+rows but text (at $A000: no hole there).
+
+`tools/faces.py` reads `art/faces/*.png` (standard library only) and stops the
+build with the reason if one breaks the rules. The words come from
+`story/people.txt` by `tools/people.py`, which checks the line lengths.
+
 ## Graphics blocks
 
 7800basic fills a graphics block a line (256 bytes) at a time, in
@@ -190,6 +210,8 @@ bytes of a line; the creatures come straight after it.
 | $23FE, $2584, $2571 | text40.asm: achievements (hit this encounter/planet, the one announced, scratch) |
 | $2590-$259F | sector.asm: the voyage (sector, fuel, stardate, credits, seed; $259F the tests' flag) (the boot check's before a game) |
 | $2600-$26FF | sector.asm: the galaxy by sector (warps, cells, info, flags: visited, seen, jumps to safe space) (the boot check's before a game) |
+| $0140-$016F | quest.asm: the people at the ports: standing, room for the jobs (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page; $0170-$01A3 are free too) |
+| $22F0-$22F4 | quest.asm: the TALK screen's (the sector view's items, rebuilt) |
 | $1880-$1FFF | 7800basic's display lists (8-line zones, 192 lines) |
 
 7800basic leaves $2200-$27FF free. A saved voyage is copied straight from
@@ -251,6 +273,8 @@ tools/test_galaxy.sh   # the galaxy generator's rules (and jumps to safe space),
 tools/test_depart.sh   # leaving an outer-rim port: encounters ~60%, waves by jumps to safe
 tools/test_port.sh     # a starport: trading (stock prices), bounties (glut), the
                        # manifest, the shipyard (prices by tier)
+tools/test_talk.sh     # the TALK tab at all 11 ports: who, their words by standing,
+                       # the portrait, back to the next tab
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures
 tools/test_pod.sh      # the Ark lost: the escape scene, home in a new Ark, a
@@ -261,7 +285,8 @@ tools/test_level.sh    # planet levels: L5 far out (rare kinds), L1 at home (com
 tools/test_leave.sh    # leaving a planet early: button 2 held docked, a countdown
 tools/test_cargo.sh    # ore beamed up halves the speed across; button 2 drops it
 tools/test_journey.sh  # New Game, a warp into an encounter, back on the map, land, back
-tools/test_save.sh     # four runs, one SaveKey: saved on docking; Continue; damaged; cleared
+tools/test_save.sh     # six runs, one SaveKey: saved on docking; Continue; the people's
+                       # chunk broken or absent; damaged; cleared
 tools/test_chart.sh    # the map's pages: warps' ways (one-way >), the chart's cursor,
                        # a warp from the chart, round the tab bar
 tools/test_arrival.sh  # rocks reach the Ark in the same time from every lane

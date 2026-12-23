@@ -1,5 +1,5 @@
 ; ===========================================================================
-; A starport (bank 4, after the map's font): docked, three tabs.
+; A starport (bank 4, after the map's font): docked, four tabs.
 ;   COMMODITIES  fuel ore, organics, equipment: the port's class (a bit each:
 ;                1 sells, 0 buys) says which way; prices by its tier (the
 ;                rim pays more, and charges more: carry goods outward) and
@@ -11,13 +11,15 @@
 ;                manifest
 ;   SHIPYARD     energy (dearer out in the rim), upgrades: the hull (+5
 ;                energy, to 250: 500 each), the holds (1000 each)
+;   TALK         the person here: a screen of its own, in bank 8 (talk.asm)
 ;   BANK         (safe space's ports only) savings: kept when the Ark's lost
 ; The stick picks a line, fire acts, button 2 the next tab, left (Bio-Bounty)
 ; keeps one. LEAVE PORT: back to the sector (and an encounter, maybe).
 ; Credits are BCD (gs_cred: 3 bytes, high first).
 ; ===========================================================================
 
-pt_tab    = $27FB   ; the tab (0-2)
+pt_tab    = $27FB   ; the tab (0-4)
+PT_TALK   = 3
 pt_msg    = $27FC   ; the message (0 none, else pt_m*)
 pt_n      = $27FD   ; lines on this tab (the last: LEAVE PORT)
 pt_vl     = $27FE   ; a price, BCD: tens/ones, then hundreds
@@ -29,7 +31,7 @@ pt_tc     = $2573   ; (more scratch: the escape scene's, free here)
 pt_td     = $2574
 pt_te     = $2578
 pt_amt    = $258B   ; [3] an amount to move, BCD (high first)
-pt_ntab   = $259E   ; tabs here: 3, or 4 with the bank (safe space)
+pt_ntab   = $259E   ; tabs here: 4, or 5 with the bank (safe space)
 PT_BANKOFS = gs_bank - gs_cred
 
 pt_enter
@@ -37,9 +39,9 @@ pt_enter
     sta sv_view
     jsr pt_tier             ; the bank: safe space's ports
     cmp #1
-    lda #3
+    lda #4
     adc #0
-    eor #7                  ; (tier 0: C = 0, 3 -> 4; else 4 -> 3)
+    eor #1                  ; (tier 0: C = 0, 4 -> 5; else 5 -> 4)
     sta pt_ntab
     lda #0
     sta pt_tab
@@ -68,6 +70,20 @@ pt_en_r
 pt_en_d
     lda #SFX_DOCK
     jmp sfx
+
+; back from TALK (after sv_enter): the next tab
+pt_back
+    ldx #PT_TALK+1
+    cpx pt_ntab
+    bcc pt_bk_t
+    ldx #0
+pt_bk_t
+    stx pt_tab
+    lda #0
+    sta pt_msg
+    lda #2
+    sta sv_view
+    rts
 
 ; the port's tier (A, 0-3); its class bits (pt_class: bit k set, it sells k)
 pt_tier
@@ -311,7 +327,7 @@ pt_bo_g
     jmp pt_bcd
 
 ; ---- the screen ----
-;   0  the tab bar (TRADE, BOUNTY, SHIPYARD, and BANK in safe space)
+;   0  the tab bar (TRADE, BOUNTY, SHIPYARD, TALK, and BANK in safe space)
 ;   1  SECTOR 12  CORE  STARPORT BSB
 ;   2  (a tab's column heads)
 ;   3-9 its lines (the selected one a gold bar), LEAVE PORT the last
@@ -888,10 +904,19 @@ pt_input
     ldx #0
 pt_i_t
     stx pt_tab
+    cpx #PT_TALK            ; TALK: the BASIC's talkloop (this frame as it is)
+    bne pt_i_tt
+    jsr pt_pidx
+    stx tk_who
+    lda #4
+    sta gs_go
+    bne pt_i_tb
+pt_i_tt
     lda #0
     sta sv_sel
     sta pt_msg
     inc sv_dirty
+pt_i_tb
     lda #SFX_BEEP
     jmp sfx
 pt_i_nt

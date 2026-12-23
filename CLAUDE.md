@@ -8,7 +8,7 @@ Read before changing things:
 - `docs/DESIGN.md`: the game's rules. The "as built" sections (3.2b, 3.6b, 4.x,
   5.0, 6.1b, 6.1c, 6.5b, 7.5b) win over the older draft text around them.
 - `docs/ENGINE.md`: banks, the RAM map, the frame's budget, pitfalls.
-- `docs/QUESTS.md`: people, standing and quests (a draft, not built).
+- `docs/QUESTS.md`: people, standing and quests (a draft, part built: its section 7).
 - `docs/ROADMAP.md`: what's done and open. `HANDOFF.md`: where things stand now.
 
 ## Build / run / test
@@ -42,17 +42,22 @@ the second POKEY at $0440, the SaveKey, and truly headless `-video none`.
   `sector` (galaxy, map, travel), `port` (starports), `achieve` `voyages`
   (close-up, achievements, voyage screen), `text40` (40-column screens),
   `save` `savekey`, `sound`, `common` (shared by modes)
-- `tools/gfx.py`, `music.py`, `planet.py` generate `src/gfx` and `src/gen`: edit the tool
+- `quest` (standing, its save chunk), `talk` (the TALK screen, bank 8), `words` (bank 7)
+- `story/people.txt` (what people say), `art/faces/*.png` (portraits: QUESTS.md 5)
+- `tools/gfx.py`, `music.py`, `planet.py`, `people.py`, `faces.py` generate `src/gfx` and
+  `src/gen`: edit the tool or its source
 - `docs/manual/`, `web/game.json` (the browser player)
 
 ## Rules that bite
 - 144K, 9 banks of 16K. 1 ($4000) and 9 ($C000) are fixed; 2 deep space, 3 planet,
-  4 map and ports, 6 close-up and voyages; **5, 7 and 8 are empty**. Bank 9 is full.
+  4 map and ports, 6 close-up and voyages, 7 people's words, 8 TALK and portraits; **5 is empty**.
+  Bank 9 is full.
 - **Play switches no banks**, only a change of mode does: a switch is a 16K copy
   on the AstroCart and caused rare crashes. The NMI's code and data stay in a
   fixed bank. No calls between switched banks (`tools/bankcheck.py`).
 - RAM is reused by mode, so check ENGINE.md's RAM table before taking a byte.
-- Saves (`save.asm`): 384 bytes of each 512-byte slot. Another `SL_VER` reads as
+- Saves (`save.asm`): 384 bytes of each 512-byte slot, then the
+  people's 48 with their own checksum. Another `SL_VER` reads as
   DAMAGED: a layout change must still load version 1 voyages.
 - No `SUBROUTINE` in our assembly; don't reuse 7800basic's one-letter names.
 - Random numbers come only from the math unit (`M_RND`, with `LDA abs`).

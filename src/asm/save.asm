@@ -16,8 +16,9 @@
 ;   $020  $25E0-$25FF: the long-lived block's end                32
 ;   $040  $25A0-$25DF: ... and its start                         64
 ;   $080  $2600-$26FF: the galaxy (warps, cells, info, flags)    256
+;   $180  the people at the ports (quest.asm: its own checksum)  48
 ;
-; 384 bytes. The hull's most energy (sp_enmax) comes from the upgrades
+; 384 bytes (and the people's 48). The hull's most energy (sp_enmax) comes from the upgrades
 ; (en_setmax); the warps are saved as they are, not rebuilt from the seed.
 ; The header is written last, so a save cut short reads as damaged. The
 ; checksum (Fletcher-style, two sums) covers every chunk but the header.
@@ -93,6 +94,8 @@ sl_save
     bcs sl_sv_no
     dex
     stx sl_s
+    jsr qs_save             ; (the people: quest.asm, a chunk of their own)
+    bcs sl_sv_f
     jsr sl_sum
     lda #"C"
     sta sl_hdr
@@ -188,6 +191,7 @@ sl_resume
     dex
     txa
     jsr sl_load
+    jsr qs_load
     lda sl_s
     clc
     adc #1

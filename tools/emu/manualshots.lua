@@ -83,6 +83,8 @@ else
   step(30, "P1 Button 2", nil)
   step(20, nil, function() shot("port_yard") end)
   step(30, "P1 Button 2", nil)
+  step(20, nil, function() shot("port_talk") end)
+  step(30, "P1 Button 2", nil)
   step(20, nil, function() shot("port_bank") end)
   step(10, nil, function() local m = mem()                       -- out, and on to the planet
     m:write_u8(0x22FC, 0); m:write_u8(0x22FB, 0); m:write_u8(0x27FC, 0)

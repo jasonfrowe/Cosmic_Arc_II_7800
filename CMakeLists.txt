@@ -13,6 +13,10 @@ file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/src/asm/*.asm
     ${CMAKE_SOURCE_DIR}/src/gfx/*.png
     ${CMAKE_SOURCE_DIR}/tools/music.py
+    ${CMAKE_SOURCE_DIR}/tools/people.py
+    ${CMAKE_SOURCE_DIR}/tools/faces.py
+    ${CMAKE_SOURCE_DIR}/story/*.txt
+    ${CMAKE_SOURCE_DIR}/art/faces/*.png
 )
 
 add_custom_command(

@@ -1,6 +1,7 @@
 # Quests: people, standing and the ending
 
-> Draft for discussion, 2026-12-23. Not built, except the blinker fix.
+> Draft, 2026-12-23. Built so far: the blinker fix, the TALK screen, and standing
+> (kept and saved, but nothing moves it yet). See section 7.
 > Numbers are starting points for playtesting.
 
 **Decided:** there's an ending. The dying star is story only: no timer ends the
@@ -227,40 +228,45 @@ About one galaxy in four had no blinker planet, so PAIRS and SURVEY couldn't be
 earned and chapter 5 couldn't have been finished. `gx_blink` (sector.asm) now makes
 sure of one, in saved voyages too.
 
-## 5. The screen
+## 5. The screen (built 2026-12-23, without the jobs)
 
-`TALK` is a new tab at every port, opening its own screen (40 x 12):
+`TALK` is a tab at every port, after SHIPYARD, opening its own screen (40 x 12):
 
 ```
- TRADE  BOUNTY  SHIPYARD  BANK  TALK      row 0
- +--------+  DR QUILL                     rows 1-5: portrait, name,
- |portrait|  ANIMAL DOCTOR                standing
- |        |  TRUSTED
- +--------+
+ TRADE  BOUNTY  SHIPYARD  TALK  BANK      row 0
+ +-----+   DR QUILL                       rows 1-4: portrait, name,
+ |     |   ANIMAL DOCTOR                  title, standing
+ |     |   STANDING  TRUSTED
+ +-----+
  I DON'T LIKE HOW YOU GOT THEM. I LIKE    rows 6-8: what they say
- THAT THEY'RE ALIVE.
- 2 GLIDERS, 1 BURROWER  BY 60  PAYS 540   row 9: the job
- > TAKE THE JOB      NOT NOW              row 10
+ THAT THEY'RE ALIVE.                      (their own words for each level)
+ 2 GLIDERS, 1 BURROWER  BY 60  PAYS 540   row 9: the job (to come)
+ > TAKE THE JOB      NOT NOW              row 10 (to come)
 ```
 
-The job in hand also shows on the sector view: `QUILL: 1/3  BY 60`.
+The job in hand will also show on the sector view: `QUILL: 1/3  BY 60`.
 
-**Portraits (provisional, to be proven with a placeholder before final art):**
-40 x 80 pixels, each twice as wide as it is high, so square on the screen. Six
-colours and a background. Text beside a picture in this mode is the untested
-part; if MARIA won't do both on one line, the name moves below the picture.
-For concept art: a square frame, head and shoulders, a plain dark background,
-and a strong outline. Each of the 11 has one feature meant to read when small
-(Oma glasses, Pell stylus, Quill scars, Zill pearls and basket, Tender Six its eye,
-Vane spectacles, Ansel lens, Juno braid, Duval moustache, Marrow hood, Wren bell).
+What everyone says is in `story/people.txt`: edit it and rebuild.
+
+**Portraits: `art/faces/NN_name.png`** (stand-ins now; replace a file and rebuild):
+- **56 wide x 64 high**, square pixels.
+- **Black and four colours**, different for each person. They snap to the 7800's
+  (`art/atari7800.gpl`).
+- **Pixels go in pairs across** (0-1, 2-3 ...): a pair has one colour, and each of
+  its two pixels is that colour or black. So colour detail is 28 across, but black
+  outlines are as fine as 56.
+- The background is black: anything black shows it.
+- Head and shoulders, with one feature that reads when small (Oma glasses, Pell
+  stylus, Quill scars, Zill pearls and basket, Tender Six its eye, Vane spectacles,
+  Ansel lens, Juno braid, Duval moustache, Marrow hood, Wren bell).
 
 ## 6. Fitting it in
 
 - **Saved:** about 30 bytes (standing 6, the job about 14, offers used, chapter,
-  keepsakes 2, the last theft). RAM at `var0`-`var99`; a chunk in each save slot's spare 128 bytes with
-  its own mark and checksum, so version 1 voyages load with a clean slate.
-- **ROM:** art for 11 portraits is about 9K, plus a 4K font: one empty bank. The
-  words and the code take another.
+  keepsakes 2, the last theft). `quest.asm`: 48 bytes at `$0140`, and a chunk of each save slot's spare
+  128 bytes with its own mark and checksum. 1.0's voyages load, all strangers.
+- **ROM:** the portraits, a font and the TALK screen's code fill bank 8 but for
+  about 3.5K. The words are in bank 7 (10K free, for the jobs). Bank 5 is empty.
 - **Lady Zill's pirates:** `sv_encroll` already adds extra odds (`sv_t3`).
 - **Pirates to destroy:** counted from `gs_kills`, which is already kept.
 - **Achievements:** the 4 x 4 screen and its two saved bytes are full. KEEPSAKES
@@ -268,7 +274,8 @@ Vane spectacles, Ansel lens, Juno braid, Duval moustache, Marrow hood, Wren bell
 
 ## 7. Order of work
 1. ~~Blinkers guaranteed~~ (done 2026-12-23).
-2. The TALK screen with a placeholder portrait, all 11 people, standing saved.
+2. ~~The TALK screen with a placeholder portrait, all 11 people, standing saved~~
+   (done 2026-12-23; the portraits are stand-ins).
 3. Specimens and courier jobs, offers, deadlines, alignment. Playtest the pay, the
    time and how fast standing moves.
 4. POOR standing and amends; Lady Zill's thefts and pirates.

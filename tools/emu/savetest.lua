@@ -1,7 +1,9 @@
--- Save test (DESIGN.md 7.5, save.asm): run four times by tools/test_save.sh
+-- Save test (DESIGN.md 7.5, save.asm): run six times by tools/test_save.sh
 -- with a SaveKey and one nvram directory (PHASE):
 --   A  a new voyage in slot 1, its state changed, docked (saved: VOYAGE SAVED)
 --   B  the voyage screen shows slot 1's summary; Continue: all of it back
+--   E  (a byte of the people's chunk broken) the voyage loads, all strangers
+--   F  (no such chunk: a voyage saved by 1.0) the same
 --   C  (a byte of the slot broken by the script) damaged; button 2, fire:
 --      cleared
 --   D  slot 1 empty
@@ -21,6 +23,7 @@ local function blinkers(sd) local m, n = mem(), 0
   for k = 28, 63 do local i = m:read_u8(0x2680 + k)
     if i & 3 == 2 and (k >= 44 and 5 or 4) - ((i >> 5) & 1) >= 4 and ((k + sd) & 255) % 10 == 0 then n = n + 1 end end
   return n end
+local function standing() local t = {}; for i = 0, 10 do t[#t + 1] = mem():read_u8(0x147 + i) end; return table.concat(t, " ") end
 local phase = os.getenv("PHASE") or "A"
 local watch, wfrom = nil, 0
 local function screen()                                          -- the voyage screen: slots' states
@@ -43,6 +46,7 @@ if phase == "A" then
     m:write_u8(0x2386, 33)                                                         -- energy
     m:write_u8(0x25F5, 0x05)                                                       -- 2 achievements (docking earns a third)
     m:write_u8(0x25F7, 7)                                                          -- pirates destroyed
+    for i = 0, 10 do m:write_u8(0x147 + i, i + 1) end                              -- the people's standing
     m:write_u8(0x26C5, m:read_u8(0x26C5) | 3)                                      -- sector 6 visited
     m:write_u8(0x25A9, 9)                                                          -- a port's stock
     local none; for sd = 0, 255 do if blinkers(sd) == 0 then none = sd break end end
@@ -72,7 +76,13 @@ elseif phase == "B" then
       string.format("ach %d kills %d stock %d", m:read_u8(0x25F5), m:read_u8(0x25F7), m:read_u8(0x25A9)))
     check("the galaxy back", m:read_u8(0x26C5) & 3 == 3)
     check("a blinker planet found for it", blinkers(m:read_u8(0x2597)) > 0)
+    check("the people's standing back", standing() == "1 2 3 4 5 6 7 8 9 10 11", standing())
     check("the hull's most", m:read_u8(0x258F) > 0, string.format("%d", m:read_u8(0x258F))) end)
+elseif phase == "E" or phase == "F" then
+  step(30, "P1 Button 1", nil)
+  step(30, nil, function() local m = mem()
+    check("the voyage still loads", m:read_u8(0x22FC) == 0 and m:read_u8(0x2591) == 1 and m:read_u8(0x2595) == 0x23)
+    check("its people strangers again", standing() == "4 4 4 4 4 4 4 4 4 4 4", standing()) end)
 elseif phase == "C" then
   step(20, nil, function()
     local go, s1 = screen()

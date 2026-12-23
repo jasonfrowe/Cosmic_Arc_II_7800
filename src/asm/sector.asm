@@ -34,7 +34,7 @@ gs_date   = $2592   ; the stardate (2 bytes, binary)
 gs_cred   = $2594   ; credits (3 bytes BCD, high first)
 gs_seed   = $2597   ; the galaxy's seed (4 bytes)
 gs_go     = $259B   ; for the BASIC: 0 stay, 1 deep space, 2 the planet,
-                    ;   3 the achievements
+                    ;   3 the achievements, 4 the TALK screen
 gs_dest   = $259C   ; where the Ark's going (arrives on sv_enter)
 gs_msg    = $259D   ; a message on row 2: 0 none, else MSG_*
 ; what the Ark carries, and its upgrades (port.asm)
