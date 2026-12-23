@@ -1,6 +1,6 @@
 # The story: a draft (2026-12-24)
 
-> Nothing here is built. It replaces the outline in `QUESTS.md` section 4 once agreed.
+> Agreed, not yet built. It replaces the outline in `QUESTS.md` section 4.
 > The lines in the script blocks are what the screen would say: up to 38 characters
 > a line, four lines a page, fire for the next page.
 
@@ -47,15 +47,25 @@ are opposite numbers: win one over and the other cools. You need both.
 - **She has the lens.** Her price depends on her standing: 10,000 credits to a STRANGER,
   5,000 if she trusts you, and to a FRIEND it's a gift. POOR: make amends first.
 - **She wants the lamp.** She'll pay 10,000 for the Relic instead. Say yes and you get
-  the **false ending** (section 4). The voyage goes on, and she'll sell it back for 15,000.
+  the **false ending** (section 4). The voyage goes on, and she'll sell it back.
 - She doesn't steal the Relic, even now. She'd rather you handed it over.
 
 ### The Relic's rule changes
 - Today the first port you dock at takes it for 5,000, whether you want that or not.
 - Instead it stays aboard, and any port's TRADE tab will **buy it for 5,000 if you
   choose**. The RELIC achievement comes with docking, as now.
-- Sold, at any time, in this or an older voyage: Lady Zill has it, and sells it back
-  for 15,000. **The story can never lock.**
+- **Sold, it can always be got back.** Lady Zill has it by then, and names a price on the
+  TALK screen: 5,000 more than you were paid, so there's no profit in going round.
+
+| How it went | You were paid | She asks |
+|---|---|---|
+| Sold at a port | 5,000 | 10,000 |
+| Sold to her (the false ending) | 10,000 | 15,000 |
+| Taken by a port in a 1.0 voyage, with no choice given | 5,000 | 5,000 |
+
+- She'll sell to anyone who isn't POOR, and POOR can be mended. After the false ending
+  the true one is still open. **The story can never lock.**
+- Lost with the Ark, it's back on its own world, as now.
 
 ## 3. The script
 
@@ -224,7 +234,8 @@ Next visit: `IT DOESN'T WORK, DARLING. BUY IT BACK.`
   false ending and the true one.
 - **The star** gets dimmer in the sector view's text only, for now.
 
-## 6. To decide
-1. Lady Zill's family sold the beacons. Is that the right link?
-2. Two endings, the false one undone by buying the Relic back?
-3. The basket holds a seventh creature. What does it look like?
+## 6. Decided (2026-12-24)
+1. Lady Zill's family sold the beacons.
+2. Two endings.
+3. A Relic sold can always be got back, and the true ending with it.
+4. The user draws the pictures and the creature: `art/story/README.md`.
