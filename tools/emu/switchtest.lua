@@ -1,5 +1,5 @@
 -- SWITCH test: see tools/test_switch.sh. Goes round the modes (RUN 1: a new
--- voyage; 2: that one continued, and everywhere else), and takes a shot of each
+-- voyage; 2: that one continued, and everywhere else; 3: the opening), and takes a shot of each
 -- frame a bank changes in and of the 13 after; says which is which.
 local fields = {}
 for tag, port in pairs(manager:machine():ioport().ports) do for name, field in pairs(port.fields) do fields[name] = field end end
@@ -19,6 +19,10 @@ if os.getenv("RUN") == "2" then
   step(120, nil, function() w(0x238C, 4) end)                 -- over: the map
   step(120, nil, function() w(0x259B, 2) end)                 -- a planet
   step(200, nil, function() w(0x2714, 3) end)                 -- and up again
+end
+if os.getenv("RUN") == "3" then
+  step(60, "P1 Button 2")                                     -- past the pictures: Oma Brisk
+  step(60, "P1 Button 2")                                     -- past her: docked
 end
 emu.register_frame_done(function()
   f = f + 1

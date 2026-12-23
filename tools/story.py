@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BEATS = ["ledger", "six", "memory", "ansel", "pairs", "five", "wren", "relic", "zill", "lens", "home", "late"]
+BEATS = ["ledger", "six", "memory", "ansel", "pairs", "five", "wren", "relic", "zill", "lens", "home", "late", "papers"]
 SCENES = ["lamp", "basket", "drawing_room", "vault", "away"]
 CAST = ["OMA BRISK", "PELL", "DR QUILL", "TENDER SIX", "HOLLIS VANE", "SISTER ANSEL", "JUNO KESH", "SANGO DUVAL", "MARROW", "WREN ADAIR"]
 LINE = 38

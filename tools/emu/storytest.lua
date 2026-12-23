@@ -155,10 +155,10 @@ if PART == "story" then
   step(14, "P1 Right", nil)
   step(6, nil, function() check("... and on its screen", r(0x22FB) == 17 and txt(10, 11) == "THE ARK" and txt(11, 1) == "LIGHT THE LAMP, AND GO HOME", rows(10, 11)); snap() end)
 elseif PART:match("^opening") then
-  -- a new voyage starts with it: every page in turn, or button 2 past it; then the map, and docking's as ever
-  local pages, cur, new = {vault = {}, away = {}}, nil, false
+  -- a new voyage starts with it: every page in turn, or button 2 past it; then Oma Brisk, the same; then docked, at sector 1
+  local pages, cur, new = {vault = {}, away = {}, papers = {}}, nil, false
   for l in io.lines(os.getenv("STORY")) do
-    if l:match("^== ") then cur = pages[l:match("^== @(.+)$") or ""]; new = true
+    if l:match("^== ") then cur = pages[l:match("^== @?(%w+)") or ""]; new = true
     elseif l == "" then new = true
     elseif cur and l:sub(1, 1) ~= "#" then if new then cur[#cur + 1] = {}; new = false end; table.insert(cur[#cur], l) end
   end
@@ -178,7 +178,25 @@ elseif PART:match("^opening") then
     end
   end
   step(60, nil, nil)
-  step(2, nil, function() check("then the map", r(0x259B) == 0 and r(0x23EE) == 4 and r(ST) == 0, r(0x259B) .. " " .. r(0x23EE) .. " " .. r(ST)); snap() end)
+  check("papers has pages", #pages.papers > 1, #pages.papers)
+  for i, p in ipairs(pages.papers) do
+    if PART == "opening" or i == 1 then
+      step(10, nil, nil)
+      step(2, nil, function()
+        check("Oma Brisk " .. i, r(0x259B) == 4 and r(0x17E) == 6 and r(0x22F0) == 0 and r(0x22F7) == i - 1 and txt(0, 1) == "" and txt(1, 10) == "OMA BRISK", r(0x259B) .. " " .. r(0x17E) .. " " .. r(0x22F0) .. " " .. r(0x22F7) .. " " .. rows(0, 1))
+        for j = 1, 4 do check("her line " .. j, txt(6 + j, 1) == (p[j] or ""), txt(6 + j, 1)) end
+        check("the help", txt(11, 1) == "FIRE: GO ON   BUTTON 2: SKIP", txt(11, 1))
+        snap() end)
+      step(14, PART == "opening" and "P1 Button 1" or "P1 Button 2", nil)
+    end
+  end
+  step(40, nil, nil)
+  step(2, nil, function() check("then docked, the first tab, a bank here", r(0x259B) == 0 and r(0x23EE) == 4 and r(ST) == 0 and r(0x22FC) == 2 and r(0x27FB) == 0 and r(0x259E) == 5 and r(0x2590) == 0, r(0x259B) .. " " .. r(0x23EE) .. " " .. r(ST) .. " " .. r(0x22FC) .. " " .. r(0x27FB) .. " " .. r(0x259E) .. " " .. r(0x2590)); snap() end)
+  for i = 1, 3 do step(30, "P1 Button 2", nil) end                 -- TALK, by its tab: her job as ever, not this again
+  step(40, nil, function() check("credits as they were", creds() == 500, creds()) end)
+  step(2, nil, function() check("TALK, later", r(0x259B) == 4 and r(0x17E) == 0 and txt(6, 1) == "YOU SIGNED IN THE WRONG PLACE. SIGN" and txt(0, 1):match("TALK"), r(0x259B) .. " " .. r(0x17E) .. " " .. rows(0, 7)); snap() end)
+  step(30, "P1 Button 2", nil)
+  step(2, nil, function() check("and on to BANK", r(0x259B) == 0 and r(0x27FB) == 4, r(0x27FB)) end)
 elseif PART == "sale" then
   -- the relic stays aboard, and a port buys it only if asked; what Lady Zill wants for it after that, and after 1.0's
   step(6, nil, function() w(REL, 1); w(0x25F5, r(0x25F5) & 0xBF); setcreds(100); at(6); w(0x22FC, 0); w(0x22FB, 0); w(0x27F7, 1) end)

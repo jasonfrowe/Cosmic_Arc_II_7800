@@ -132,9 +132,15 @@ tk_f_cl
     lda #0
     sta sv_dirty
     jsr sv_cls
-    lda tk_pg
+    lda tk_pg               ; (no tabs as they come aboard, or in the opening)
     cmp #9
     beq tk_f_nt
+    cmp #6
+    bne tk_f_tb
+    lda st_beat
+    cmp #ST_PAPERS
+    beq tk_f_nt
+tk_f_tb
     lda #3                  ; the port's frame, TALK the tab
     ldx #4
     ldy pt_ntab

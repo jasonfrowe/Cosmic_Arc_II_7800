@@ -564,7 +564,19 @@ end
 end
   if gs_go = 5 then goto scene
   if gs_go = 4 then gosub mappal : goto talk
-  if st_scene = 4 then goto sectorin
+  if st_scene <> 4 then goto scenehome
+  rem (the opening: on to Oma Brisk)
+  asm
+  lda #BANK_MAP
+  jsr bank_in
+  jsr sv_enter
+  jsr sc_oma
+  lda #MUS_MAP
+  jsr mu_switch
+end
+  gosub mappal
+  goto talk
+scenehome
   asm
   lda #BANK_MAP
   jsr bank_in

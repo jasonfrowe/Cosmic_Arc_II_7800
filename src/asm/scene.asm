@@ -25,6 +25,22 @@ SC_WAIT   = 90      ; lines from drawscreen's end to row 6 (sc_mid): the change
 SC_VAULT  = 3       ; the opening's two (0-2: the endings')
 SC_AWAY   = 4
 
+; the opening's pictures done: docked at sector 1 (saved, the port's all set up),
+; and Oma Brisk on the TALK screen; after her, the port's first tab. (Bank 4 in,
+; and sv_enter done.)
+sc_oma
+    jsr pt_enter
+    jsr jb_talk
+    lda #ST_PAPERS
+    sta st_beat
+    lda #0
+    sta st_p
+    lda #6
+    sta tk_pg
+    lda #1
+    sta tk_home
+    rts
+
 sc_intro  .byte 5   ; what gs_go starts a voyage as: 5 the opening, 0 none (build/test.a78: most of the tests)
 
 ; picture st_sc's bank in, and the screen made ready (after a blank frame)

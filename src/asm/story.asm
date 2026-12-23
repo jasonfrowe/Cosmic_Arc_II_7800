@@ -121,6 +121,14 @@ sy_page
     lda #SFX_BEEP
     jmp sfx
 sy_pg_d
+    cpx #ST_PAPERS          ; the opening's over: to the port (the page stays,
+    bne sy_pg_e             ;  for the last frame)
+    dec st_p
+    lda #0
+    sta gs_go
+    lda #SFX_BEEP
+    jmp sfx
+sy_pg_e
     lda #0
     sta tk_pg
     lda #SFX_CLEAR
@@ -301,6 +309,15 @@ sy_b_page
     lda sy_plo,x
     ldx #7
     jsr sy_lines
+    lda st_beat
+    cmp #ST_PAPERS
+    bne sy_b_on
+    ldx #11
+    lda #P_GREY
+    jsr sy_row
+    lda #<sy_s_skip
+    ldy #>sy_s_skip
+    jmp sy_line
 sy_b_on
     ldx #11
     lda #P_GREY
@@ -466,6 +483,7 @@ sy_ls_n
     rts
 
 sy_s_on .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("G"-32)*2,("O"-32)*2,0,("O"-32)*2,("N"-32)*2,$FF   ; 'FIRE: GO ON'
+sy_s_skip .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("G"-32)*2,("O"-32)*2,0,("O"-32)*2,("N"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("S"-32)*2,("K"-32)*2,("I"-32)*2,("P"-32)*2,$FF   ; 'FIRE: GO ON   BUTTON 2: SKIP'
 sy_s_buy .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("B"-32)*2,("U"-32)*2,("Y"-32)*2,0,("I"-32)*2,("T"-32)*2,0,0,0,("R"-32)*2,("I"-32)*2,("G"-32)*2,("H"-32)*2,("T"-32)*2,(":"-32)*2,0,("N"-32)*2,("O"-32)*2,("T"-32)*2,0,("N"-32)*2,("O"-32)*2,("W"-32)*2,$FF   ; 'FIRE: BUY IT   RIGHT: NOT NOW'
 sy_s_gift .byte ("A"-32)*2,0,("G"-32)*2,("I"-32)*2,("F"-32)*2,("T"-32)*2,$FF   ; 'A GIFT'
 sy_s_cred .byte 0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; ' CREDITS'

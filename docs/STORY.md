@@ -172,12 +172,16 @@ BERTHS AND BRING HER HOME TO ME.
 
 ## 3b. The opening
 A new voyage starts with it (built 2026-12-23). Two pictures: the vault, forced open, and
-the Ark setting out. Fire turns the pages, button 2 skips it, and loading a voyage never
-shows it. The words are in `story/story.txt` (`@vault`, `@away`). What it sets up:
+the Ark setting out; then Oma Brisk, on the TALK screen without its tabs, with what to
+know before setting out (papers, the rebuilt Ark, her bank, look round before taking
+work). The voyage starts docked at her port, saved. Fire turns the pages; button 2 skips
+the pictures, and again, her. Loading a voyage never shows it. The words are in
+`story/story.txt` (`@vault`, `@away`, `papers`). What it sets up:
 - The Ark is stolen, and someone left a light on: Wren Adair (chapter 4).
 - You don't knock; a bell rings as you go.
 - The berths are in pairs, and you don't know why (chapter 3).
-- The dockmaster wants a word: Oma Brisk (chapter 1).
+- Oma registers the Ark without looking her up: she does later (chapter 1).
+- MIND THE THIRD STEP: she's fixed it herself by the true ending.
 
 ## 4. The endings
 

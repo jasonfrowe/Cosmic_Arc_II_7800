@@ -140,7 +140,7 @@ then link them together.
 - [x] Amends for POOR standing; Lady Zill's thefts and pirates; `test_amends.sh`
 - [x] Favours from TRUSTED people, FRIENDS' keepsakes, KEEPSAKES (the 17th achievement); `test_rewards.sh`
 - [x] The story: six chapters, two endings, THE ARK (the 18th achievement); the Relic sold only if asked; `test_story.sh`
-- [x] The opening: the vault, the stolen Ark, setting out; `test_story.sh`
+- [x] The opening: the vault, the stolen Ark, setting out, and Oma Brisk's advice; the voyage starts docked; `test_story.sh`
 - [x] The story's five pictures, the user's (`art/story`)
 - [ ] What moves in them (`art/story/README.md`)
 - [ ] The manual: TALK, people, jobs, standing, the story, the Relic's new rule

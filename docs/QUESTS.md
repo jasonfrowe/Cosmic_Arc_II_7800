@@ -167,8 +167,8 @@ Built 2026-12-23, all of the table:
 
 **1. Oma Brisk.** Seventies, broad, reading glasses on a chain, a ledger under
 one arm. She logged your salvage claim and never asked what was in the vault.
-> YOU'RE LATE, YOU'RE SCORCHED, AND YOU
-> OWE ME A SIGNATURE. SIT DOWN.
+> YOU SIGNED IN THE WRONG PLACE. SIGN
+> HERE. AND HERE. NOW, ABOUT WORK.
 
 **2. Pell.** Nineteen, uniform a size too big, stylus behind the ear. First
 posting. Follows every rule and is thrilled to meet someone who doesn't.

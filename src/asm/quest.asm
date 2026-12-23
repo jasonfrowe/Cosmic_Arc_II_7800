@@ -45,6 +45,7 @@ ST_PORT   = $40
 ST_HERS   = $80
 ST_LENS   = 10      ; steps from here on: the lens is had
 ST_END    = 12      ; the Ark's called
+ST_PAPERS = 12      ; (st_beat) the moment that ends the opening: Oma Brisk's
 ; ... and not saved (the sector view's items, as tk_who):
 st_no     = $22F5   ; Lady Zill's deals said no to, this visit (a bit each)
 st_beat   = $22F6   ; the moment being told,

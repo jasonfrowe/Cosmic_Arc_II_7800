@@ -8,18 +8,21 @@ A7800=${A7800:-$HOME/Software/a7800/mame64}
 cd "$(dirname "$A7800")"
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
-for RUN in 1 2; do                      # (one after the other: 2 continues 1's voyage)
-  RUN=$RUN "$A7800" a7800 -cart "$ROOT/build/test.a78" -joy2 savekey -nvram_directory "$TMP/nv" \
-    -video none -sound none -nothrottle -seconds_to_run 120 -snapshot_directory "$TMP/$RUN" \
-    -autoboot_script "$ROOT/tools/emu/switchtest.lua" -skip_gameinfo -nomouse > "$TMP/log$RUN" 2>&1
-done
+run() {                                 # run N, ROM, the SaveKey's folder
+  RUN=$1 "$A7800" a7800 -cart "$ROOT/build/$2.a78" -joy2 savekey -nvram_directory "$TMP/$3" \
+    -video none -sound none -nothrottle -seconds_to_run 120 -snapshot_directory "$TMP/$1" \
+    -autoboot_script "$ROOT/tools/emu/switchtest.lua" -skip_gameinfo -nomouse > "$TMP/log$1" 2>&1
+}
+run 3 cosmicarc nv3 &                   # (the opening: the ROM as it is)
+run 1 test nv; run 2 test nv            # (2 continues 1's voyage)
+wait
 python3 - "$ROOT/tools" "$TMP" <<'P'
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import faces
 tmp, bad, seen = Path(sys.argv[2]), 0, []
-WANT = {1: [(6, 4)], 2: [(6, 2), (2, 4), (4, 7), (4, 2), (2, 4), (4, 3), (3, 4)]}
+WANT = {1: [(6, 4)], 2: [(6, 2), (2, 4), (4, 7), (4, 2), (2, 4), (4, 3), (3, 4)], 3: [(4, 2), (2, 4), (4, 7)]}
 for run, want in WANT.items():
     shots = sorted((tmp / str(run)).glob("a7800/*.png"))
     got = [tuple(map(int, ln.split()[1:])) for ln in (tmp / f"log{run}").read_text(errors="replace").splitlines() if ln.startswith("switch ")]
