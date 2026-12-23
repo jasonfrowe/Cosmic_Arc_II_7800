@@ -58,7 +58,7 @@ used.
 | 2 | $8000, switched | deep space: space, fighter, pirates, vec, draw |
 | 3 | $8000, switched | the planet: surface.asm and its map (MARIA reads the map as it draws) |
 | 4 | $8000, switched | the map: sector.asm; the 40-column font at $A000; port.asm (the build's "bytes left" counts only after port.asm: about 4.7K more is free before the font) |
-| 5 | $8000, switched | free (it held the music: see below) |
+| 5 | $8000, switched | the story's pictures (scene.asm at $8800; their font and runs before it, the three pictures at $9000, $A000, $B000: tools/scenes.py); full |
 | 6 | $8000, switched | the close-up chart and the achievements (achieve.asm), the voyage screen (voyages.asm); a copy of the 40-column font at $A000 (`font320b.asm`) |
 | 7 | $8000, switched | the words of the people at the ports (words.asm; people.asm from `story/people.txt`), in only while they're written |
 | 8 | $8000, switched | the TALK screen (talk.asm); from $9000 the portraits and the text half of the 40-column font (`tools/faces.py`). Full but for its code's 4K (about 3.5K free: the build's "bytes left" doesn't count it) |
@@ -171,6 +171,12 @@ changes in its rows, and a node's lane down stays grey.
   `ch_blk` ($23CD), Wren Adair's blinker world, is set each time the chart opens.
 - The KEEPSAKES icon is in bank 6's font only (`font320b.asm`, codes 168 and 170), over two
   star chart tiles: the two fonts are no longer the same.
+- The story (`story.asm`, bank 7) is pages 6, 7 and 9 of the TALK screen (`tk_pg`); its
+  scratch, `st_*`, is $22F5-$22F9. The ending's pictures are a mode of their own
+  (`gs_go` = 5, `scene.asm`, bank 5): 160A for rows 0-5, 320A below. `sc_mid` changes CTRL
+  after 90 WSYNCs, in the 24 empty lines between. The display lists are built once; a page
+  is only new text. Bank 5's font is 8 lines (pages $80-$87), and holey DMA for 8-line
+  zones hides the code its upper half would show.
 - `jb_dock` settles a parcel before the voyage is saved on docking, then opens the
   TALK screen; `jb_late` is called at each warp, `jb_lost` by `gx_lost`.
 
@@ -240,7 +246,7 @@ bytes of a line; the creatures come straight after it.
 | $23FE, $2584, $2571 | text40.asm: achievements (hit this encounter/planet, the one announced, scratch) |
 | $2590-$259F | sector.asm: the voyage (sector, fuel, stardate, credits, seed; $259F the tests' flag) (the boot check's before a game) |
 | $2600-$26FF | sector.asm: the galaxy by sector (warps, cells, info, flags: visited, seen, jumps to safe space) (the boot check's before a game) |
-| $0140-$016F | quest.asm: the people at the ports: standing, the job in hand, who has no more work this era (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page). $016C-$016D: keepsakes, a bit each; $016E: gs_ach3, achievements past the 16 (bit 0 earned, bit 4 announced); $016F: saved, free |
+| $0140-$016F | quest.asm: the people at the ports: standing, the job in hand, who has no more work this era (saved, a chunk of its own; 7800basic's var0 on, the foot of the stack page). $016C-$016D: keepsakes, a bit each; $016E: gs_ach3, achievements past the 16 (bit 0 earned, bit 4 announced); $016F: the story's step |
 | $0170-$01A2 | quest.asm, jobs.asm: the TALK screen's: the offer, the page and its news, the search's distances. $01A3, $019F-$01A0: Lady Zill's theft, till its message is shown |
 | $23A0-$23CD | jobs.asm, quest.asm: scratch; the TALK screen's creatures (deep space's HUD text, written anew there) |
 | $22F0-$22F4 | quest.asm: the TALK screen's (the sector view's items, rebuilt) |
@@ -312,6 +318,7 @@ tools/test_jobs.sh     # what everyone offers, checked against a search of its o
 tools/test_amends.sh   # POOR standing's free jobs, each kind done; Lady Zill's thefts, and
                        # the encounters while she's in a temper
 tools/test_rewards.sh  # every favour, before and after TRUSTED; keepsakes; KEEPSAKES
+tools/test_story.sh    # the six chapters, both endings, Lady Zill's deals, her pirates
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures
 tools/test_pod.sh      # the Ark lost: the escape scene, home in a new Ark, a

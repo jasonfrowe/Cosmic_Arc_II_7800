@@ -41,7 +41,7 @@ if PART:match("^pay") then                                        -- (straight i
   step(100, "P1 Button 1", nil)
 else
   step(100, "P1 Button 1", nil)
-  step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if r(0x2680 + s) & 3 == 1 then ports[#ports + 1] = s end end end)
+  step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if r(0x2680 + s) & 3 == 1 then ports[#ports + 1] = s end end; w(0x16F, 12) end)   -- (the story done)
 end
 
 -- a tab of person p's port
@@ -85,7 +85,7 @@ if PART == "gifts" then
   step(4, nil, function() check("KEEPSAKES earned, announced", r(0x16E) == 0x11 and txt(3, 1):match("KEEPSAKES"), r(0x16E) .. txt(3, 1)); snap(); w(0x259D, 0); w(0x27F7, 1) end)
   step(6, nil, function() check("... only once", not txt(3, 1):match("KEEPSAKES"), txt(3, 1)) end)
   for i = 1, 3 do step(30, "P1 Button 2", nil) end
-  step(4, nil, function() check("the achievements", r(0x22F7) == 1 and r(0x259B) == 3, r(0x22F7)); w(0x22FB, 14); w(0x27F7, 1) end)
+  step(4, nil, function() check("the achievements", r(0x22F7) == 1 and r(0x259B) == 3, r(0x22F7)); w(0x22FB, 12); w(0x27F7, 1) end)
   step(14, "P1 Down", nil)
   step(6, nil, function() check("the fifth row", r(0x22FB) == 16 and txt(10, 1):match("^KEEPSAKES") and txt(11, 1) == "A KEEPSAKE FROM ALL 11 PEOPLE 11/11", r(0x22FB) .. rows(10, 11)); snap() end)
   step(14, "P1 Up", nil)

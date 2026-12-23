@@ -139,6 +139,9 @@ then link them together.
 - [x] First playtest: a new offer each visit, longer for specimens, standing half as fast
 - [x] Amends for POOR standing; Lady Zill's thefts and pirates; `test_amends.sh`
 - [x] Favours from TRUSTED people, FRIENDS' keepsakes, KEEPSAKES (the 17th achievement); `test_rewards.sh`
+- [x] The story: six chapters, two endings, THE ARK (the 18th achievement); the Relic sold only if asked; `test_story.sh`
+- [ ] The ending's three pictures (`art/story/README.md`: the user's), and what moves in them
+- [ ] The manual: TALK, people, jobs, standing, the story, the Relic's new rule
 - [ ] Play again: the specimens' time, how fast standing moves
 - [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for rows 1-8, the pink creatures' colour change mid-screen
 - [ ] The rest: QUESTS.md section 7

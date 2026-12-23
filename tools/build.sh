@@ -14,6 +14,8 @@ python3 "$ROOT/tools/music.py"
 python3 "$ROOT/tools/planet.py"
 python3 "$ROOT/tools/people.py"
 python3 "$ROOT/tools/faces.py"
+python3 "$ROOT/tools/story.py"
+python3 "$ROOT/tools/scenes.py"
 python3 "$ROOT/tools/bankcheck.py" || { echo "BUILD FAILED: a call across switched banks"; exit 1; }
 
 rm -rf "$WORK"

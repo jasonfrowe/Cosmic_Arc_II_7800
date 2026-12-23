@@ -1734,7 +1734,17 @@ sv_encroll
     beq sv_er_nz            ;  safe space
     lda qs_stand+QS_ZILL
     jsr qs_level
+    beq sv_er_z
+    lda gs_relst            ; ... or after the relic: aboard, wanted, and no
+    cmp #1                  ;  lens yet
     bne sv_er_nz
+    lda qs_story
+    and #ST_STEP
+    cmp #7
+    bcc sv_er_nz
+    cmp #ST_LENS
+    bcs sv_er_nz
+sv_er_z
     lda sv_t3
     clc
     adc #30

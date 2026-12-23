@@ -120,7 +120,7 @@ end
 step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                   -- New Game
 step(40, "P1 Button 1", function() ports = {}; for s = 0, 63 do if kind(s) == 1 then ports[#ports + 1] = s end end
-  w(0x16C, 255); w(0x16D, 7); w(0x16E, 0x11); w(0x25FE, 255); w(0x25FF, 255) end) -- (keepsakes had, achievements announced); dock at home
+  w(0x16C, 255); w(0x16D, 7); w(0x16E, 0x11); w(0x16F, 12); w(0x25FE, 255); w(0x25FF, 255) end) -- (the story done, keepsakes had, achievements announced); dock at home
 -- every person's offers
 local DATES, LV = {3, 47, 258, 1234}, {{8, 8, 8, 8}, {14, 27, 18, 3}}
 local seen = {}

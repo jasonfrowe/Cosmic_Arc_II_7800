@@ -41,9 +41,45 @@ pt_enter
     php
     jsr pt_dock
     plp
+    bcs pt_en_t
+    jsr pt_home             ; (the story's end)
     bcc pt_en_x
+    rts
+pt_en_t
     jmp jb_talk
 pt_en_x
+    rts
+; home, with the lens, the relic and a pair of all six kinds kept: the Ark
+; calls (C = 1: scene.asm's first picture)
+pt_home
+    lda gs_sec
+    bne pt_hm_no
+    lda qs_story
+    and #ST_STEP
+    cmp #ST_LENS
+    bcc pt_hm_no
+    cmp #ST_END
+    bcs pt_hm_no
+    lda gs_relst
+    cmp #1
+    bne pt_hm_no
+    ldx #5
+pt_hm_k
+    lda gs_keep,x
+    cmp #2
+    bcc pt_hm_no
+    dex
+    bpl pt_hm_k
+    lda #0
+    sta st_sc
+    lda #1
+    sta tk_home
+    lda #5
+    sta gs_go
+    sec
+    rts
+pt_hm_no
+    clc
     rts
 pt_dock
     lda #2
@@ -60,18 +96,11 @@ pt_dock
     sta pt_msg
     lda #1
     sta sv_dirty
-    lda gs_relst            ; the relic aboard: the port takes it, 5000
+    lda gs_relst            ; the relic brought to a port: RELIC
     cmp #1
     bne pt_en_r
-    inc gs_relst
-    lda #$50
-    sta pt_vh
-    lda #0
-    sta pt_vl
-    jsr pt_add
-    jsr sl_save             ; (saved, the relic paid for)
-    lda #15
-    jmp pt_say
+    lda #AC_RELIC
+    jsr ac_set
 pt_en_r
     jsr sl_save             ; docked: the voyage saved (save.asm)
     cmp #1
@@ -612,6 +641,17 @@ pt_bc_n
     inx
     cpx #3
     bne pt_bc_l
+    lda gs_relst            ; the relic, aboard: a line of its own
+    cmp #1
+    bne pt_bc_nr
+    inc pt_n
+    lda #3
+    jsr pt_line
+    lda #<pt_s_relic
+    ldy #>pt_s_relic
+    ldx #26
+    jmp sv_puts
+pt_bc_nr
     ; row 8: the relic's rumour (near it: the first sector its warps reach)
     lda gs_relst
     bne pt_bc_r
@@ -644,6 +684,62 @@ pt_bc_r
 pt_cnlo   .byte <pt_s_c0, <pt_s_c1, <pt_s_c2
 pt_cnhi   .byte >pt_s_c0, >pt_s_c1, >pt_s_c2
 
+; row 2 of BOUNTY: where the story goes next
+pt_next
+    lda qs_story
+    and #ST_STEP
+    cmp #ST_END
+    bcs pt_nx_r
+    tax
+    cmp #7                  ; (Lady Zill has the relic: that first)
+    bcc pt_nx_s
+    lda gs_relst
+    cmp #2
+    bne pt_nx_s
+    ldx #12
+pt_nx_s
+    stx sv_t3
+    ldx #2
+    lda #1
+    jsr sv_at
+    lda #P_CYAN
+    jsr sv_pen
+    lda #<pt_s_story
+    ldy #>pt_s_story
+    ldx #6
+    jsr sv_puts
+    ldy sv_t3
+    ldx pt_nxt,y
+    lda pt_nxn,x
+    pha
+    lda pt_nxlo,x
+    ldy pt_nxhi,x
+    tax
+    pla
+    stx sv_t3               ; (A the length, sv_t3 the low byte)
+    tax
+    lda sv_t3
+    jmp sv_puts
+pt_nx_r
+    rts
+pt_nxt    .byte 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 9, 10
+pt_nx0 .byte ("O"-32)*2,("M"-32)*2,("A"-32)*2,0,("B"-32)*2,("R"-32)*2,("I"-32)*2,("S"-32)*2,("K"-32)*2,(","-32)*2,0,("O"-32)*2,("N"-32)*2,("C"-32)*2,("E"-32)*2,0,("S"-32)*2,("H"-32)*2,("E"-32)*2,0,("T"-32)*2,("R"-32)*2,("U"-32)*2,("S"-32)*2,("T"-32)*2,("S"-32)*2,0,("Y"-32)*2,("O"-32)*2,("U"-32)*2   ; 'OMA BRISK, ONCE SHE TRUSTS YOU' (30)
+pt_nx1 .byte ("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("L"-32)*2,("O"-32)*2,("G"-32)*2,("B"-32)*2,("O"-32)*2,("O"-32)*2,("K"-32)*2,(","-32)*2,0,("T"-32)*2,("O"-32)*2,0,("T"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("E"-32)*2,("R"-32)*2,0,("S"-32)*2,("I"-32)*2,("X"-32)*2   ; 'THE LOGBOOK, TO TENDER SIX' (26)
+pt_nx2 .byte ("T"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,("E"-32)*2,("R"-32)*2,0,("S"-32)*2,("I"-32)*2,("X"-32)*2,(","-32)*2,0,("O"-32)*2,("N"-32)*2,("C"-32)*2,("E"-32)*2,0,("I"-32)*2,("T"-32)*2,0,("T"-32)*2,("R"-32)*2,("U"-32)*2,("S"-32)*2,("T"-32)*2,("S"-32)*2,0,("Y"-32)*2,("O"-32)*2,("U"-32)*2   ; 'TENDER SIX, ONCE IT TRUSTS YOU' (30)
+pt_nx3 .byte ("I"-32)*2,("T"-32)*2,("S"-32)*2,0,("M"-32)*2,("E"-32)*2,("M"-32)*2,("O"-32)*2,("R"-32)*2,("Y"-32)*2,(","-32)*2,0,("T"-32)*2,("O"-32)*2,0,("S"-32)*2,("I"-32)*2,("S"-32)*2,("T"-32)*2,("E"-32)*2,("R"-32)*2,0,("A"-32)*2,("N"-32)*2,("S"-32)*2,("E"-32)*2,("L"-32)*2   ; 'ITS MEMORY, TO SISTER ANSEL' (27)
+pt_nx4 .byte ("D"-32)*2,("R"-32)*2,0,("Q"-32)*2,("U"-32)*2,("I"-32)*2,("L"-32)*2,("L"-32)*2,(","-32)*2,0,("O"-32)*2,("N"-32)*2,("C"-32)*2,("E"-32)*2,0,("H"-32)*2,("E"-32)*2,0,("T"-32)*2,("R"-32)*2,("U"-32)*2,("S"-32)*2,("T"-32)*2,("S"-32)*2,0,("Y"-32)*2,("O"-32)*2,("U"-32)*2   ; 'DR QUILL, ONCE HE TRUSTS YOU' (28)
+pt_nx5 .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,0,("F"-32)*2,("I"-32)*2,("V"-32)*2,("E"-32)*2,0,("K"-32)*2,("I"-32)*2,("N"-32)*2,("D"-32)*2,("S"-32)*2,(","-32)*2,0,("S"-32)*2,("E"-32)*2,("E"-32)*2,0,("D"-32)*2,("R"-32)*2,0,("Q"-32)*2,("U"-32)*2,("I"-32)*2,("L"-32)*2,("L"-32)*2   ; 'KEEP FIVE KINDS, SEE DR QUILL' (29)
+pt_nx6 .byte ("W"-32)*2,("R"-32)*2,("E"-32)*2,("N"-32)*2,0,("A"-32)*2,("D"-32)*2,("A"-32)*2,("I"-32)*2,("R"-32)*2,(","-32)*2,0,("O"-32)*2,("N"-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("O"-32)*2,("U"-32)*2,("T"-32)*2,("E"-32)*2,("R"-32)*2,0,("R"-32)*2,("I"-32)*2,("M"-32)*2   ; 'WREN ADAIR, ON THE OUTER RIM' (28)
+pt_nx7 .byte ("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("R"-32)*2,("E"-32)*2,("L"-32)*2,("I"-32)*2,("C"-32)*2,(","-32)*2,0,("T"-32)*2,("O"-32)*2,0,("W"-32)*2,("R"-32)*2,("E"-32)*2,("N"-32)*2,0,("A"-32)*2,("D"-32)*2,("A"-32)*2,("I"-32)*2,("R"-32)*2   ; 'THE RELIC, TO WREN ADAIR' (24)
+pt_nx8 .byte ("L"-32)*2,("A"-32)*2,("D"-32)*2,("Y"-32)*2,0,("Z"-32)*2,("I"-32)*2,("L"-32)*2,("L"-32)*2,0,("H"-32)*2,("A"-32)*2,("S"-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("L"-32)*2,("E"-32)*2,("N"-32)*2,("S"-32)*2   ; 'LADY ZILL HAS THE LENS' (22)
+pt_nx9 .byte ("P"-32)*2,("A"-32)*2,("I"-32)*2,("R"-32)*2,("S"-32)*2,0,("O"-32)*2,("F"-32)*2,0,("A"-32)*2,("L"-32)*2,("L"-32)*2,0,("S"-32)*2,("I"-32)*2,("X"-32)*2,(","-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,("N"-32)*2,0,("H"-32)*2,("O"-32)*2,("M"-32)*2,("E"-32)*2   ; 'PAIRS OF ALL SIX, THEN HOME' (27)
+pt_nx10 .byte ("L"-32)*2,("A"-32)*2,("D"-32)*2,("Y"-32)*2,0,("Z"-32)*2,("I"-32)*2,("L"-32)*2,("L"-32)*2,0,("H"-32)*2,("A"-32)*2,("S"-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("R"-32)*2,("E"-32)*2,("L"-32)*2,("I"-32)*2,("C"-32)*2   ; 'LADY ZILL HAS THE RELIC' (23)
+pt_nxn    .byte 30, 26, 30, 27, 28, 29, 28, 24, 22, 27, 23
+pt_nxlo   .byte <pt_nx0, <pt_nx1, <pt_nx2, <pt_nx3, <pt_nx4, <pt_nx5, <pt_nx6, <pt_nx7, <pt_nx8, <pt_nx9, <pt_nx10
+pt_nxhi   .byte >pt_nx0, >pt_nx1, >pt_nx2, >pt_nx3, >pt_nx4, >pt_nx5, >pt_nx6, >pt_nx7, >pt_nx8, >pt_nx9, >pt_nx10
+pt_s_story .byte ("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,(":"-32)*2,0   ; 'NEXT: ' (6)
+pt_s_relic .byte ("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("R"-32)*2,("E"-32)*2,("L"-32)*2,("I"-32)*2,("C"-32)*2,0,0,("0"-32)*2,("1"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("Y"-32)*2,("S"-32)*2,0,0,("5"-32)*2,("0"-32)*2,("0"-32)*2,("0"-32)*2   ; 'THE RELIC  01   BUYS  5000' (26)
+
 ; the price (pt_vh, pt_vl) as 3 digits (hundreds, tens, ones)
 pt_putprice
     lda pt_vh
@@ -655,6 +751,7 @@ pt_putprice
 
 ; BIO-BOUNTY: NAME  nn IN STASIS   BOUNTY nnn   KEPT
 pt_b_bio
+    jsr pt_next
     lda #7
     sta pt_n
     ldx #0
@@ -1071,6 +1168,23 @@ pt_say
 ; COMMODITIES: the port sells it: buy one; it buys it: sell one
 pt_trade
     ldx sv_sel
+    cpx #3
+    bne pt_tr_g
+    lda #2                  ; the relic, to the port (and so to Lady Zill)
+    sta gs_relst
+    lda qs_story
+    and #ST_PORT+ST_HERS ^ $FF
+    ora #ST_PORT
+    sta qs_story
+    lda #0
+    sta sv_sel
+    sta pt_vl
+    lda #$50
+    sta pt_vh
+    jsr pt_add
+    lda #15
+    jmp pt_say
+pt_tr_g
     jsr pt_cprice
     bcs pt_tr_buy
     ldx sv_sel

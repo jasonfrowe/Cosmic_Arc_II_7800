@@ -527,8 +527,9 @@ Docking opens the port (`port.asm`, bank 4, 40 columns): three tabs
   SIGNAL (it can be landed on even when barren). On the planet it's the
   last crate, shimmering in the beam's colours; it rises half as fast in
   the beam, and carried it's **a quarter speed across and a quarter going
-  up**. Docked, it's aboard (RELIC ABOARD; lost with the Ark); the next
-  port pays 5000 for it (2000 until 2026-11-30), and RELIC is earned. `tools/test_relic.sh`.
+  up**. Docked, it's aboard (RELIC ABOARD; lost with the Ark); RELIC is
+  earned at the next port. **It stays aboard** (since 2026-12-24: the story needs it,
+  STORY.md) until sold: 5000, a line on any port's TRADE tab. `tools/test_relic.sh`.
 - Port messages show on row 11 (in place of the help) while they last.
 - **Planet levels 1-5** (`gx_plevel`): by the sector's number (its
   distance from home): safe space 1; sectors 11-16 level 2, 17-28 level
@@ -648,7 +649,7 @@ Black Market sells level 3 and the unique items.
 ### 6.5b As built: achievements instead of a single win (M5)
 
 There's no winning or losing the voyage: the Ark lost, the escape pod gets
-home (6.1c), and play goes on. Instead, **16 achievements** (a 17th since: KEEPSAKES, QUESTS.md), each its own
+home (6.1c), and play goes on. Instead, **16 achievements** (two more since: KEEPSAKES, QUESTS.md, and THE ARK, STORY.md), each its own
 icon on a 4 x 4 screen (bank 6; from the star chart, button 2), grey until
 earned, then in colour; the stick picks one and row 10 says what it takes,
 with progress where it counts. A new one is announced on the map

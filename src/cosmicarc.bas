@@ -405,6 +405,7 @@ end
   if gs_go = 2 then goto landplanet
   if gs_go = 3 then goto achieve
   if gs_go = 4 then goto talk
+  if gs_go = 5 then goto scene
   goto sectorloop
   rem the voyage screen (voyages.asm, bank 6): the SaveKey's three slots
 voyages
@@ -488,6 +489,7 @@ end
 talkloop
   sp_joy = 8
   if joy0left then sp_joy = 6
+  if joy0right then sp_joy = 2
   sp_fire = 0
   if joy0fire1 then sp_fire = 1
   sp_fire2 = 0
@@ -503,6 +505,10 @@ end
   if gs_go = 4 then goto talkloop
   asm
   jsr tk_leave
+end
+  if gs_go = 5 then goto scene
+porthome
+  asm
   lda #BANK_MAP
   jsr bank_in
   jsr sv_enter
@@ -510,6 +516,43 @@ end
 end
   gosub mappal
   goto sectorloop
+  rem the story's pictures (scene.asm, bank 5: 160A, and 320A under it); a blank
+  rem frame before the bank changes, and after
+scene
+  clearscreen
+  drawscreen
+  asm
+  lda #BANK_SCENE
+  jsr bank_in
+  jsr sc_enter
+  lda #MUS_TITLE
+  jsr mu_switch
+end
+sceneloop
+  sp_fire = 0
+  if joy0fire1 then sp_fire = 1
+  asm
+  jsr sc_frame
+end
+  drawscreen
+  asm
+  jsr sc_mid
+end
+  if gs_go = 5 then goto sceneloop
+  clearscreen
+  drawscreen
+  asm
+  jsr sc_leave
+end
+  if gs_go = 4 then gosub mappal : goto talk
+  asm
+  lda #BANK_MAP
+  jsr bank_in
+  jsr sl_save
+  lda #MUS_MAP
+  jsr mu_switch
+end
+  goto porthome
   rem an encounter on the way: deep space, a wave for the tier
 encounter
   asm
@@ -773,7 +816,8 @@ end
   inline port.asm
 
   rem ======================================================================
-  rem  Bank 5: free. (It held the music, which the NMI's player switched in
+  rem  Bank 5: the story's pictures (scene.asm; tools/scenes.py, art/story).
+  rem  (It held the music once, which the NMI's player switched in
   rem  every frame: on the AstroCart every switch is a 16K copy, and while
   rem  it runs the 6502's reads of $8000-$BFFF come from PSRAM. The music
   rem  is in bank 1 now, so play switches no banks.)
@@ -783,6 +827,25 @@ end
   asm
   .byte "CA",5
 end
+  inline scenetab.asm
+  asm
+  if . > $8800
+  echo "bank 5: the runs reach the code's place ($8800)"
+  err
+  endif
+  ds $8800 - ., 0
+end
+  inline scene.asm
+  inline scenetxt.asm
+  inline scenecol.asm
+  asm
+  if . > $9000
+  echo "bank 5: the code reaches the pictures' place ($9000)"
+  err
+  endif
+  ds $9000 - ., 0
+end
+  inline scenes.asm
 
   rem ======================================================================
   rem  Bank 6: the achievements' screen (achieve.asm), and its own copy of
@@ -816,6 +879,8 @@ end
 end
   inline words.asm
   inline people.asm
+  inline story.asm
+  inline storytxt.asm
 
   rem ======================================================================
   rem  Bank 8: the TALK screen (talk.asm), the portraits and the text half of

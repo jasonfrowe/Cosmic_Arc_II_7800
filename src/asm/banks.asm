@@ -9,6 +9,7 @@
 ;   bank_in   A = bank (2-8): switch it in at $8000, and remember it
 ; ===========================================================================
 
+BANK_SCENE = 5      ; the story's pictures: scene.asm
 BANK_SPACE = 2      ; deep space: space, fighter, pirates, vec, draw
 
 cur_bank  = $23EE   ; the bank in at $8000

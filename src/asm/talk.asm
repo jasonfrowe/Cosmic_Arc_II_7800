@@ -79,6 +79,9 @@ tk_frame
     beq tk_f_b
     lda sv_pf2
     bne tk_f_b
+    lda tk_pg               ; (not while everyone's coming aboard)
+    cmp #9
+    beq tk_f_b
     lda #0
     sta gs_go
     lda #SFX_BEEP
@@ -96,6 +99,14 @@ tk_f_l
     lda sp_joy
     cmp sv_pjoy
     beq tk_f_p
+    cmp #2                  ; (right: Lady Zill's deals only)
+    bne tk_f_lf
+    lda tk_pg
+    cmp #7
+    bne tk_f_p
+    lda #3
+    bne tk_f_a
+tk_f_lf
     cmp #6
     bne tk_f_p
     lda #2
@@ -121,10 +132,14 @@ tk_f_cl
     lda #0
     sta sv_dirty
     jsr sv_cls
+    lda tk_pg
+    cmp #9
+    beq tk_f_nt
     lda #3                  ; the port's frame, TALK the tab
     ldx #4
     ldy pt_ntab
     jsr sv_tabbar
+tk_f_nt
     jsr tk_words
 tk_f_nd
     jsr tk_colour
@@ -146,6 +161,12 @@ tk_colour
     tax
     lda tk_fcol,x
     sta P4C2
+    lda tk_fcol+1,x         ; (someone else's, as they come aboard)
+    sta P5C2
+    lda tk_fcol+2,x
+    sta P6C2
+    lda tk_fcol+3,x
+    sta P7C2
     rts
 
 ; after drawscreen (the screen's just begun): pink from row 5 on, where a

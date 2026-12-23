@@ -34,9 +34,24 @@ qs_asko   = QS+42   ;   what that person had asked for before it
 qs_thief  = QS+43   ; the era of Lady Zill's last theft (0 at first: so none in
                     ;   the first ten stardates)
 qs_keep   = QS+44   ; [2] keepsakes, by person (a bit each)
-gs_ach3   = QS+46   ; achievements past the 16: earned (bit 0 KEEPSAKES), and
-                    ;   announced (bit 4)
-                    ; (QS+47: free, 0: the story's chapter)
+gs_ach3   = QS+46   ; achievements past the 16: earned (bit 0 KEEPSAKES, 1 THE
+                    ;   ARK), and announced (bits 4, 5)
+qs_story  = QS+47   ; the story (story.asm): bits 0-3 the step it's at, 4 the false
+                    ;   ending seen, 6-7 who last bought the relic: 0 a port,
+                    ;   in a voyage of 1.0's (no choice), 1 a port, 2 Lady Zill
+ST_STEP   = $0F
+ST_FALSE  = $10
+ST_PORT   = $40
+ST_HERS   = $80
+ST_LENS   = 10      ; steps from here on: the lens is had
+ST_END    = 12      ; the Ark's called
+; ... and not saved (the sector view's items, as tk_who):
+st_no     = $22F5   ; Lady Zill's deals said no to, this visit (a bit each)
+st_beat   = $22F6   ; the moment being told,
+st_p      = $22F7   ;   its page
+st_deal   = $22F8   ; 0 the relic, 1 the lens
+st_cast   = $22F8   ; who's coming aboard
+st_sc     = $22F9   ; the picture: 0 the lamp, 1 the basket, 2 the drawing room
 JOB_SPEC   = 1
 JOB_PARCEL = 2
 JOB_HUNT   = 3      ; (amends only: pirates to destroy, qj_time of them; qj_due:
@@ -59,11 +74,12 @@ qn_n      = $0180   ; how many
 qn_who    = $0181   ; [3]
 qn_dir    = $0184   ; [3] 1 up, 0 down
 tk_ev     = $0187   ; what happened (QE_*)
-tk_act    = $0188   ; the player's: 1 fire, 2 left
+tk_act    = $0188   ; the player's: 1 fire, 2 left, 3 right
 tk_home   = $0189   ; opened by docking with a parcel: then the port's first tab
                     ; ($018A-$01A2: jobs.asm)
 tk_pg     = $017E   ; the page: 0 the offer or the job, 1 the news, 2 give up?
-                    ;   3 no room
+                    ;   3 no room, 4 no credits, 5 a keepsake; story.asm's:
+                    ;   6 a moment, 7 Lady Zill's deal, 9 everyone aboard
 tk_rem    = $017F   ; qs_era: stardates into it
 QE_PARCEL = 0
 QE_SPEC   = 1

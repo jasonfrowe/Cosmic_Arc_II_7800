@@ -45,6 +45,7 @@ jb_talk
     jsr jb_offer
     lda #0
     sta tk_act
+    sta st_no
     lda #4
     sta gs_go
     rts

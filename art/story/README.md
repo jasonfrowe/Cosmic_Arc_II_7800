@@ -55,6 +55,11 @@ leggy and one colour. He's old, he's been in a basket for years, and he's conten
 - **Groups:** curtain purples; lamp yellows (glows, weakly); cage golds; chair browns; star reds.
 - **Moves:** the lamp gutters, and settles lower.
 
+## Putting them in
+Save them here under the names above, over the stand-ins, and run `tools/build.sh`. It
+prints each cell it had to change. `python3 tools/scenes.py --preview DIR` writes them as
+the 7800 will show them.
+
 ## Already there
 Lady Zill's portrait (`../faces/04_zill.png`): white piled hair, purple coat, pearls,
 wicker basket. The portraits also serve for everyone coming aboard, so there's nothing

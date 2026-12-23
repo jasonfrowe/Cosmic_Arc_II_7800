@@ -38,7 +38,7 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
   more), creature bounties, the shipyard (repairs; the hull to 250 energy at
   500 a step; holds to 20 at 1000 a step) and, in Safe Space, the Bank.
 - **The Relic**, hidden on one planet in the galaxy.
-- **17 achievements**, kept with each voyage.
+- **18 achievements**, kept with each voyage.
 - **Three saved voyages** on a SaveKey or AtariVox: saved on docking and
   on leaving a port.
 - **Music on two POKEYs.**

@@ -2,7 +2,7 @@
 
 > Draft, 2026-12-23. Built so far: the blinker fix, the TALK screen, paid jobs, the
 > standing they move, amends, Lady Zill's thefts and pirates, favours, keepsakes and
-> their achievement. Not yet: the story. See section 7.
+> their achievement. The story too: STORY.md. See section 7.
 > Numbers are starting points for playtesting.
 
 **Decided:** there's an ending. The dying star is story only: no timer ends the
@@ -305,11 +305,11 @@ replace the file and rebuild):
 
 ## 6. Fitting it in
 
-- **Saved:** `quest.asm`: 48 bytes at `$0140` (1 of them free, for the
-  chapter), and a chunk of each save slot's spare 128 bytes with
+- **Saved:** `quest.asm`: 48 bytes at `$0140` (all used:
+  the story's step is the last), and a chunk of each save slot's spare 128 bytes with
   its own mark and checksum. 1.0's voyages load, all strangers.
 - **ROM:** the portraits, a font and the TALK screen's code fill bank 8 but for
-  about 3.5K. The words are in bank 7 (9K free), the jobs' in banks 4 and 1. Bank 5 is empty.
+  about 3.5K. The words are in bank 7 (4.8K free), the jobs' in banks 4 and 1, the story's pictures in bank 5.
 - **Achievements** (built): KEEPSAKES, a gift from all 11, is the 17th, on a fifth row in
   the status panel's place. Its bits are in the people's block (`gs_ach3`).
 
@@ -321,7 +321,7 @@ replace the file and rebuild):
    **Playtest the pay, the time and how fast standing moves.**
 4. ~~POOR standing and amends; Lady Zill's thefts and pirates~~ (done 2026-12-23).
 5. ~~Favours, keepsakes, the achievements' fifth row~~ (done 2026-12-23).
-6. The story and the ending. Then the final portraits and the manual.
+6. ~~The story and the ending~~ (done 2026-12-24, but for the pictures). Then the manual.
 
 ## 8. Later
 - Grudges for others in POOR standing, as Lady Zill's.

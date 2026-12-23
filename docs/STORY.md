@@ -1,6 +1,8 @@
 # The story: a draft (2026-12-24)
 
-> Agreed, not yet built. It replaces the outline in `QUESTS.md` section 4.
+> Built 2026-12-24, with stand-in pictures until the user's are drawn. It replaces the
+> outline in `QUESTS.md` section 4. The words are in `story/story.txt`: edit that, and
+> rebuild (the copies below are the first draft).
 > The lines in the script blocks are what the screen would say: up to 38 characters
 > a line, four lines a page, fire for the next page.
 
@@ -226,7 +228,20 @@ ONCE, AND STOPS.
 ```
 Next visit: `IT DOESN'T WORK, DARLING. BUY IT BACK.`
 
-## 5. Would it fit?
+## 5. As built
+- `story.asm` (bank 7): the moments, a step each (`sy_cs` on: who, what standing, what
+  else), on the TALK screen before anything else that person has to say. Left half read,
+  a moment starts again next time.
+- Lady Zill's deals come up whenever she's talked to: FIRE buys, LEFT sells her the
+  Relic (asked twice), RIGHT is not now, and then her ordinary job.
+- `scene.asm` (bank 5): the pictures. `tools/scenes.py` converts `art/story/*.png` and
+  says which cells it had to change.
+- Row 2 of the BOUNTY tab: `NEXT: DR QUILL, ONCE HE TRUSTS YOU`.
+- The true ending plays the title's music. It's saved once it's over: switched off
+  half way, docking at home starts it again.
+- Not done: pictures that move, and the star dimming.
+
+## 5b. Would it fit? (the plan)
 - **The words:** about 3K of text, 4K with its tables, in bank 7 (9K free).
 - **The pictures:** bank 5 is empty. A Gamma Force-sized picture is roughly 4K: room for
   about three (the lamp lit, the basket, the drawing room), less the code.

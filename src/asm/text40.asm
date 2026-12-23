@@ -581,7 +581,8 @@ AC_BANKER = 13      ; 5,000 in the bank
 AC_LOADED = 14      ; 20 holds full
 AC_POD    = 15      ; home in the escape pod
 AC_KEEP   = 16      ; all 11 keepsakes (gs_ach3, quest.asm)
-AC_N      = 17
+AC_ARK    = 17      ; the story's end (gs_ach3's bit 1)
+AC_N      = 18
 AC_DATE   = 150
 AC_KILLS  = 50
 AC_ROCKS  = 5
@@ -605,7 +606,7 @@ ac_s_hi
     ora gs_ach+1
     sta gs_ach+1
     rts
-ac_bit    .byte 1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128, 1
+ac_bit    .byte 1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128, 1, 2
 
 ; the ones the voyage's state shows
 ac_check
@@ -754,16 +755,27 @@ ac_n_n
     inx
     cpx #16
     bne ac_n_l
-    lda gs_ach3             ; (KEEPSAKES)
-    and #$11
-    cmp #1
+    lda gs_ach3             ; (KEEPSAKES, THE ARK: earned, not announced)
+    lsr
+    lsr
+    lsr
+    lsr
+    eor #$FF
+    and gs_ach3
+    and #3
     clc
-    bne ac_n_r
-    lda gs_ach3
-    ora #$10
+    beq ac_n_r
+    ldx #AC_KEEP
+    ldy #$10
+    lsr
+    bcs ac_n_3
+    inx
+    ldy #$20
+ac_n_3
+    stx gs_achi
+    tya
+    ora gs_ach3
     sta gs_ach3
-    lda #AC_KEEP
-    sta gs_achi
     sec
 ac_n_r
     rts
@@ -787,3 +799,4 @@ ac_names
     .byte ("L"-32)*2,("O"-32)*2,("A"-32)*2,("D"-32)*2,("E"-32)*2,("D"-32)*2,0,0,0   ; 'LOADED   ' (9)
     .byte ("L"-32)*2,("I"-32)*2,("F"-32)*2,("E"-32)*2,("B"-32)*2,("O"-32)*2,("A"-32)*2,("T"-32)*2,0   ; 'LIFEBOAT ' (9)
     .byte ("K"-32)*2,("E"-32)*2,("E"-32)*2,("P"-32)*2,("S"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,("S"-32)*2   ; 'KEEPSAKES' (9)
+    .byte ("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("A"-32)*2,("R"-32)*2,("K"-32)*2,0,0   ; 'THE ARK  ' (9)

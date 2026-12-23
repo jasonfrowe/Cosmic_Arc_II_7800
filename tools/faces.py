@@ -340,11 +340,12 @@ def placeholder(n):
     return [[c[v] for v in r] for r in g]
 
 
-if "--placeholders" in sys.argv:
-    ART.mkdir(parents=True, exist_ok=True)
-    for n in range(len(PEOPLE)):
-        if not path(n).exists():
-            write_png(path(n), placeholder(n))
-            print("drew", path(n).name)
-else:
-    build()
+if __name__ == "__main__":
+    if "--placeholders" in sys.argv:
+        ART.mkdir(parents=True, exist_ok=True)
+        for n in range(len(PEOPLE)):
+            if not path(n).exists():
+                write_png(path(n), placeholder(n))
+                print("drew", path(n).name)
+    else:
+        build()

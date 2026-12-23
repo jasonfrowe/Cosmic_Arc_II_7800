@@ -64,6 +64,18 @@ qw_b_nf
     bne qw_b_ng
     jmp qw_given
 qw_b_ng
+    cmp #6
+    bne qw_b_n6
+    jmp sy_b_page
+qw_b_n6
+    cmp #7
+    bne qw_b_n7
+    jmp sy_b_deal
+qw_b_n7
+    cmp #9
+    bne qw_b_n9
+    jmp sy_b_cast
+qw_b_n9
     cmp #1
     bne qw_b_say
     jmp qw_news
@@ -609,9 +621,25 @@ qw_evs    .byte qw_s_ev0-qw_s_0, qw_s_ev1-qw_s_0, qw_s_ev2-qw_s_0, qw_s_ev3-qw_s
 
 ; ---- what the player asked for (tk_act: 1 fire, 2 left) ----
 qw_act
+    lda tk_pg               ; (the story's pages: story.asm)
+    cmp #6
+    bne qw_ac_7
+    jmp sy_page
+qw_ac_7
+    cmp #7
+    bne qw_ac_9
+    jmp sy_deal
+qw_ac_9
+    cmp #9
+    bne qw_ac_j
+    jmp sy_cast
+qw_ac_j
     jsr qw_acts             ; and then: a friend, with nothing of theirs yet?
+qw_act2
     lda tk_pg
     bne qw_g_r
+    jsr sy_check            ; the story first
+    bcs qw_g_r
     ldx tk_who
     lda qs_stand,x
     cmp #QS_FRIEND
