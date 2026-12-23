@@ -21,11 +21,12 @@ Built:
 Next: **jobs** (section 7, step 3): specimens and courier, offers, deadlines, the
 good and evil pairs. The logic and words can go in bank 7.
 
-Waiting on the user: concept art (the rules are in QUESTS.md section 5). The
-portraits in `art/faces` are stand-ins drawn by `tools/faces.py --placeholders`.
+The portraits are the user's (`art/faces`; the originals were made in `~/temp`).
+The rules for changing one are in QUESTS.md section 5.
 
 Not yet seen on hardware: the TALK screen (320C beside 320A text, holey DMA off for
-its four portrait rows). Worth a look before the final art.
+its four portrait rows). Check the portraits' colours on a TV
+too: they were matched to the emulator's palette (`art/faces/colours.txt` overrides).
 
 The manual needs the TALK tab, the people, standing and jobs once they're settled.
 

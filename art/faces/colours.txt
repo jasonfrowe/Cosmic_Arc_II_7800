@@ -1,0 +1,5 @@
+# Colours picked by hand: portrait, the PNG's colour, the 7800's (atari7800.gpl).
+# Any colour not here goes to the nearest by eye (tools/faces.py).
+duval   B82936 $43   # the coat: red, not pink
+marrow  32424A $03   # the cloak: slate, not teal
+pell    F2ECD8 $0E   # eyes and teeth: white, not yellow

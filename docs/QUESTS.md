@@ -248,10 +248,11 @@ The job in hand will also show on the sector view: `QUILL: 1/3  BY 60`.
 
 What everyone says is in `story/people.txt`: edit it and rebuild.
 
-**Portraits: `art/faces/NN_name.png`** (stand-ins now; replace a file and rebuild):
+**Portraits: `art/faces/NN_name.png`** (the user's, 2026-12-23; to change one,
+replace the file and rebuild):
 - **56 wide x 64 high**, square pixels.
 - **Black and four colours**, different for each person. They snap to the 7800's
-  (`art/atari7800.gpl`).
+  by eye (`art/atari7800.gpl`); `art/faces/colours.txt` overrides one by hand.
 - **Pixels go in pairs across** (0-1, 2-3 ...): a pair has one colour, and each of
   its two pixels is that colour or black. So colour detail is 28 across, but black
   outlines are as fine as 56.
@@ -275,7 +276,7 @@ What everyone says is in `story/people.txt`: edit it and rebuild.
 ## 7. Order of work
 1. ~~Blinkers guaranteed~~ (done 2026-12-23).
 2. ~~The TALK screen with a placeholder portrait, all 11 people, standing saved~~
-   (done 2026-12-23; the portraits are stand-ins).
+   (done 2026-12-23, and the real portraits in).
 3. Specimens and courier jobs, offers, deadlines, alignment. Playtest the pay, the
    time and how fast standing moves.
 4. POOR standing and amends; Lady Zill's thefts and pirates.

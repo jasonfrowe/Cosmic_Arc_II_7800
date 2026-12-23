@@ -9,8 +9,9 @@ A portrait is a PNG, 56 x 64 (square pixels), black and up to four colours.
 They're drawn in MARIA's 320C mode, on the same lines as the 320A text: each
 PAIR of pixels across (0-1, 2-3, ...) has one colour, and each of the two is
 that colour or black. So colour detail is 28 across, black detail 56. Colours
-snap to the nearest of the 7800's (art/atari7800.gpl); two that snap to the
-same one count once.
+snap to the nearest of the 7800's by eye (art/atari7800.gpl), or to the one
+art/faces/colours.txt picks; two that snap to
+the same one count once.
 
 Standard library only: the build needs no Pillow.
 
@@ -20,6 +21,7 @@ The bank ($9000-$BFFF): a page holds one line of everything in its 4K block
 chart's tiles aren't needed), 18 at $B000. $9000 and $B000 are in MARIA's
 "holes": talk.asm turns holey DMA off for the portrait's rows.
 """
+import math
 import re
 import struct
 import sys
@@ -110,17 +112,50 @@ def write_png(p, rows):
                   + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def encode(p, pal):
+def oklab(c):
+    r, g, b = ((v / 255 / 12.92) if v <= 10 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c)
+    l, m, s = ((x * r + y * g + z * b) ** (1 / 3) for x, y, z in
+               ((.4122214708, .5363325363, .0514459929), (.2119034982, .6806995451, .1073969566), (.0883024619, .2817188376, .6299787005)))
+    return (.2104542553 * l + .7936177850 * m - .0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + .4505937099 * s,
+            .0259040371 * l + .7827717662 * m - .8086757660 * s)
+
+
+def nearest(c, pal):
+    """The 7800 colour nearest to c by eye (OKLab), the hue first: its dark
+    colours are strong ones, so by plain distance a muted navy or purple came
+    out grey."""
+    L, a, b = oklab(c)
+    chroma = math.hypot(a, b)
+
+    def far(k):
+        l2, a2, b2 = oklab(pal[k])
+        ch2 = math.hypot(a2, b2)
+        hue2 = max(0, (a - a2) ** 2 + (b - b2) ** 2 - (chroma - ch2) ** 2)      # (the hue's part of the distance)
+        lost = max(0, chroma - ch2)                                             # (colour lost counts more than gained)
+        return (L - l2) ** 2 + 3 * hue2 + (4 * lost ** 2 if lost else .4 * (chroma - ch2) ** 2)
+    return min((k for k in pal if k & 15), key=far)
+
+
+def picked():
+    """art/faces/colours.txt: {(portrait, (r, g, b)): the 7800's colour}"""
+    out = {}
+    for ln in (ART / "colours.txt").read_text().splitlines():
+        if t := ln.split("#")[0].split():
+            out[t[0], tuple(bytes.fromhex(t[1]))] = int(t[2][1:], 16)
+    return out
+
+
+def encode(p, pal, pick):
     """(4 colours, 64 rows of 14 bytes): a byte is D7 D6 the first pair's two
     pixels, D3 D2 its colour; D5 D4 and D1 D0 the second pair's"""
     rows = read_png(p)
     if len(rows) != H or len(rows[0]) != W:
         sys.exit(f"{p.name}: {len(rows[0])} x {len(rows)}, should be {W} x {H}")
-    near = {}
+    near = {c: k for (who, c), k in pick.items() if who == p.stem[3:]}
 
     def snap(c):
         if c not in near:
-            near[c] = 0 if max(c) < 24 else min((k for k in pal if k & 15), key=lambda k: sum((a - b) ** 2 for a, b in zip(pal[k], c)))
+            near[c] = 0 if max(c) < 24 else nearest(c, pal)
         return near[c]
     px = [[snap(c) for c in r] for r in rows]
     cols = sorted({c for r in px for c in r if c})
@@ -140,7 +175,8 @@ def encode(p, pal):
 
 def build():
     pal = palette()
-    faces = [encode(path(n), pal) for n in range(len(PEOPLE))]
+    pick = picked()
+    faces = [encode(path(n), pal, pick) for n in range(len(PEOPLE))]
     font = [int(v) for ln in (ROOT / "src" / "asm" / "font320.asm").read_text().splitlines()
             if ln.strip().startswith(".byte") for v in ln.split(None, 1)[1].split(",")]
     mem = bytearray(0x3000)                                     # $9000-$BFFF
