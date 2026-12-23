@@ -8,7 +8,7 @@ Read before changing things:
 - `docs/DESIGN.md`: the game's rules. The "as built" sections (3.2b, 3.6b, 4.x,
   5.0, 6.1b, 6.1c, 6.5b, 7.5b) win over the older draft text around them.
 - `docs/ENGINE.md`: banks, the RAM map, the frame's budget, pitfalls.
-- `docs/QUESTS.md`: people, standing and quests (a draft, part built: its section 7).
+- `docs/QUESTS.md`: people, standing and quests (all built; its section 8 is what's not).
 - `docs/STORY.md`: the chapters and the endings.
 - `docs/ROADMAP.md`: what's done and open. `HANDOFF.md`: where things stand now.
 
@@ -24,8 +24,8 @@ INPUTS="300-305:P1 Button 1" tools/snap.sh build/test.a78 OUTDIR 400,600   # scr
 - `build/test.a78` is the same ROM without the opening (one byte): tests run on it.
 - `build/work` is shared: never run two builds at once, or build while tests run.
 - `build/` and `src/gen/` are not committed.
-- `tools/gfx.py` (art) and `make_manual.py` need Pillow in `.venv`, which isn't
-  set up on this laptop. The PNGs are committed, so the build doesn't need it.
+- `tools/gfx.py` (art) and `make_manual.py` need Pillow in `.venv` (set up on this
+  laptop 2026-12-23; not committed). The PNGs are committed, so the build doesn't need it.
 - The build prints the ROM left in each bank: check it after every change.
 - "Branch out of range": run `tools/fixbranches.py`, then build again.
 

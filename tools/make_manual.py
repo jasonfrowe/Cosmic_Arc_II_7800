@@ -26,7 +26,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ROM = ROOT / "build" / "test.a78"
+ROM = ROOT / "build" / "test.a78"                # (no opening: what the inputs expect)
+ROM_FULL = ROOT / "build" / "cosmicarc.a78"      # (for the opening itself)
 GFX = ROOT / "src" / "gfx"
 MAN = ROOT / "docs" / "manual"
 IMG = MAN / "img"
@@ -60,10 +61,10 @@ PAL = [tuple(int(A7800_PAL[i * 6 + k * 2:i * 6 + k * 2 + 2], 16) for k in range(
 TOP = 26
 
 
-def emu(args, env=None, cwd=None):
+def emu(args, env=None, rom=ROM):
     e = dict(os.environ)
     e.update(env or {})
-    subprocess.run([str(A7800), "a7800", "-cart", str(ROM), "-video", "none", "-sound", "none",
+    subprocess.run([str(A7800), "a7800", "-cart", str(rom), "-video", "none", "-sound", "none",
                     "-nothrottle", "-skip_gameinfo", "-nomouse"] + args,
                    cwd=str(A7800.parent), env=e, check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -90,6 +91,9 @@ def take_shots():
         for phase in "AB":
             emu(["-joy2", "savekey", "-nvram_directory", nv, "-snapshot_directory", str(d),
                  "-autoboot_script", str(ROOT / "tools" / "emu" / "manualshots.lua")], {"PHASE": phase})
+    # the opening's first picture (phase C: the ROM as it is, no SaveKey)
+    emu(["-snapshot_directory", str(d), "-autoboot_script", str(ROOT / "tools" / "emu" / "manualshots.lua")],
+        {"PHASE": "C"}, ROM_FULL)
     # deep space: energy held full, the stick and fire by hand (rocks pile up)
     a = snap("space", [700, 2900], {"NOPLANET": "1", "TESTMODE": "1", "WAVELOG": "1",
         "INPUTS": "300-305:P1 Button 1;500-560:P1 Up;700-2000:P1 Button 1;700-900:P1 Right;"
@@ -148,15 +152,20 @@ def sprite(out, src, cols, scale=6):
 def images():
     IMG.mkdir(parents=True, exist_ok=True)
     for n in ["title", "voyages", "sector", "chart", "closeup", "achieve", "port_trade",
-              "port_bounty", "port_yard", "port_bank", "space_pirates", "space_raid",
+              "port_bounty", "port_yard", "port_talk", "port_bank", "space_pirates", "space_raid",
               "space_fighter", "planet_orbit", "planet_pulse", "planet_beam"]:
         crop(n)
+    crop("story_vault", (0, 6))
     crop("space_pirates", (0, 1), "space_hud_top", 2)
     crop("space_pirates", (11, 12), "space_hud_bot", 2)
     crop("planet_beam", (0, 2), "planet_hud_top", 2)
     crop("planet_beam", (11, 12), "planet_hud_bot", 2)
     for out, (src, cols) in SPRITES.items():
         sprite(out, src, cols)
+    # the portraits, as drawn (art/faces: 56 x 64)
+    for f in sorted((ROOT / "art" / "faces").glob("[0-9][0-9]_*.png")):
+        im = Image.open(f).convert("RGB")
+        im.resize((im.width * 4, im.height * 4), Image.NEAREST).save(IMG / ("face_" + f.stem[3:] + ".png"))
 
 
 def pdf():

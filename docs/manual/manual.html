@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Cosmic Arc II — Game Manual (Atari 7800)</title>
 <!--
-  20-page 5 x 7 inch pocket booklet for Cosmic Arc II (Atari 7800 + AstroCart),
+  24-page 5 x 7 inch pocket booklet for Cosmic Arc II (Atari 7800 + AstroCart),
   laid out like the RP6502 port's. tools/make_manual.py makes its images and
   docs/manual/Cosmic_Arc_II_Manual_5x7.pdf.
 -->
@@ -158,6 +158,16 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
 .ach-tbl td, .ach-tbl th { padding: 0.14em 0.24em; }
 
 /* Ruled notes */
+/* Who's who */
+.who { display: grid; grid-template-columns: 5.0em 1fr; gap: 0.75em; align-items: center; padding: 0.42em 0; border-bottom: 0.06em solid #d8d3c6; }
+.who:last-of-type { border-bottom: 0; }
+.who img { width: 100%; display: block; image-rendering: pixelated; background: #000; border: 0.06em solid #1d2b4f; border-radius: 0.2em; }
+.who h3 { margin: 0; font-size: 0.95em; display: flex; justify-content: space-between; align-items: baseline; }
+.who h3 .side { font-size: 0.80em; font-weight: 400; letter-spacing: .04em; color: var(--muted); }
+.who h3 .good { color: var(--green); } .who h3 .evil { color: var(--red); }
+.who p { margin: 0 0 0.1em; font-size: 0.94em; line-height: 1.26; }
+.who .fav { color: #8a5f00; }
+
 .lines { margin-top: 0.5em; }
 .lines div { border-bottom: 0.06em solid #c9c3b4; height: 1.78em; }
 
@@ -199,16 +209,19 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <li><span>Star Chart &amp; Close-Up</span><span class="dots"></span><span>7</span></li>
     <li><span>Starports: Trade &amp; Bank</span><span class="dots"></span><span>8</span></li>
     <li><span>Starports: Bounty &amp; Shipyard</span><span class="dots"></span><span>9</span></li>
-    <li><span>Deep Space: The Screen</span><span class="dots"></span><span>10</span></li>
-    <li><span>Deep Space: Ark &amp; Fighter</span><span class="dots"></span><span>11</span></li>
-    <li><span>Deep Space Threats &amp; Escape Pod</span><span class="dots"></span><span>12</span></li>
-    <li><span>Planets: The Screen</span><span class="dots"></span><span>13</span></li>
-    <li><span>Planets: Shuttle &amp; Beam</span><span class="dots"></span><span>14</span></li>
-    <li><span>Worlds, Defences &amp; Storms</span><span class="dots"></span><span>15</span></li>
-    <li><span>Wildlife &amp; The Relic</span><span class="dots"></span><span>16</span></li>
-    <li><span>Achievements</span><span class="dots"></span><span>17</span></li>
-    <li><span>Salvager's Strategy Guide</span><span class="dots"></span><span>18</span></li>
-    <li><span>Captain's Log</span><span class="dots"></span><span>19</span></li>
+    <li><span>Starports: Talk &amp; Jobs</span><span class="dots"></span><span>10</span></li>
+    <li><span>Standing &amp; Amends</span><span class="dots"></span><span>11</span></li>
+    <li><span>Who's Who in Alpha Ro</span><span class="dots"></span><span>12</span></li>
+    <li><span>Deep Space: The Screen</span><span class="dots"></span><span>14</span></li>
+    <li><span>Deep Space: Ark &amp; Fighter</span><span class="dots"></span><span>15</span></li>
+    <li><span>Deep Space Threats &amp; Escape Pod</span><span class="dots"></span><span>16</span></li>
+    <li><span>Planets: The Screen</span><span class="dots"></span><span>17</span></li>
+    <li><span>Planets: Shuttle &amp; Beam</span><span class="dots"></span><span>18</span></li>
+    <li><span>Worlds, Defences &amp; Storms</span><span class="dots"></span><span>19</span></li>
+    <li><span>Wildlife &amp; The Relic</span><span class="dots"></span><span>20</span></li>
+    <li><span>Achievements</span><span class="dots"></span><span>21</span></li>
+    <li><span>Salvager's Strategy Guide</span><span class="dots"></span><span>22</span></li>
+    <li><span>Captain's Log</span><span class="dots"></span><span>23</span></li>
   </ul>
   <div class="note" style="margin-top:0.75em">
     <b>Saving:</b> With a SaveKey or AtariVox in the second joystick port, your voyage is saved whenever you dock at a Starport or leave one, when a voyage begins, and when the Ark is lost. There's no need to save by hand.
@@ -221,12 +234,12 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <h2>After the Ark</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
   <p>Generations ago, the legendary <b>Cosmic Ark</b> finished its desperate rescue among the dying worlds of the old frontier. Its purpose fulfilled, the great ship was powered down, stripped of its beacons, and sealed inside a forgotten asteroid vault on the rim of the <b>Alpha Ro Cluster</b>.</p>
-  <p>It was supposed to rest there forever.</p>
-  <p>Then <b>you</b> found it.</p>
-  <p>A black-market salvager with more nerve than scruples, you cracked the vault, hotwired the Ark's warp core and fired up its tractor beam. Collectors, menageries and frontier barons pay fortunes for rare alien fauna, and Alpha Ro's failing sun means its worlds won't last. The Ark isn't a museum piece&mdash;it's the ultimate poaching rig.</p>
-  <img class="shot sm" src="img/planet_orbit.png" alt="The Ark in orbit over Verda">
-  <div class="cap">The Ark settling into orbit over Verda, its docking tunnel lowered.</div>
-  <p>Chart <b>64 sectors</b>, raid alien worlds for creatures and ore, fight off pirate raiders and gunships, trade at <b>11 Starports</b>, and hunt down the rumoured <b>Relic</b>. Build a fortune&mdash;or fill the Ark's manifest with a pair of every species.</p>
+  <p>It was supposed to rest there forever. Then <b>you</b> arrived, with a crowbar.</p>
+  <img class="shot" src="img/story_vault.png" alt="The vault, forced open, and the Ark inside">
+  <div class="cap">The vault. Somebody's left a light on outside.</div>
+  <p>A black-market salvager with more nerve than scruples, you cracked the vault, hotwired the Ark's engine and fired up its tractor beam. Collectors, menageries and frontier barons pay fortunes for rare alien fauna, and Alpha Ro's failing sun means its worlds won't last. The Ark isn't a museum piece&mdash;it's the ultimate poaching rig.</p>
+  <p>Chart <b>64 sectors</b>, raid alien worlds for creatures and ore, fight off pirate raiders and gunships, trade at <b>11 Starports</b>, and hunt down the rumoured <b>Relic</b>. Build a fortune, if that's all you want.</p>
+  <p>But the berths aboard are all in pairs, which is odd for a freighter. The people at the ports know things about your ship. <b>Talk to them</b>, earn their trust, and you may find out what she's for.</p>
   <div class="folio">3</div>
 </section>
 
@@ -248,7 +261,7 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <h3>The Voyage Screen</h3>
   <ul>
     <li>Each slot shows its voyage's <b>sector</b>, <b>stardate</b>, <b>credits</b> and <b>achievements</b>. Move up and down to pick one; the cursor starts on your first saved voyage.</li>
-    <li><b>Fire</b> on a saved voyage carries on where you left it. Fire on <b>NEW VOYAGE</b> builds a fresh galaxy in that slot and starts you at Sector 01, home, with <b>500 credits</b> and <b>100 energy</b>.</li>
+    <li><b>Fire</b> on a saved voyage carries on where you left it. Fire on <b>NEW VOYAGE</b> builds a fresh galaxy in that slot. After the opening (fire turns the page, <b>button 2</b> skips) you start docked at Sector 01, home, with <b>500 credits</b> and <b>100 energy</b>. <b>LEAVE PORT</b>, on the Trade tab, takes you out to the map.</li>
     <li><b>Button 2</b> on a saved voyage asks to clear it: <b>fire</b> to clear, <b>button 2</b> to keep it.</li>
     <li>A slot marked <b>DAMAGED</b> couldn't be read back; fire starts a new voyage there.</li>
   </ul>
@@ -266,8 +279,8 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
 
   <h3>The Map &amp; Starports</h3>
   <div class="keys">
-    <div class="key">Joystick</div><div>Move the gold bar to a choice, or the cursor round the Star Chart. On the Bounty tab, <b>left</b> keeps a creature for the manifest.</div>
-    <div class="key a">Button 1</div><div><b>Choose:</b> land, dock, warp (on the Star Chart too), buy, sell, upgrade, leave port.</div>
+    <div class="key">Joystick</div><div>Move the gold bar to a choice, or the cursor round the Star Chart. On the Bounty tab, <b>left</b> keeps a creature for the manifest; on Talk, it gives up a job.</div>
+    <div class="key a">Button 1</div><div><b>Choose:</b> land, dock, warp (on the Star Chart too), buy, sell, upgrade, take a job or hand it over, leave port.</div>
     <div class="key b">Button 2</div><div><b>Next page:</b> Sector &rarr; Chart &rarr; Close Up &rarr; Achieve, and round again. At a Starport, the next tab.</div>
   </div>
 
@@ -305,6 +318,7 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <li><b>What's here:</b> a Starport and its class, or a planet: its world, its level (<b>L1</b>&ndash;<b>L5</b>) and how many creatures are left (<b>LIFE 4</b>, or <b>BARREN</b> until they come back).</li>
     <li><b>Warps</b> show their direction, the sector, and what's there once known (<code>???</code> before). A red <b>&gt;</b> is a <b>one-way warp</b>: there's no warp straight back.</li>
     <li>Every warp moves the <b>stardate</b> on by one. An encounter may come on the way in, or as you leave a planet or port. Nebulae add 25% to the odds.</li>
+    <li>With a <b>job</b> in hand, the third line says whose, and by when: red for the last two days.</li>
   </ul>
   <div class="folio">6</div>
 </section>
@@ -317,7 +331,7 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <div class="two">
     <div>
       <img class="shot" src="img/chart.png" alt="The star chart">
-      <div class="cap">Star Chart: the cursor on sector 34, one jump away.</div>
+      <div class="cap">Star Chart: the cursor on a sector one jump away.</div>
     </div>
     <div>
       <img class="shot" src="img/closeup.png" alt="The close-up chart">
@@ -334,7 +348,8 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <div>
       <b>Blue check:</b> nebula<br>
       <b>Grey ring:</b> empty sector<br>
-      <b>?</b>&nbsp; seen, not yet visited
+      <b>?</b>&nbsp; seen, not yet visited<br>
+      <b>!</b>&nbsp; blinking: your job's port
     </div>
   </div>
   <p>Grey lanes are warps both ways; <b>red lanes are one-way warps</b>. On the Close-Up, each box is a sector's number in its kind's colour, the Ark's in gold.</p>
@@ -364,7 +379,7 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <li><b>Stock:</b> each one you buy puts the price up, and a port can sell out; each one you sell brings its price down until it <b>WANTS NO MORE</b>. Ports recover a step every warp.</li>
     <li>Goods, ore crates and creatures in stasis all take <b>holds</b>: 10 to start.</li>
     <li>The <b>rumour</b> on the Trade tab points the way to the Relic.</li>
-    <li><b>The Bank</b> (Safe Space only): deposit or withdraw 100 at a time, or all. Savings are <b>safe if the Ark is lost</b>.</li>
+    <li><b>The Bank</b> (Safe Space only): deposit or withdraw 100 at a time, or all. Savings are <b>safe if the Ark is lost</b>, and from thieves.</li>
   </ul>
   <div class="folio">8</div>
 </section>
@@ -387,6 +402,7 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <ul>
     <li><b>Fire sells one</b> for its bounty. Rarer kinds pay more, and ports further out pay up to two and a half times as much. A port that's bought many lately pays less: sell around.</li>
     <li><b>Left keeps one</b> for the Ark's <b>manifest</b>: a pair of each of the six kinds, 12 in all. Kept creatures leave the holds for the Ark's own bays.</li>
+    <li>A kind your job needs is marked <b>JOB</b>, so it isn't sold by mistake. The line at the top, <b>NEXT</b>, says what the story's waiting for.</li>
   </ul>
   <h3>The Shipyard</h3>
   <ul>
@@ -397,7 +413,135 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <div class="folio">9</div>
 </section>
 
-<!-- ==================== 10. DEEP SPACE: THE SCREEN ==================== -->
+<!-- ==================== 10. TALK & JOBS ==================== -->
+<section class="page">
+  <h2>Talk &amp; Jobs</h2>
+  <div class="stripes"><i></i><i></i><i></i></div>
+  <p>Someone runs every Starport, and the <b>Talk</b> tab is where you meet them. Most have work for you.</p>
+  <img class="shot sm" src="img/port_talk.png" alt="Dr Quill offers a job" style="width:76%">
+  <div class="cap">Dr Quill wants specimens: what they look like, by when, for how much.</div>
+  <ul>
+    <li><b>Specimens:</b> bring the creatures asked for back to the same person, alive in stasis. They pay about twice the usual bounty. <b>Fire</b> hands them over.</li>
+    <li><b>Parcels:</b> take one to another port. It fills <b>2 to 4 holds</b>, and docking there delivers it.</li>
+    <li><b>BY 0060</b> is the last stardate it can be done, and that day still counts. Miss it and the job is lost, with some of their good opinion of you.</li>
+    <li><b>One job at a time.</b> Look it up on any port's Talk tab. <b>Left</b> gives it up; you're asked twice.</li>
+    <li>Offers change with every visit. Someone whose job is finished, failed or given up has nothing more until the stardate's next ten (0050, 0060&hellip;).</li>
+    <li><b>HARD</b> jobs pay more, ask more, and go only to people they trust.</li>
+  </ul>
+  <div class="note">
+    <b>The story</b> is told here too. When someone has a part of it for you, it comes before any talk of work. The <b>NEXT</b> line on the Bounty tab says who to see, and it has no deadlines.
+  </div>
+  <div class="folio">10</div>
+</section>
+
+<!-- ==================== 11. STANDING & AMENDS ==================== -->
+<section class="page">
+  <h2>Standing &amp; Amends</h2>
+  <div class="stripes"><i></i><i></i><i></i></div>
+  <p>Each person has their own opinion of you. Finishing jobs raises it; giving them up, missing the day or losing the Ark on the way lowers it. Trading and selling don't touch it.</p>
+  <table>
+    <tr><th>Standing</th><th>What it means</th></tr>
+    <tr><td><b>POOR</b></td><td>No paid work until you make amends</td></tr>
+    <tr><td><b>STRANGER</b></td><td>Ordinary jobs. Everyone starts here</td></tr>
+    <tr><td><b>TRUSTED</b></td><td>Hard jobs, and their <b>favour</b>: something useful, for as long as they trust you</td></tr>
+    <tr><td><b>FRIEND</b></td><td>A quarter more pay, and a <b>keepsake</b>, yours for good. Three come with a free hull upgrade</td></tr>
+  </table>
+  <h3>You Can't Please Everyone</h3>
+  <p>Four good people each have an opposite number, and a job for one costs you a little with the other. Bad company <b>pays half as much again</b>.</p>
+  <table>
+    <tr><th>Good</th><th>Evil</th><th>What's between them</th></tr>
+    <tr><td><b>Dr Quill</b></td><td><b>Lady Zill</b></td><td>Her pets end up on his table</td></tr>
+    <tr><td><b>Pell</b></td><td><b>Juno Kesh</b></td><td>What Pell files, Juno has to hide</td></tr>
+    <tr><td><b>Sister Ansel</b></td><td><b>Sango Duval</b></td><td>He sells tickets to the end of the world</td></tr>
+    <tr><td><b>Wren Adair</b></td><td><b>Marrow</b></td><td>Marrow sold the map to the vault</td></tr>
+  </table>
+  <p>Oma Brisk, Tender Six and Hollis Vane don't mind who else you work for.</p>
+  <h3>Making Amends</h3>
+  <p>Someone who thinks poorly of you asks for <b>one free job</b>: a donation (1,000 to 3,000 credits), a parcel, two creatures, or some pirates destroyed. It has no last day, and it makes you a stranger again, which is a fresh start.</p>
+  <div class="folio">11</div>
+</section>
+
+<!-- ==================== 12-13. WHO'S WHO ==================== -->
+<section class="page">
+  <h2>Who's Who in Alpha Ro</h2>
+  <div class="stripes"><i></i><i></i><i></i></div>
+  <p style="font-size:0.9em">Everyone lives in the same part of the cluster each voyage, but the sector changes. Only Oma Brisk is always at home.</p>
+  <div class="who">
+    <img src="img/face_oma.png" alt="Oma Brisk">
+    <div><h3>Oma Brisk <span class="side"><b class="">Neutral</b> &middot; Sector 01</span></h3>
+    <p>Dockmaster and banker. She did your paperwork and hasn't asked what was in the vault. Yet. Parcels.</p>
+    <p class="fav"><b>Favour:</b> lose the Ark and keep a fifth of your credits, not a tenth.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_pell.png" alt="Pell">
+    <div><h3>Pell <span class="side"><b class="good">Good</b> &middot; Safe Space</span></h3>
+    <p>Junior shipping clerk. Follows every rule, and is thrilled to meet someone who doesn't. Parcels.</p>
+    <p class="fav"><b>Favour:</b> 3 more stardates to deliver any paid parcel.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_quill.png" alt="Dr Quill">
+    <div><h3>Dr Quill <span class="side"><b class="good">Good</b> &middot; Safe Space</span></h3>
+    <p>Animal doctor. Dislikes your work; needs your beam. Specimens.</p>
+    <p class="fav"><b>Favour:</b> creatures kept for the manifest survive losing the Ark.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_zill.png" alt="Lady Zill">
+    <div><h3>Lady Zill <span class="side"><b class="evil">Evil</b> &middot; Core</span></h3>
+    <p>Rich, and bored. She pays the best in the core. Count your things as you leave, and don't get on her bad side.</p>
+    <p class="fav"><b>Favour:</b> bounties up a quarter at her port.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_tender.png" alt="Tender Six">
+    <div><h3>Tender Six <span class="side"><b class="">Neutral</b> &middot; Core</span></h3>
+    <p>A dockyard machine, old enough to remember your ship. Parcels.</p>
+    <p class="fav"><b>Favour:</b> repairs at half price there.</p></div>
+  </div>
+  <div class="folio">12</div>
+</section>
+
+<section class="page">
+  <h2>Who's Who, Further Out</h2>
+  <div class="stripes"><i></i><i></i><i></i></div>
+  <div class="who">
+    <img src="img/face_vane.png" alt="Hollis Vane">
+    <div><h3>Hollis Vane <span class="side"><b class="">Neutral</b> &middot; Mid-Rim</span></h3>
+    <p>Chartmaker. Has charted all 64 sectors and visited four. Parcels.</p>
+    <p class="fav"><b>Favour:</b> every port shown on your chart.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_ansel.png" alt="Sister Ansel">
+    <div><h3>Sister Ansel <span class="side"><b class="good">Good</b> &middot; Mid-Rim</span></h3>
+    <p>Watcher of the star. Her order has measured it daily for three hundred years. Both kinds of job.</p>
+    <p class="fav"><b>Favour:</b> nebulae no more dangerous than open space.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_juno.png" alt="Juno Kesh">
+    <div><h3>Juno Kesh <span class="side"><b class="evil">Evil</b> &middot; Mid-Rim</span></h3>
+    <p>Retired, honestly. Knows every raider by name, and taught half of them. Parcels.</p>
+    <p class="fav"><b>Favour:</b> no encounters as you leave a port.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_duval.png" alt="Sango Duval">
+    <div><h3>Sango Duval <span class="side"><b class="evil">Evil</b> &middot; Outer Rim</span></h3>
+    <p>Showman, with a creature show that's always one act short. Specimens.</p>
+    <p class="fav"><b>Favour:</b> bounties at his port don't fall as you sell.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_marrow.png" alt="Marrow">
+    <div><h3>Marrow <span class="side"><b class="evil">Evil</b> &middot; Outer Rim</span></h3>
+    <p>Bounty broker. Says very little. That chair's paid for. Both kinds of job.</p>
+    <p class="fav"><b>Favour:</b> pirates pay double.</p></div>
+  </div>
+  <div class="who">
+    <img src="img/face_wren.png" alt="Wren Adair">
+    <div><h3>Wren Adair <span class="side"><b class="good">Good</b> &middot; Outer Rim</span></h3>
+    <p>Last of the Ark's crew. She kept a light on for that ship. You could have knocked. Specimens.</p>
+    <p class="fav"><b>Favour:</b> a world with blinkers shown on your chart.</p></div>
+  </div>
+  <div class="folio">13</div>
+</section>
+
+<!-- ==================== 14. DEEP SPACE: THE SCREEN ==================== -->
 <section class="page">
   <h2>Deep Space: The Screen</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -421,10 +565,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <div class="n">3</div><div><b>A: the Ark's energy</b>&mdash;its shields and its laser's power. Gold under half, red under a quarter. At zero, the Ark is lost.</div>
     <div class="n">4</div><div><b>F: the fighter's tether</b>, or <b>REPAIR</b> while the Ark builds a new fighter.</div>
   </div>
-  <div class="folio">10</div>
+  <div class="folio">14</div>
 </section>
 
-<!-- ==================== 11. DEEP SPACE: ARK & FIGHTER ==================== -->
+<!-- ==================== 15. DEEP SPACE: ARK & FIGHTER ==================== -->
 <section class="page">
   <h2>Ark &amp; Fighter</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -445,10 +589,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <div class="note">
     <b>Tip:</b> A rock destroys the fighter outright, and the fighter's blasters need two hits for a rock. Leave rocks to the Ark; the fighter is for pirates.
   </div>
-  <div class="folio">11</div>
+  <div class="folio">15</div>
 </section>
 
-<!-- ==================== 12. DEEP SPACE THREATS ==================== -->
+<!-- ==================== 16. DEEP SPACE THREATS ==================== -->
 <section class="page">
   <h2>Deep Space Threats</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -487,12 +631,12 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <b>PIRATES!</b> When a wave's pirates arrive, only small rocks come for the next 20 seconds: your chance to launch the fighter. Then the big rocks return.
   </div>
   <div class="warn">
-    <b>Escape Pod:</b> If the Ark's energy runs out (in deep space or on a planet), the pod gets you home to Sector 01 in a new Ark with a tenth of your credits. Lost: cargo, creatures, kept specimens, and about a quarter of your hull and hold upgrades. Kept: the other upgrades, the Bank, the chart, your achievements.
+    <b>Escape Pod:</b> If the Ark's energy runs out (in deep space or on a planet), the pod gets you home to Sector 01 in a new Ark with a tenth of your credits. Lost: cargo, creatures, kept specimens, the job in hand, and about a quarter of your hull and hold upgrades. Kept: the other upgrades, the Bank, the chart, your achievements.
   </div>
-  <div class="folio">12</div>
+  <div class="folio">16</div>
 </section>
 
-<!-- ==================== 13. PLANETS: THE SCREEN ==================== -->
+<!-- ==================== 17. PLANETS: THE SCREEN ==================== -->
 <section class="page">
   <h2>Planets: The Screen</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -525,10 +669,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <div class="n">6</div><div><b>The shuttle</b> (a red cross while a new one is built).</div>
     <div class="n">7</div><div><b>The shuttle's bay</b>: empty, a creature, or ore.</div>
   </div>
-  <div class="folio">13</div>
+  <div class="folio">17</div>
 </section>
 
-<!-- ==================== 14. PLANETS: SHUTTLE & BEAM ==================== -->
+<!-- ==================== 18. PLANETS: SHUTTLE & BEAM ==================== -->
 <section class="page">
   <h2>Shuttle &amp; Tractor Beam</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -547,10 +691,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <li>The shuttle carries one thing at a time, and the beam won't lift a creature when the holds are full.</li>
     <li><b>Leaving early:</b> docked, <b>hold button 2</b>. The count goes LEAVING IN 3, 2, 1; fire or the joystick stops it. Not once a storm is coming.</li>
   </ul>
-  <div class="folio">14</div>
+  <div class="folio">18</div>
 </section>
 
-<!-- ==================== 15. WORLDS, DEFENCES & STORMS ==================== -->
+<!-- ==================== 19. WORLDS, DEFENCES & STORMS ==================== -->
 <section class="page">
   <h2>Worlds, Defences &amp; Storms</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -570,10 +714,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <div class="note">
     <b>Planet clear:</b> deliver every creature <i>and</i> both crates (ore, or the Relic) before the klaxon for <b>PLANET CLEAR</b>: the Ark leaves by itself. Anything left behind, and you leave when you choose (hold button 2) or when the storm is over.
   </div>
-  <div class="folio">15</div>
+  <div class="folio">19</div>
 </section>
 
-<!-- ==================== 16. WILDLIFE & THE RELIC ==================== -->
+<!-- ==================== 20. WILDLIFE & THE RELIC ==================== -->
 <section class="page">
   <h2>Wildlife &amp; The Relic</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -615,16 +759,16 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
   <div class="foe">
     <div class="pic"><img src="img/spr_relic.png" alt="The Relic"></div>
     <div><h3>The Relic <span class="pts">5,000 credits</span></h3>
-    <p>Somewhere in the Outer Rim. Every port's rumour names a sector next to it, and its own sector shows a <b>RELIC SIGNAL</b>. It shimmers in the beam and is <b>very</b> heavy. Bring it to any port; lose the Ark and it's back where you found it.</p></div>
+    <p>Somewhere in the Outer Rim. Every port's rumour names a sector next to it, and its own sector shows a <b>RELIC SIGNAL</b>. It shimmers in the beam and is <b>very</b> heavy. Once aboard it <b>stays aboard</b>: any port buys it from the Trade tab, but only if you say so. Think first. Lose the Ark and it's back where you found it.</p></div>
   </div>
-  <div class="folio">16</div>
+  <div class="folio">20</div>
 </section>
 
-<!-- ==================== 17. ACHIEVEMENTS ==================== -->
+<!-- ==================== 21. ACHIEVEMENTS ==================== -->
 <section class="page">
   <h2>Achievements</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
-  <p>There's no single way to win: the voyage goes on as long as you like. Instead there are <b>16 achievements</b>, on the <b>ACHIEVE</b> page (button 2 from the Close-Up). Earned ones light up in colour; the joystick picks one to see what it takes and how far along you are. Each voyage keeps its own.</p>
+  <p>The story has an ending (more than one, in fact), but the voyage goes on after it for as long as you like. There are <b>18 achievements</b>, on the <b>ACHIEVE</b> page (button 2 from the Close-Up). Earned ones light up in colour; the joystick picks one to see what it takes and how far along you are. Each voyage keeps its own.</p>
   <img class="shot sm" src="img/achieve.png" alt="The achievements" style="width:70%">
   <table class="ach-tbl">
     <tr><th>Name</th><th>Takes</th><th>Name</th><th>Takes</th></tr>
@@ -636,33 +780,36 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <tr><td><b>REFIT</b></td><td>Every hull and hold upgrade</td><td><b>BANKER</b></td><td>5,000 in the Bank</td></tr>
     <tr><td><b>RELIC</b></td><td>Bring the Relic to a port</td><td><b>LOADED</b></td><td>Fill 20 holds</td></tr>
     <tr><td><b>UNTOUCHED</b></td><td>Clear an encounter without a hit</td><td><b>LIFEBOAT</b></td><td>Get home in the escape pod</td></tr>
+    <tr><td><b>KEEPSAKES</b></td><td>A gift from all 11 people</td><td><b>THE ARK</b></td><td>Light the lamp, and go home</td></tr>
   </table>
-  <div class="folio">17</div>
+  <div class="folio">21</div>
 </section>
 
-<!-- ==================== 18. STRATEGY GUIDE ==================== -->
+<!-- ==================== 22. STRATEGY GUIDE ==================== -->
 <section class="page">
   <h2>Salvager's Strategy Guide</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
   <ul>
+    <li><b>Look round before you take work.</b> Jobs have a last day, and you can't plan a route through sectors you haven't seen. Safe Space, 01 to 10, has no pirates.</li>
     <li><b>Start with a trade run.</b> Buy at the Safe Space port that sells everything and sell at home, which buys everything. It's safe money while you learn.</li>
-    <li><b>Carry goods outward.</b> Ports further out pay more for what they need. Fill your holds before heading for the rim and the trip pays for itself.</li>
-    <li><b>Bank before you go deep.</b> Lose the Ark and you keep only a tenth of the credits aboard, but every credit in the Bank.</li>
+    <li><b>Carry goods outward.</b> Ports further out pay more for what they need.</li>
+    <li><b>Travel with full stasis.</b> Creatures already aboard count for a job the moment you take it.</li>
+    <li><b>Bank before you go deep.</b> Lose the Ark and you keep a tenth of the credits aboard, but every credit in the Bank.</li>
     <li><b>Buy hull early.</b> More energy means more mistakes survived, in deep space and in storms.</li>
     <li><b>The fighter is for pirates.</b> The Ark's laser handles rocks. Launch when PIRATES! flashes, recall when the tether runs low&mdash;a recalled fighter is untouchable.</li>
     <li><b>Count the pulse.</b> On a planet, beam between pulses, and when the guns flash, change height.</li>
-    <li><b>Don't skim the ground.</b> A shuttle right down on the surface frightens nearly every creature: they dart to and fro, and dodge the beam. Beam from a little higher: the lift is longer and the guns are closer, but they let the beam take them.</li>
+    <li><b>Don't skim the ground.</b> A shuttle right down on the surface frightens nearly every creature, and they dodge the beam. Beam from a little higher.</li>
     <li><b>Watch the clock in orbit.</b> When STORM COMING sounds, head home: a docked shuttle can't be lost, and the Ark's laser can save the day.</li>
-    <li><b>Sell around.</b> A port that's bought many creatures lately pays less. Spread your sales, and remember to keep a pair of each for the manifest.</li>
+    <li><b>Sell around.</b> A port that's bought many creatures lately pays less. Spread your sales, and keep a pair of each kind.</li>
     <li><b>Mind the red lanes.</b> One-way warps on the charts (and <b>&gt;</b> in the Sector View) have no way straight back. Check the Close-Up for another route home.</li>
   </ul>
   <div class="note">
     <b>Manifest tip:</b> on the Bounty tab, push <b>left</b> to keep a creature; fire sells it.
   </div>
-  <div class="folio">18</div>
+  <div class="folio">22</div>
 </section>
 
-<!-- ==================== 19. CAPTAIN'S LOG ==================== -->
+<!-- ==================== 23. CAPTAIN'S LOG ==================== -->
 <section class="page">
   <h2>Captain's Log</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -673,10 +820,10 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <div></div><div></div><div></div><div></div><div></div>
     <div></div><div></div><div></div><div></div>
   </div>
-  <div class="folio">19</div>
+  <div class="folio">23</div>
 </section>
 
-<!-- ==================== 20. BACK COVER ==================== -->
+<!-- ==================== 24. BACK COVER ==================== -->
 <section class="page back">
   <h2>Cosmic Arc II</h2>
   <div class="stripes"><i></i><i></i><i></i></div>
@@ -691,8 +838,9 @@ td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-n
     <li><b>A new 64-sector galaxy</b> every voyage, with a Star Chart and Close-Up</li>
     <li><b>Deep space battles</b> against asteroids, raiders and gunships, with the Ark's laser and the fighter</li>
     <li><b>Six worlds and six kinds of creature</b> to beam aboard, defence towers and meteor storms</li>
-    <li><b>11 Starports</b>: trade, bounties, the shipyard and the Bank</li>
-    <li><b>Three saved voyages</b> on a SaveKey, 16 achievements, music on two POKEYs</li>
+    <li><b>11 Starports</b>: trade, bounties, the shipyard, the Bank, and <b>11 people</b> with jobs, favours and long memories</li>
+    <li><b>A story in six chapters</b>, with more than one ending</li>
+    <li><b>Three saved voyages</b> on a SaveKey, 18 achievements, music on two POKEYs</li>
   </ul>
   <p class="small">
     <b>COSMIC ARC II: ALPHA RO CLUSTER</b><br>

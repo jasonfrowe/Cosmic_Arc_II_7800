@@ -9,6 +9,7 @@ Chart a 64-sector galaxy of warps, starports and pirates. Defend the Ark in
 deep space with its laser and a fighter, beam creatures and ore up from
 doomed planets, trade Fuel Ore, Organics and Equipment across 11 starports,
 hunt the Relic, and fill the Ark's manifest with a pair of every species.
+The people at the ports have work for you, and know things about your ship.
 
 **[▶ Play it in your browser](https://jasonfrowe.github.io/Cosmic_Arc_II_7800/)**
 (keyboard or gamepad: the arrows, [Z] and [X]; voyages are kept in the
@@ -17,9 +18,14 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
 
 **[The manual](docs/manual/Cosmic_Arc_II_Manual_5x7.pdf)** (a 5 x 7 inch booklet).
 
+![The vault, forced open, and the Ark inside](docs/manual/img/story_vault.png)
+
 ![On a planet: the shuttle's beam lifting a creature](docs/manual/img/planet_beam.png)
 
-**Status: 1.0**, the first complete release.
+**Status: 2.0.** New since 1.0: people to talk to at every port, jobs, standing
+and favours, a story in six chapters with more than one ending, an opening, two
+more achievements, and no more scrambled screens between modes. Voyages saved
+in 1.0 still load.
 
 ## The game
 
@@ -37,10 +43,17 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
 - **Starports:** commodities (makers sell cheap, takers pay, the rim pays
   more), creature bounties, the shipyard (repairs; the hull to 250 energy at
   500 a step; holds to 20 at 1000 a step) and, in Safe Space, the Bank.
-- **The Relic**, hidden on one planet in the galaxy.
+- **11 people**, one at each port, on the TALK tab: specimens to bring them and
+  parcels to carry, with a last day to do it by. Each has their own opinion of
+  you: good standing earns a favour and then a keepsake, poor standing has to be
+  mended with a free job, and working for one can put you out of favour with
+  another.
+- **A story in six chapters**, told by the people at the ports, with more than
+  one ending. The voyage goes on after it.
+- **The Relic**, hidden on one planet in the galaxy. Think before you sell it.
 - **18 achievements**, kept with each voyage.
 - **Three saved voyages** on a SaveKey or AtariVox: saved on docking and
-  on leaving a port.
+  on leaving a port. A new one starts with a short opening (button 2 skips it).
 - **Music on two POKEYs.**
 
 ## Controls
@@ -64,7 +77,7 @@ an Atari 7800 emulator with the AstroCart's math unit and second POKEY.
   warp: there's no way back.
 - **A starport:** button 2 changes tab (trade, bounty, shipyard, talk, bank),
   the stick picks a line, fire trades; on bio-bounty, left keeps one for the
-  manifest.
+  manifest. On talk, fire takes a job or hands it over, left gives it up.
 - **The voyage screen** (after the title, with a SaveKey): pick a slot;
   fire continues it or starts a new voyage, button 2 clears it.
 - On the title, button 2 opens the hardware check; Select goes straight to a
@@ -87,10 +100,17 @@ tools/play.sh      # run it in the a7800 fork (SaveKey in port 2)
 tools/test_*.sh    # headless tests in the a7800 fork
 ```
 
-The manual: `.venv/bin/python tools/make_manual.py [--shots]` retakes the
-screenshots and prints the PDF.
+The build also writes `build/test.a78`, the same ROM without the opening, for the
+tests. What people say is in `story/people.txt`, and the story in
+`story/story.txt`: edit them and build.
+
+The manual: `.venv/bin/python tools/make_manual.py [--shots]` prints the PDF
+(`--shots` retakes the screenshots first). It needs Pillow in `.venv`
+(`python3 -m venv .venv && .venv/bin/pip install pillow`) and Google Chrome.
 
 - [Design document](docs/DESIGN.md)
+- [People, standing and jobs](docs/QUESTS.md)
+- [The story](docs/STORY.md) (spoilers!)
 - [Roadmap](docs/ROADMAP.md)
 - [Engine notes](docs/ENGINE.md): build, cart layout, RAM, pitfalls
 

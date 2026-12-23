@@ -2,7 +2,7 @@
 -- the port's screens, from a voyage given a mid-game state. Two runs with a
 -- SaveKey (PHASE): A the title, a new voyage, docked (saved), the port's
 -- tabs, then moved to a planet three jumps out: the sector view, the star
--- chart, the close-up, the achievements; B the voyage screen with it saved.
+-- chart, the close-up, the achievements; B the voyage screen with it saved; C the opening (no SaveKey).
 -- Snapshots are named (title.png, port_trade.png ...) in -snapshot_directory.
 local fields = {}
 for tag, port in pairs(manager:machine():ioport().ports) do
@@ -71,7 +71,9 @@ end
 step(340, nil, nil)
 step(20, nil, function() if phase == "A" then shot("title") end end)
 step(60, "P1 Button 1", nil)                                     -- the voyage screen
-if phase == "B" then
+if phase == "C" then                                             -- the opening (the first press began it)
+  step(20, nil, function() shot("story_vault") end)
+elseif phase == "B" then
   step(30, nil, function() shot("voyages") end)
 else
   step(30, "P1 Button 1", nil)                                   -- a new voyage, slot 1
@@ -83,9 +85,16 @@ else
   step(30, "P1 Button 2", nil)
   step(20, nil, function() shot("port_yard") end)
   step(30, "P1 Button 2", nil)
-  step(20, nil, function() shot("port_talk") end)
+  step(20, nil, nil)
   step(30, "P1 Button 2", nil)
   step(20, nil, function() shot("port_bank") end)
+  step(10, nil, function() local m, n = mem(), 0                 -- Dr Quill's port (the third), trusted
+    for k = 0, 63 do if m:read_u8(0x2680 + k) & 3 == 1 then n = n + 1
+      if n == 3 then m:write_u8(0x2590, k); m:write_u8(0x259C, k) end end end
+    m:write_u8(0x149, 14); m:write_u8(0x22FC, 2); m:write_u8(0x27FB, 2); m:write_u8(0x22FB, 0); m:write_u8(0x27F7, 1) end)
+  step(60, "P1 Button 2", nil)
+  step(20, nil, function() shot("port_talk") end)
+  step(40, "P1 Button 2", nil)
   step(10, nil, function() local m = mem()                       -- out, and on to the planet
     m:write_u8(0x22FC, 0); m:write_u8(0x22FB, 0); m:write_u8(0x27FC, 0)
     m:write_u8(0x2590, planet); m:write_u8(0x259C, planet); m:write_u8(0x27F7, 1) end)

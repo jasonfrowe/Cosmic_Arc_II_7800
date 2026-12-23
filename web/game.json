@@ -12,12 +12,13 @@
     ["Button 2: the fighter, the next page or tab, drop cargo", "[X]"],
     ["Map", "[↑] [↓] [←] [→] move the bar or the chart's cursor, [Z] chooses, [X] the next page"],
     ["Deep space", "aim with the arrows, [Z] fires, [X] launches or recalls the fighter"],
+    ["Starport", "[X] the next tab; on TALK, [Z] takes a job or hands it over, [←] gives it up"],
     ["Planet", "hold [↓] to drop the shuttle, [Z] the beam, push [↑] under the Ark to dock"]
   ],
   "about": [
-    "Generations ago the Cosmic Ark finished its rescue and was sealed away. You found it. Now its tractor beam serves the black market: chart a new 64-sector galaxy every voyage, beam rare creatures off doomed worlds, defend the Ark from asteroids, raiders and gunships, and trade at eleven starports.",
+    "Generations ago the Cosmic Ark finished its rescue and was sealed away. You found it. Now its tractor beam serves the black market: chart a new 64-sector galaxy every voyage, beam rare creatures off doomed worlds, defend the Ark from asteroids, raiders and gunships, and trade at eleven starports. The people there have work for you, long memories, and a story to tell about your ship.",
     "Built for the AstroCart: its math unit flies the ships and its two POKEY chips play the music. Your voyages are kept in the browser, as on a SaveKey.",
-    "The <a href=\"https://github.com/jasonfrowe/Cosmic_Arc_II_7800/blob/main/docs/manual/Cosmic_Arc_II_Manual_5x7.pdf\">manual</a> has the whole story."
+    "The <a href=\"https://github.com/jasonfrowe/Cosmic_Arc_II_7800/blob/main/docs/manual/Cosmic_Arc_II_Manual_5x7.pdf\">manual</a> has the rest."
   ],
   "repo": "https://github.com/jasonfrowe/Cosmic_Arc_II_7800",
   "image": "docs/manual/img/planet_beam.png"

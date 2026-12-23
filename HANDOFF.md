@@ -1,63 +1,64 @@
 # Handoff: 2026-12-23
 
 ## Where things stand
-- 1.0 is out (2026-11-28), with a playtest round on 2026-11-30. `main` was
-  clean and level with GitHub when the branch was made.
-- Work now goes on the **`quests`** branch, pushed regularly; `main` stays as released.
-- Played on the web: GitHub Pages (from `main`) and jasonrowe.org/Atari7800.
+- **2.0 is ready for review on the `quests` branch**, pushed. `main` is still 1.0
+  (2026-11-28, tag `v1.0`, and a playtest round on 2026-11-30).
+- All 34 tests pass. Every page of the manual (24, was 20) has been looked at.
+- The web versions (GitHub Pages, from `main`, and jasonrowe.org/Atari7800) are 1.0.
+
+## New since 1.0 (`docs/QUESTS.md`, `docs/STORY.md`)
+- **The TALK tab:** 11 people, a portrait each, words by standing.
+- **Jobs:** specimens and parcels, one at a time, with deadlines. They move standing
+  with the person, their opposite number and who a parcel is for.
+- **Amends:** someone in POOR standing asks for one free job, which mends it.
+- **Lady Zill** steals now and then as you leave her port, and sends pirates while she's
+  in a temper, or while you carry the Relic and she wants it.
+- **Favours and keepsakes**, and KEEPSAKES, the 17th achievement.
+- **The story:** six chapters, a false ending and a true one, THE ARK (the 18th). The
+  Relic is sold only if asked, not by docking.
+- **The opening:** the vault, the stolen Ark, Oma Brisk's advice; button 2 skips. A new
+  voyage starts docked at her port. The five pictures and the portraits are the user's.
+- **Fixed:** one galaxy in four had no blinker planet (PAIRS and SURVEY couldn't be
+  earned; saved voyages are put right too); scrambled screens between modes.
+- Voyages saved in 1.0 load, everyone a stranger and the story not begun.
+
+## Before the release
+On a real 7800, none of it seen there yet by these notes:
+1. The opening and the endings: the change from 160A to 320A part way down the screen.
+   No flicker, no jumping line; the colours on a TV.
+2. TALK: the portraits (320C beside 320A), and the pink creatures' colour, changed
+   mid-screen. The palette was matched to the emulator (`art/faces/colours.txt`
+   overrides).
+3. From the voyage screen into a new voyage and a saved one: black, then the screen.
+4. A 1.0 voyage on a SaveKey, loaded.
+
+A playtest, for the numbers (`jb_parcel`, `jb_spec` in `jobs.asm`; `qj_done` in
+`quest.asm`): the pay beside trading, the deadlines, how fast standing moves, Lady
+Zill's thefts, the favours, the lens's price. Is what to do next clear?
+
+Open questions, for the user:
+- Oma Brisk's first job can be a parcel to the outer rim, just after she's said to
+  look round first. Keep her first inside safe space?
+- The star chart's panel runs together in safe space: `PORT SSSFIRE: WARP`.
+
+## The release
+1. Merge `quests` into `main` and push: that redeploys GitHub Pages.
+2. Tag `v2.0`, and a GitHub release with `build/cosmicarc.a78` (not `test.a78`, which
+   has no opening) and the manual.
+3. jasonrowe.org: `~/Software/js7800_astrocart/player/publish.sh`, which builds the
+   committed HEAD.
 
 ## ROM left (last build)
-Bank 1 0.6K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K after the port code (and about 1.2K before the
-font), 6 4.1K, 7 4.2K, 8 about 3.3K of code. Banks 5 and 9 are full.
-Banks 1 and 4 are getting tight: put what can be there in 7.
+Bank 1 0.6K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K
+after the port code (and about 1.2K before the font), 6 4.1K, 7 4.2K, 8 about 3.3K of
+code. Banks 5 and 9 are full. Banks 1 and 4 are getting tight: put what can be there
+in 7. `quest.asm`'s saved block is full.
 
-## Quests (`docs/QUESTS.md`: the design and the order of work)
-Built:
-- **Blinkers:** about one galaxy in four had no blinker planet, so PAIRS and SURVEY
-  couldn't be earned. `gx_blink` makes sure of one, in saved voyages too. The web
-  versions still have the bug until the branch is merged and published.
-- **The TALK tab:** 11 people, a portrait each, words by standing.
-- **Paid jobs:** specimens and parcels, one at a time, with deadlines; they move
-  standing with the person, their opposite number and who a parcel is for.
-
-- **Amends:** someone in POOR standing asks for one free job, which mends it.
-- **Lady Zill** steals now and then as you leave her port; while she's in a temper
-  encounters are 30 points likelier outside safe space.
-- **Favours and keepsakes:** a TRUSTED person's favour, a FRIEND's keepsake (three with a
-  hull upgrade), and KEEPSAKES, the 17th achievement, for all 11.
-
-- **The story** (`docs/STORY.md`): six chapters on the TALK screen, the false ending and
-  the true one, THE ARK. The Relic is no longer sold by docking.
-- **The opening:** a new voyage starts with the vault, the stolen Ark and Oma Brisk's
-  advice (button 2 skips), docked at her port.
-  All five pictures are the user's (2026-12-23).
-- **Scrambled screens between modes** fixed (`gosub blank`, ENGINE.md: banks). Released 1.0
-  on `main` still has them.
-
-Next: a playtest of the story, what moves in the pictures (`art/story/README.md`, not
-begun), then the manual.
-
-First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
-deadlines were short (longer now); standing moved too fast (about half as fast now);
-offers now change with every visit. To play again: are those right?
-The numbers are in `jobs.asm` (`jb_parcel`, `jb_spec`) and `qj_done` (quest.asm).
-
-The portraits are the user's (`art/faces`; the originals were made in `~/temp`).
-The rules for changing one are in QUESTS.md section 5.
-
-Not yet seen on hardware: the TALK screen (320C beside 320A text, holey DMA off for
-rows 1-8, a colour changed mid-screen for pink creatures). Check the portraits' colours on a TV
-too: they were matched to the emulator's palette (`art/faces/colours.txt` overrides).
-
-The manual needs the TALK tab, the people, standing and jobs once they're settled.
-
-`quest.asm`'s saved block is full.
-
-## Also open (ROADMAP.md, "After 1.0")
-- Rank and high scores (the ending is in QUESTS.md; the star's collapse is dropped)
-- More upgrades and scanners; the carrier; 24 species (there are six kinds)
+## Also open (ROADMAP.md)
+- What moves in the pictures (`art/story/README.md`), not begun
+- Rank and high scores; more upgrades and scanners; the carrier; more species
 - A starport tune and an ending tune; practice modes on the title
-- Hardware checks: MARIA's time on the 40-column rows, the map's colours on a TV
+- Hardware: MARIA's time on the 40-column rows, the map's colours on a TV
 - Reserve $7400-$79FF in AtariAge's SaveKey address list
 
 ## Before changing anything

@@ -143,7 +143,8 @@ then link them together.
 - [x] The opening: the vault, the stolen Ark, setting out, and Oma Brisk's advice; the voyage starts docked; `test_story.sh`
 - [x] The story's five pictures, the user's (`art/story`)
 - [ ] What moves in them (`art/story/README.md`)
-- [ ] The manual: TALK, people, jobs, standing, the story, the Relic's new rule
+- [x] The manual: 24 pages, with TALK, people, jobs, standing, the story, the Relic's new rule
+- [ ] 2.0: hardware checks and a last playtest (HANDOFF.md), merge `quests` into `main`, tag, publish
 - [ ] Play again: the specimens' time, how fast standing moves
 - [ ] The TALK screen on hardware: 320C beside 320A, holey DMA off for rows 1-8, the pink creatures' colour change mid-screen
 - [ ] The rest: QUESTS.md section 7
