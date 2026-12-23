@@ -7,7 +7,7 @@
 - Played on the web: GitHub Pages (from `main`) and jasonrowe.org/Atari7800.
 
 ## ROM left (last build)
-Bank 1 0.8K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K after the port code (and about 1.2K before the
+Bank 1 0.7K, 2 1.3K and 3 1.7K before $A000 (the opening's pictures after), 4 0.4K after the port code (and about 1.2K before the
 font), 6 4.1K, 7 4.8K, 8 about 3.3K of code. Banks 5 and 9 are full.
 Banks 1 and 4 are getting tight: put what can be there in 7.
 
@@ -30,6 +30,8 @@ Built:
   the true one, THE ARK. The Relic is no longer sold by docking.
 - **The opening:** a new voyage starts with the vault and the stolen Ark (button 2 skips).
   All five pictures are the user's (2026-12-23).
+- **Scrambled screens between modes** fixed (`gosub blank`, ENGINE.md: banks). Released 1.0
+  on `main` still has them.
 
 Next: a playtest of the story, what moves in the pictures (`art/story/README.md`, not
 begun), then the manual.

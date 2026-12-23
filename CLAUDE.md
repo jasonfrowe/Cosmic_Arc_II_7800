@@ -57,6 +57,7 @@ the second POKEY at $0440, the SaveKey, and truly headless `-video none`.
 - **Play switches no banks**, only a change of mode does: a switch is a 16K copy
   on the AstroCart and caused rare crashes. The NMI's code and data stay in a
   fixed bank. No calls between switched banks (`tools/bankcheck.py`).
+  `gosub blank` (a black screen) before the switch, or the old screen scrambles.
 - RAM is reused by mode, so check ENGINE.md's RAM table before taking a byte.
 - Saves (`save.asm`): 384 bytes of each 512-byte slot, then the
   people's 48 with their own checksum. Another `SL_VER` reads as

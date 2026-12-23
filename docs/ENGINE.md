@@ -76,6 +76,12 @@ copy from PSRAM into block RAM (243 us), and while it runs the 6502's reads of
 $8000-$BFFF are answered from PSRAM: two copies a frame put the game's own
 code on that path about 3% of the time, and rare crashes in waves on the cart
 followed. Keep anything the NMI reads in a fixed bank.
+**A black screen first:** before a mode change switches the bank, `gosub blank` (the
+BASIC): what's showing is drawn from the bank that's leaving, and from RAM about to be
+reused, and was a scramble until the next screen (12 frames while a voyage loaded).
+It wipes the display lists too, or the next screen's first objects show old ones after
+them. `mappal` and `spacepal` then set CTRL and CHARBASE at once. Not needed between the
+map and the achievements, whose fonts are the same. `tools/test_switch.sh` checks it.
 What must stay in a fixed bank: anything the NMI runs (the music player, its
 data, the effects), anything called while another bank is in (`mu_switch`,
 `sfx`), and graphics. Each switched bank still starts with its "CA", n
@@ -320,6 +326,7 @@ tools/test_jobs.sh     # what everyone offers, checked against a search of its o
 tools/test_amends.sh   # POOR standing's free jobs, each kind done; Lady Zill's thefts, and
                        # the encounters while she's in a temper
 tools/test_rewards.sh  # every favour, before and after TRUSTED; keepsakes; KEEPSAKES
+tools/test_switch.sh   # no scrambled frames as the modes change
 tools/test_story.sh    # the opening, the six chapters, both endings, Lady Zill's deals, her pirates
 tools/test_deplete.sh  # ports restock and planets refill with jumps; a barren
                        # planet can't be landed on; a planet's creatures

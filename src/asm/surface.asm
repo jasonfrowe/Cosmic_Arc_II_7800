@@ -2917,7 +2917,8 @@ pl_scanbase
 ;                or still loose (outlined)
 ;   bottom:      the energy icon and bar (P7) | (P0) the shuttle (or lost),
 ;                its bay: [ ] empty, a creature, or ore
-; the top line's fixed part: blank at 6, the world's name at 7-11 (once)
+; the top line's fixed part: blank at 6, the world's name at 7-11, and
+; blank after it (once)
 pl_hudname
     lda #0
     sta hud_top+6
@@ -2934,6 +2935,12 @@ pl_hn_w
     iny
     cpy #12
     bne pl_hn_w
+    lda #0                  ; (deep space's WAVE n, until pl_hud's first turn)
+pl_hn_c
+    sta hud_top,y
+    iny
+    cpy #20
+    bne pl_hn_c
     rts
 
 pl_hud

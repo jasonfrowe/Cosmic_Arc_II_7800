@@ -265,14 +265,16 @@ end
   if sp_energy = 0 then goto planetlost
   if gs_test then goto planetnext
   rem leaving the planet: an encounter? (the sector's odds)
+  gosub blank
   asm
   lda #BANK_MAP
   jsr bank_in
   jsr sv_depart
 end
   if gs_go = 1 then goto encounter
-  goto sector
+  goto sectorin
 planetnext
+  gosub blank
   asm
   lda #BANK_SPACE
   jsr bank_in
@@ -282,6 +284,7 @@ end
   gosub drawstars
   goto gameloop
 planetlost
+  gosub blank
   asm
   lda #BANK_SPACE
   jsr bank_in
@@ -322,13 +325,14 @@ escapeloop
   if !joy0fire1 then fireheld = 0 : goto escapeloop
   if fireheld then goto escapeloop
   fireheld = 1
+  gosub blank
   asm
   lda #BANK_MAP
   jsr bank_in
   jsr gx_lost
   jsr sl_save
 end
-  goto sector
+  goto sectorin
   rem a new blast somewhere on the hull, while it lasts
 escboom
   if esct >= 96 then return
@@ -362,6 +366,7 @@ escmove
   rem A new game: deep space reset, the galaxy from the seed (the timing of
   rem the press), the sector map (sector.asm, bank 4: 320A text)
 newgame
+  gosub blank
   gs_seed[0] = twtick : gs_seed[1] = twtick2 : gs_seed[2] = rand : gs_seed[3] = INTIM
   asm
   lda #BANK_SPACE
@@ -378,7 +383,10 @@ newgame
   sta gs_go
 end
   if gs_go then goto scene
+  goto sectorin
 sector
+  gosub blank
+sectorin
   asm
   lda #BANK_MAP
   jsr bank_in
@@ -421,6 +429,8 @@ voyages
   jsr vs_enter
 end
   if gs_go = 1 then goto newgame
+  rem (the title stays up while the slots are read)
+  gosub blank
   gosub mappal
 vsloop
   t = 8
@@ -440,6 +450,7 @@ end
   if gs_go = 1 then goto newgame
   if gs_go = 2 then goto continue
   rem back to the title (160A, the game's font)
+  gosub blank
   asm
   lda #%01010000
   sta sCTRL
@@ -451,13 +462,14 @@ end
   goto title
   rem a saved voyage, on: deep space reset, the voyage read back (save.asm)
 continue
+  gosub blank
   asm
   lda #BANK_SPACE
   jsr bank_in
   jsr sp_new
   jsr sl_resume
 end
-  goto sector
+  goto sectorin
 
   rem the achievements (achieve.asm, bank 6: 320A, its own copy of the font)
 achieve
@@ -483,10 +495,12 @@ achloop
 end
   drawscreen
   if gs_go = 3 then goto achloop
-  goto sector
+  rem (no black frame to or from here: the banks' fonts are the same)
+  goto sectorin
   rem a starport's TALK tab (talk.asm, bank 8: 320A, and a 320C portrait);
   rem then the port's next tab
 talk
+  gosub blank
   asm
   lda #BANK_TALK
   jsr bank_in
@@ -525,8 +539,7 @@ end
   rem the story's pictures (scene.asm: 160A, and 320A under it); a blank
   rem frame before the bank changes, and after
 scene
-  clearscreen
-  drawscreen
+  gosub blank
   asm
   jsr sc_enter
   lda #MUS_TITLE
@@ -545,14 +558,13 @@ end
   jsr sc_mid
 end
   if gs_go = 5 then goto sceneloop
-  clearscreen
-  drawscreen
+  gosub blank
   asm
   jsr sc_leave
 end
   if gs_go = 5 then goto scene
   if gs_go = 4 then gosub mappal : goto talk
-  if st_scene = 4 then goto sector
+  if st_scene = 4 then goto sectorin
   asm
   lda #BANK_MAP
   jsr bank_in
@@ -563,6 +575,7 @@ end
   goto porthome
   rem an encounter on the way: deep space, a wave for the tier
 encounter
+  gosub blank
   asm
   jsr sv_leave
   lda #BANK_SPACE
@@ -573,13 +586,51 @@ end
   gosub drawstars
   goto gameloop
 landplanet
+  gosub blank
   asm
   jsr sv_leave
 end
   gosub spacepal
   goto planet
+  rem A black screen before the bank or the mode changes: what's showing is
+  rem drawn from the bank that's leaving, and from RAM about to be reused, and
+  rem would be a scramble until the next screen's drawn (a SaveKey's read or
+  rem write long). mappal and spacepal then set the new mode while it's black.
+  rem The display lists ($1880-$1FFF, 160 bytes a row) are wiped too: clearscreen
+  rem only cuts them short, and the next screen's first object would show again
+  rem whatever's after it.
+blank
+  clearscreen
+  drawscreen
+  asm
+  lda #0
+  tax
+blank_l
+  sta $1880,x
+  sta $1980,x
+  sta $1A80,x
+  sta $1B80,x
+  sta $1C80,x
+  sta $1D80,x
+  sta $1E80,x
+  sta $1F00,x
+  inx
+  bne blank_l
+end
+  return
+  rem the screen's mode and font at once (drawscreen would be a frame late:
+  rem the first screen is drawn while the black one shows)
+setmode
+  asm
+  lda sCTRL
+  sta CTRL
+  lda sCHARBASE
+  sta CHARBASE
+end
+  return
   rem the map's colours (320A text: every colour of a palette the same)
 mappal
+  gosub setmode
   BACKGRND = $00
   P0C1 = $0E : P0C2 = $0E : P0C3 = $0E
   P1C1 = $1C : P1C2 = $1C : P1C3 = $1C
@@ -595,6 +646,7 @@ mappal
   rem ======================================================================
   rem Palettes: deep space's, and a planet's
 spacepal
+  gosub setmode
   BACKGRND = $00
   rem P0 text, P1 the Ark, P2 rocks, P3 bolts, aim, turret shots, pods and
   rem the tether bar, P4 explosions and pirates, P5 stars, P6 the fighter,
