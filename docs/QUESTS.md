@@ -1,0 +1,280 @@
+# Quests: people, standing and the ending
+
+> Draft for discussion, 2026-12-23. Not built, except the blinker fix.
+> Numbers are starting points for playtesting.
+
+**Decided:** there's an ending. The dying star is story only: no timer ends the
+game. Each person has a standing with you (POOR, STRANGER, TRUSTED, FRIEND) and
+an alignment (good, neutral, evil); some quests stay locked until your standing is
+good. Good and evil people are paired off: working for one puts you out of favour
+with the other. POOR standing is mended with free jobs. FRIENDS give keepsakes,
+which count toward an achievement; a few come with a hull upgrade. Creatures already in stasis count toward a quest.
+One quest at a time, kept in the saved voyage. Placeholder portraits until the
+concept art is ready.
+
+## 1. Standing
+
+Standing is **how much one person trusts you to do what you said**. Each of the
+11 people keeps their own, 0 to 15 points, starting at 4. The player sees only
+the level:
+
+| Level | Points | What it means |
+|---|---|---|
+| POOR | 0-1 | No paid work, only amends (below) |
+| STRANGER | 2-6 | Ordinary jobs. Everyone starts here |
+| TRUSTED | 7-11 | Hard jobs, their **favour** (section 3), their part of the story |
+| FRIEND | 12-15 | A quarter more pay, and a **keepsake**, once |
+
+**What moves it**
+
+| | Points |
+|---|---|
+| An ordinary job done | +2 |
+| A hard job done | +3 |
+| ... in half the time allowed or less | +1 more |
+| A parcel handed over: the person who receives it | +1 |
+| Amends made | +3 |
+| An ordinary job done for their **opposite number** (below) | -1 |
+| A hard job done for their opposite number | -2 |
+| A job given up, at any port | -1 |
+| The Ark lost with a job in hand | -1 |
+| The deadline missed (a parcel is spoiled and leaves the holds) | -2 |
+
+So two jobs make a STRANGER trust you, and two hard ones after that make a
+FRIEND. Failing the same stranger twice makes it POOR.
+
+**Rules**
+- Below a level's points, the level goes, with its jobs and its favour.
+- Turning down an offer costs nothing. Trading, bounties and time passing don't
+  change standing: only jobs do, so the player always knows why it moved.
+- Every change is said on the screen: `PELL: STANDING UP. NOW TRUSTED`.
+
+### Alignment: four pairs
+Each good person has an opposite number among the evil ones:
+
+| Good | Evil | What's between them |
+|---|---|---|
+| **Dr Quill** | **Lady Zill** | Zill's pets end up on Quill's table |
+| **Pell** | **Juno Kesh** | Every form Pell files is a cargo Juno has to hide |
+| **Sister Ansel** | **Sango Duval** | He sells tickets to the end of the world. She'd rather he didn't |
+| **Wren Adair** | **Marrow** | Marrow sold the map to the Ark's vault |
+
+**Neutral:** Oma Brisk, Tender Six, Hollis Vane. Nobody minds work done for them.
+
+A job for one of a pair costs standing with the other, and only with them. It can
+take them all the way to POOR: from the start, three ordinary jobs for Dr Quill
+leave Lady Zill in a temper, and her pirates out looking for you. Two (enough for
+Quill to trust you) don't. So who to work for, and how far, is a real choice, and
+amends are the way back.
+
+Evil jobs **pay half as much again**: that's the temptation. The story leans on
+good and neutral people, so evil work is richer but slows the ending. It never
+closes it.
+
+### Amends
+A person in POOR standing offers one free job. It pays nothing and has no
+deadline, so it can't be failed:
+
+| | |
+|---|---|
+| Donation | 300 credits in safe space, 500 core, 800 mid-rim, 1,200 outer rim |
+| Delivery | A parcel to a port, unpaid |
+| Creatures | Two of a common kind, for nothing |
+| Pirates | Destroy 5 to 10 of them, by tier |
+
+Which one is offered suits the person (Lady Zill wants pets, Marrow wants pirates)
+and changes every ten stardates. Amends lift them back to STRANGER, and don't
+cost anything with the opposite number.
+
+## 2. Jobs
+
+| | Specimens | Courier |
+|---|---|---|
+| Task | Bring creatures of the kinds named | Take a parcel to a named port |
+| Done | Back with the same person | On docking there |
+| Holds | What the creatures take anyway | 2, 3 or 4, by size |
+| Ordinary | 2 or 3, of one or two kinds | 2 or 3 holds, up to 8 warps |
+| Hard | 3 different kinds, the rarer ones | 4 holds, into the outer rim |
+| Pay | About twice their bounties here | 50, + 40 a warp, + 30 a hold |
+
+Evil people pay half as much again; a FRIEND a quarter more.
+
+- **Time** is in stardates (warps): twice the shortest route, plus 4. For
+  specimens, the route is to a planet whose level has those kinds, and back.
+  Arriving on the last day counts.
+- **The destination** is marked on the star chart, even if not yet visited.
+- **Offers** last ten stardates: the same offer from the same person, whatever is
+  reloaded. A job finished, failed or given up closes that person's offers until
+  the next ten.
+- **Blinkers** are never asked for in a job: only the story needs them.
+- **The BOUNTY tab** marks a kind the job needs, so it isn't sold by mistake.
+
+## 3. The cast
+
+Ports are numbered in order of sector, so each person always lives in the same
+part of the galaxy, though the sector changes with every voyage. Names fit 12
+characters; a line of talk is up to 38.
+
+| # | Where | Who | Side | Jobs | Favour, when TRUSTED | Keepsake, from a FRIEND |
+|---|---|---|---|---|---|---|
+| 1 | Home, sector 1 | **OMA BRISK**, dockmaster and banker | Neutral | Courier | Lose the Ark and keep a fifth of your credits, not a tenth | The key to the vault you robbed |
+| 2 | Safe space | **PELL**, junior shipping clerk | Good | Courier | 3 more stardates on every courier job | Form Nine, framed |
+| 3 | Safe space | **DR QUILL**, animal doctor | Good | Specimens | Kept pairs survive losing the Ark | A fang, pulled from her arm |
+| 4 | Core | **LADY ZILL**, rich and bored | Evil | Specimens | A quarter more on her port's bounties | A jewelled collar in your size |
+| 5 | Core | **TENDER SIX**, a dockyard machine | Neutral | Courier | Repairs at half price there | One of the Ark's first plates (**+ hull**) |
+| 6 | Mid-rim, 16-23 | **HOLLIS VANE**, chartmaker | Neutral | Courier | Every port shown on your chart | His first chart, all wrong |
+| 7 | Mid-rim, 24-31 | **SISTER ANSEL**, watcher of the star | Good | Both | Nebulae no more dangerous than open space | A smoked-glass lens |
+| 8 | Mid-rim, 32-40 | **JUNO KESH**, smuggler | Evil | Courier | No encounters when leaving a port | A badge she cut off, and plating nobody will miss (**+ hull**) |
+| 9 | Outer rim, 41-48 | **SANGO DUVAL**, showman | Evil | Specimens | His port's bounties don't fall as you sell | A front-row ticket, good for life |
+| 10 | Outer rim, 49-56 | **MARROW**, bounty broker | Evil | Both | Pirates pay double | Your own wanted poster |
+| 11 | Outer rim, 57-64 | **WREN ADAIR**, last of the Ark's crew | Good | Specimens | A blinker world shown on your chart | Her brass bell (**+ hull**) |
+
+A keepsake is kept for good: losing the standing, or the Ark, doesn't take it. So
+all 11 can be collected in one voyage, one of a pair and then the other. **+ hull** is one free
+hull upgrade (500 credits if the hull is already at its most).
+
+**1. Oma Brisk.** Seventies, broad, reading glasses on a chain, a ledger under
+one arm. She logged your salvage claim and never asked what was in the vault.
+> YOU'RE LATE, YOU'RE SCORCHED, AND YOU
+> OWE ME A SIGNATURE. SIT DOWN.
+
+**2. Pell.** Nineteen, uniform a size too big, stylus behind the ear. First
+posting. Follows every rule and is thrilled to meet someone who doesn't.
+> FORM NINE SAYS NO POACHERS. FORM TEN
+> DOESN'T MENTION IT. SIGN FORM TEN.
+
+**3. Dr Quill.** Fifties, sleeves rolled, bite scars to the elbow. Treats what
+collectors throw away. Dislikes your work; needs your beam.
+> I DON'T LIKE HOW YOU GOT THEM. I LIKE
+> THAT THEY'RE ALIVE. KEEP IT THAT WAY.
+
+**4. Lady Zill.** Seventies, tall, powdered, ropes of pearls, a lidded basket on
+her arm with something moving in it. Bored since her fourth husband. Everything
+you bring her is a new pet until the next one.
+> OH, DARLING, IT BITES! I'LL TAKE TWO.
+> WHATEVER BECAME OF THE LAST ONE?
+
+She pays the best of anyone in the core, and **she can't be trusted**:
+- **She steals.** Dock at her port and, one time in five, something is gone when
+  you leave: a creature from stasis, or a tenth of the credits aboard (500 at
+  most). At most once in ten stardates, whatever your standing.
+  `YOU ARE ONE GLIDER LIGHT. LADY ZILL WAVES.`
+- **What she never takes:** the bank's savings (a reason to use it), kept pairs,
+  the Relic, a parcel, or a creature the job in hand needs.
+- **She holds a grudge.** While her standing is POOR she pays pirates to find you:
+  15% more chance of an encounter everywhere outside safe space, until you make
+  amends. Hers are always creatures or a donation.
+
+**5. Tender Six.** One round eye, mismatched arms, old yellow paint. Sold for
+scrap generations ago, it still recognises your engine.
+> YOUR LEFT COUPLING IS LOOSE. IT WAS
+> LOOSE BEFORE. I REMEMBER THIS SHIP.
+
+**6. Hollis Vane.** Sixties, thin, ink to the wrists, spectacles pushed up. Has
+charted all 64 sectors and visited four.
+> MY CHART SAYS THERE'S A WARP THERE. IF
+> THERE ISN'T, DO WRITE. IF YOU CAN.
+
+**7. Sister Ansel.** Ageless, shaved head, one lens over one eye. Her order has
+measured the star every day for three hundred years.
+> IT WAS DIMMER TODAY. IT IS ALWAYS
+> DIMMER TODAY. TEA?
+
+**8. Juno Kesh.** Fifties, silver braid, a pilot's jacket with the badges cut off.
+Says she's retired. Knows every raider by name, and taught half of them.
+> DON'T SHAKE IT. DON'T SCAN IT. AND IF
+> IT STARTS HUMMING, HUM BACK.
+
+**9. Sango Duval.** Forties, waxed moustache, a coat with too many buttons. Tours
+the rim with a creature show that is always one act short.
+> THEY HAVE SEEN HOPPERS HOP. BRING ME
+> SOMETHING THAT MAKES THEM SPILL TEA.
+
+**10. Marrow.** Heavy, hooded, one metal hand. Buys and sells pirate names from a
+back table. Says very little.
+> SIT. NOT THERE. THAT CHAIR'S PAID FOR.
+
+**11. Wren Adair.** Thirties, patched pressure suit, a small brass bell at her
+neck. Her family stayed by the vault to wait for the Ark. You took it.
+> WE KEPT A LIGHT ON FOR THAT SHIP. YOU
+> COULD HAVE KNOCKED.
+
+## 4. The story
+
+The manual already says the Ark was *stripped of its beacons*. **The Relic is the
+last of them.** The beacon called survivors to the Ark. Lit again, it can lead
+Alpha Ro's people out before the star goes.
+
+| | Chapter | Given by | To do |
+|---|---|---|---|
+| 1 | The Old Ledger | Oma Brisk, TRUSTED | Carry the Ark's first logbook to Tender Six |
+| 2 | What It Remembers | Tender Six, TRUSTED | Carry its memory core to Sister Ansel, who names the day the star will fail |
+| 3 | Two by Two | Dr Quill, TRUSTED | Keep one of each of the five common kinds |
+| 4 | The Last Beacon | Wren Adair, STRANGER or better | Bring her the Relic. Lady Zill offers 10,000 for it |
+| 5 | The Ark | Wren Adair | A pair of all six kinds kept, then home to sector 1. The beacon is lit: the ending |
+
+- Chapters have no deadline. One takes the quest slot, but can be set down and
+  taken up again without losing standing.
+- A chapter done stays done, whatever standing does later.
+- After the ending the voyage goes on.
+- **The Relic:** today the first port you dock at takes it for 5,000. From
+  chapter 4 it would stay aboard until you choose. If it has already been sold,
+  Lady Zill has it, and will sell it back: the story can never lock.
+- The star dims as the chapters pass. It's never a clock: nothing ends the voyage.
+
+### Blinkers (fixed 2026-12-23)
+About one galaxy in four had no blinker planet, so PAIRS and SURVEY couldn't be
+earned and chapter 5 couldn't have been finished. `gx_blink` (sector.asm) now makes
+sure of one, in saved voyages too.
+
+## 5. The screen
+
+`TALK` is a new tab at every port, opening its own screen (40 x 12):
+
+```
+ TRADE  BOUNTY  SHIPYARD  BANK  TALK      row 0
+ +--------+  DR QUILL                     rows 1-5: portrait, name,
+ |portrait|  ANIMAL DOCTOR                standing
+ |        |  TRUSTED
+ +--------+
+ I DON'T LIKE HOW YOU GOT THEM. I LIKE    rows 6-8: what they say
+ THAT THEY'RE ALIVE.
+ 2 GLIDERS, 1 BURROWER  BY 60  PAYS 540   row 9: the job
+ > TAKE THE JOB      NOT NOW              row 10
+```
+
+The job in hand also shows on the sector view: `QUILL: 1/3  BY 60`.
+
+**Portraits (provisional, to be proven with a placeholder before final art):**
+40 x 80 pixels, each twice as wide as it is high, so square on the screen. Six
+colours and a background. Text beside a picture in this mode is the untested
+part; if MARIA won't do both on one line, the name moves below the picture.
+For concept art: a square frame, head and shoulders, a plain dark background,
+and a strong outline. Each of the 11 has one feature meant to read when small
+(Oma glasses, Pell stylus, Quill scars, Zill pearls and basket, Tender Six its eye,
+Vane spectacles, Ansel lens, Juno braid, Duval moustache, Marrow hood, Wren bell).
+
+## 6. Fitting it in
+
+- **Saved:** about 30 bytes (standing 6, the job about 14, offers used, chapter,
+  keepsakes 2, the last theft). RAM at `var0`-`var99`; a chunk in each save slot's spare 128 bytes with
+  its own mark and checksum, so version 1 voyages load with a clean slate.
+- **ROM:** art for 11 portraits is about 9K, plus a 4K font: one empty bank. The
+  words and the code take another.
+- **Lady Zill's pirates:** `sv_encroll` already adds extra odds (`sv_t3`).
+- **Pirates to destroy:** counted from `gs_kills`, which is already kept.
+- **Achievements:** the 4 x 4 screen and its two saved bytes are full. KEEPSAKES
+  (all 11) and the ending need a fifth row and a byte in the new chunk.
+
+## 7. Order of work
+1. ~~Blinkers guaranteed~~ (done 2026-12-23).
+2. The TALK screen with a placeholder portrait, all 11 people, standing saved.
+3. Specimens and courier jobs, offers, deadlines, alignment. Playtest the pay, the
+   time and how fast standing moves.
+4. POOR standing and amends; Lady Zill's thefts and pirates.
+5. Favours, keepsakes, the achievements' fifth row.
+6. The story and the ending. Then the final portraits and the manual.
+
+## 8. Later
+- Grudges for others in POOR standing, as Lady Zill's.
+- Pirate hunts, supply runs and passengers as paid jobs.
