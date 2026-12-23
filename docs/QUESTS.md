@@ -233,6 +233,8 @@ neck. Her family stayed by the vault to wait for the Ark. You took it.
 
 ## 4. The story
 
+> `STORY.md` is the fuller draft (2026-12-24, to be agreed). Where they differ, it wins.
+
 The manual already says the Ark was *stripped of its beacons*. **The Relic is the
 last of them.** The beacon called survivors to the Ark. Lit again, it can lead
 Alpha Ro's people out before the star goes.

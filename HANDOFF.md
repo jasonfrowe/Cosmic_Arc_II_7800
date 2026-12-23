@@ -26,7 +26,7 @@ Built:
 - **Favours and keepsakes:** a TRUSTED person's favour, a FRIEND's keepsake (three with a
   hull upgrade), and KEEPSAKES, the 17th achievement, for all 11.
 
-Next: **the story and the ending** (section 4; section 7, step 6), then the manual.
+Next: **the story and the ending** (drafted in `docs/STORY.md`, waiting for the user's word; section 7, step 6), then the manual.
 
 First playtest (2026-12-23): the pay is good beside trading, fine for now; specimens'
 deadlines were short (longer now); standing moved too fast (about half as fast now);
