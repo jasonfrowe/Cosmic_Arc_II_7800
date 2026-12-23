@@ -486,6 +486,8 @@ talk
   jsr tk_enter
 end
 talkloop
+  sp_joy = 8
+  if joy0left then sp_joy = 6
   sp_fire = 0
   if joy0fire1 then sp_fire = 1
   sp_fire2 = 0
@@ -751,6 +753,8 @@ end
   .byte "CA",4
 end
   inline sector.asm
+  inline jobs.asm
+  inline names.asm
   asm
   if . > $A000
   echo "bank 4: the code reaches the font's place ($A000)"

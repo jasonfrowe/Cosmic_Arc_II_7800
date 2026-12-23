@@ -6,7 +6,7 @@
 ;   0     the tab bar
 ;   1-4   the portrait (columns 1-7), the name, the title, the standing
 ;   6-8   what they say
-;   10-11 (the job, later) and the help
+;   9-11  the job: offered, or in hand; what the buttons do
 ;
 ; The portrait is in 320C (the write mode bit in its display list entries),
 ; which MARIA mixes with the text's 320A on the same lines: a byte is four
@@ -52,6 +52,8 @@ tk_en_h
     sta sv_pf
     sta sv_pf2
     sta sv_dirty
+    lda #6
+    sta sv_pjoy
     rts
 
 ; (after the last frame's been drawn, without the portrait)
@@ -78,6 +80,27 @@ tk_frame
     lda #SFX_BEEP
     jsr sfx
 tk_f_b
+    lda gs_go
+    beq tk_f_p
+    lda sp_fire             ; fire (fresh): take the job, hand it over; left:
+    beq tk_f_l              ;  give it up (words.asm qw_act)
+    lda sv_pf
+    bne tk_f_l
+    lda #1
+    bne tk_f_a
+tk_f_l
+    lda sp_joy
+    cmp sv_pjoy
+    beq tk_f_p
+    cmp #6
+    bne tk_f_p
+    lda #2
+tk_f_a
+    sta tk_act
+    sta sv_dirty
+tk_f_p
+    lda sp_joy
+    sta sv_pjoy
     lda sp_fire
     sta sv_pf
     lda sp_fire2

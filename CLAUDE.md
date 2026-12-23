@@ -42,7 +42,7 @@ the second POKEY at $0440, the SaveKey, and truly headless `-video none`.
   `sector` (galaxy, map, travel), `port` (starports), `achieve` `voyages`
   (close-up, achievements, voyage screen), `text40` (40-column screens),
   `save` `savekey`, `sound`, `common` (shared by modes)
-- `quest` (standing, its save chunk), `talk` (the TALK screen, bank 8), `words` (bank 7)
+- `quest` (standing, the job in hand, their save chunk), `jobs` (what's offered, bank 4), `talk` (the TALK screen, bank 8), `words` (bank 7)
 - `story/people.txt` (what people say), `art/faces/*.png` (portraits: QUESTS.md 5)
 - `tools/gfx.py`, `music.py`, `planet.py`, `people.py`, `faces.py` generate `src/gfx` and
   `src/gen`: edit the tool or its source

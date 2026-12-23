@@ -1,6 +1,7 @@
 ; ===========================================================================
 ; The TALK screen's words (bank 7): written into the text rows by qw_build,
-; called from bank 1 (tk_words). The words themselves are people.asm, from
+; called from bank 1 (tk_words); before it, qw_act does what the player asked
+; (take the job, hand it over, give it up). The words themselves are people.asm, from
 ; story/people.txt (tools/people.py): a record each, name 12, title 26,
 ; then three lines of 38 for each level of standing.
 ; ===========================================================================
@@ -40,21 +41,13 @@ qw_build
     ldy #>qw_s_st
     ldx #10
     jsr sv_puts
-    ldx tk_lvl
-    lda qw_lvink,x
-    jsr sv_pen
     lda tk_lvl
-    asl
-    asl
-    asl
-    adc #<qw_lv
-    pha
-    lda #>qw_lv
-    adc #0
-    tay
-    pla
-    ldx #8
-    jsr sv_puts
+    jsr qw_level
+    lda tk_pg               ; what's happened, or what they say
+    cmp #1
+    bne qw_b_say
+    jmp qw_news
+qw_b_say
     ldx tk_lvl              ; what they say: rows 6-8
     beq qw_b_s
 qw_b_l
@@ -74,15 +67,537 @@ qw_b_r
     inx
     cpx #9
     bne qw_b_r
-    ldx #11                 ; the help
+    ; fall through
+
+; ---- the job (rows 9-11) ----
+qw_job
+    lda qj_st
+    beq qw_j_o
+    jmp qw_j_hand
+qw_j_o
+    lda tk_lvl              ; none in hand: theirs, if they've one
+    bne qw_j_o1
+    ldx #9
+    lda #1
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_poor
+    ldx #>qw_s_poor
+    jsr qw_line
+    jmp qw_help
+qw_j_o1
+    jsr qs_isshut
+    bne qw_j_none
+    lda jo_st
+    bne qw_j_offer
+qw_j_none
+    ldx #9
+    lda #1
+    jsr sv_at
+    lda #P_CYAN
+    jsr sv_pen
+    lda #<qw_s_none
+    ldx #>qw_s_none
+    jsr qw_line
+    jsr qs_era              ; (the next era's first day)
+    sec
+    lda #10
+    sbc tk_rem
+    clc
+    adc gs_date
+    sta sv_t0
+    lda gs_date+1
+    adc #0
+    sta sv_t1
+    jsr sv_dec4
+    jmp qw_help
+qw_j_offer
+    lda #jo_st-qj_st
+    jsr qw_task
+    ldx #10
+    lda #1
+    jsr sv_at
+    clc                     ; by when
+    lda gs_date
+    adc jo_time
+    sta sv_t0
+    lda gs_date+1
+    adc #0
+    sta sv_t1
+    jsr qw_by
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_pays-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    lda jo_pay
+    jsr sv_bcd
+    lda jo_pay+1
+    jsr sv_bcd
+    lda jo_size
+    beq qw_j_ns
+    pha
+    lda #2
+    jsr sv_skip
+    pla
+    jsr tx_digit
+    jsr sv_putc
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_holds-qw_s_0
+    jsr qw_say
+qw_j_ns
+    lda jo_st
+    bpl qw_j_nh
+    lda #P_GOLD
+    jsr sv_pen
+    ldx #qw_s_hard-qw_s_0
+    jsr qw_say
+qw_j_nh
+    lda tk_pg
+    cmp #3
+    bne qw_j_nr
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_room
+    ldx #>qw_s_room
+    jsr qw_line
+    rts
+qw_j_nr
+    ldx #11
     lda #1
     jsr sv_at
     lda #P_GREY
     jsr sv_pen
-    lda #<qw_s_help
-    ldy #>qw_s_help
-    ldx #18
+    lda #<qw_s_take
+    ldx #>qw_s_take
+    jsr qw_line
+    rts
+
+; the job in hand
+qw_j_hand
+    lda #0
+    jsr qw_task
+    ldx #10
+    lda #1
+    jsr sv_at
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_for-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    ldx qj_who
+    jsr qw_name
+    lda #2
+    jsr sv_skip
+    lda qj_size
+    bne qw_jh_p
+    jsr qj_count
+    sty qn_a
+    jsr tx_digit
+    jsr sv_putc
+    lda #("/"-32)*2
+    jsr sv_putc
+    lda qn_a
+    jsr tx_digit
+    jsr sv_putc
+    jmp qw_jh_b
+qw_jh_p
+    jsr tx_digit
+    jsr sv_putc
+    ldx #qw_s_holds-qw_s_0
+    jsr qw_say
+qw_jh_b
+    lda #2
+    jsr sv_skip
+    lda qj_due
+    sta sv_t0
+    lda qj_due+1
+    sta sv_t1
+    jsr qw_by
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda tk_pg
+    cmp #2
+    bne qw_jh_ns
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_sure
+    ldx #>qw_s_sure
+    jsr qw_line
+    rts
+qw_jh_ns
+    jsr qw_ready
+    bcc qw_jh_g
+    lda #P_GOLD
+    jsr sv_pen
+    lda #<qw_s_hand
+    ldx #>qw_s_hand
+    jsr qw_line
+    rts
+qw_jh_g
+    lda #P_GREY
+    jsr sv_pen
+    lda #<qw_s_give
+    ldx #>qw_s_give
+    jsr qw_line
+    rts
+
+qw_help
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda #P_GREY
+    jsr sv_pen
+    lda #<qw_s_tab
+    ldx #>qw_s_tab
+    jsr qw_line
+    rts
+
+; what the job is, row 9 (A: 0 the one in hand, or the offer's place after it)
+qw_task
+    sta qn_a
+    ldx #9
+    lda #1
+    jsr sv_at
+    lda #P_CYAN
+    jsr sv_pen
+    ldy qn_a
+    lda qj_st,y
+    and #3
+    cmp #JOB_PARCEL
+    beq qw_t_p
+    ldx #qw_s_want-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    lda #0
+    sta qn_x                ; (the kind)
+    sta qn_r                ; (one's been written)
+qw_t_l
+    lda qn_a
+    clc
+    adc qn_x
+    tay
+    lda qj_want,y
+    beq qw_t_n
+    pha
+    lda qn_r
+    beq qw_t_f
+    lda #(","-32)*2
+    jsr sv_putc
+    lda #1
+    jsr sv_skip
+qw_t_f
+    inc qn_r
+    pla
+    pha
+    jsr tx_digit
+    jsr sv_putc
+    lda #1
+    jsr sv_skip
+    ldx qn_x
+    lda qw_kat,x
+    clc
+    adc #<qw_kinds
+    pha
+    lda #>qw_kinds
+    adc #0
+    tay
+    lda qw_kln,x
+    tax
+    pla
+    jsr sv_puts
+    pla
+    cmp #2
+    bcc qw_t_n
+    lda #("S"-32)*2
+    jsr sv_putc
+qw_t_n
+    inc qn_x
+    lda qn_x
+    cmp #5
+    bne qw_t_l
+    rts
+qw_t_p
+    ldx #qw_s_parcel-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    ldy qn_a
+    lda qj_dst,y
+    sta qn_x
+    clc
+    adc #1
+    jsr sv_dec2
+    lda #(","-32)*2
+    jsr sv_putc
+    lda #1
+    jsr sv_skip
+    ldy qn_x                ; whose port that is
+    ldx #0
+qw_t_w
+    dey
+    bmi qw_t_wd
+    lda gx_info,y
+    and #3
+    cmp #GT_PORT
+    bne qw_t_w
+    inx
+    bne qw_t_w
+qw_t_wd
+    jmp qw_name
+
+; BY and the date in sv_t0, sv_t1
+qw_by
+    lda #P_CYAN
+    jsr sv_pen
+    ldx #qw_s_by-qw_s_0
+    jsr qw_say
+    lda #P_WHITE
+    jsr sv_pen
+    jmp sv_dec4
+
+; person X's name, without the spaces after it
+qw_name
+    lda qw_plo,x
+    sta tk_pl
+    lda qw_phi,x
+    sta tk_ph
+    sta sv_src+1
+    lda tk_pl
+    sta sv_src
+    ldy #QW_TITLE
+qw_n_l
+    dey
+    lda (sv_src),y
+    beq qw_n_l
+    iny
+    tya
+    tax
+    lda tk_pl
+    ldy tk_ph
     jmp sv_puts
+
+; C = 1: the job's specimens are all aboard, and its person's here
+qw_ready
+    lda qj_st
+    and #3
+    cmp #JOB_SPEC
+    bne qw_r_no
+    lda qj_who
+    cmp tk_who
+    bne qw_r_no
+    jsr qj_count
+    sty qn_a
+    cmp qn_a
+    rts                     ; (as many as wanted: C = 1)
+qw_r_no
+    clc
+    rts
+
+; ---- the news (rows 6-9): what's done, who thinks what of it ----
+qw_news
+    ldx #6
+    lda #1
+    jsr sv_at
+    lda #P_GOLD
+    jsr sv_pen
+    ldx tk_ev
+    lda qw_evs,x
+    tax
+    jsr qw_say
+    lda tk_ev
+    cmp #QE_GAVEUP
+    beq qw_nw_s
+    lda qj_pay              ; (as it was)
+    jsr sv_bcd
+    lda qj_pay+1
+    jsr sv_bcd
+    ldx #qw_s_cred-qw_s_0
+    jsr qw_say
+qw_nw_s
+    lda #0
+    sta tk_i
+qw_nw_l
+    ldy tk_i
+    cpy qn_n
+    beq qw_nw_d
+    tya
+    clc
+    adc #7
+    tax
+    lda #1
+    jsr sv_at
+    lda #P_WHITE
+    jsr sv_pen
+    ldy tk_i
+    ldx qn_who,y
+    jsr qw_name
+    ldy tk_i
+    ldx #qw_s_up-qw_s_0
+    lda qn_dir,y
+    bne qw_nw_u
+    ldx #qw_s_down-qw_s_0
+qw_nw_u
+    stx qn_a
+    lda #P_CYAN
+    jsr sv_pen
+    ldx qn_a
+    jsr qw_say
+    ldy tk_i
+    ldx qn_who,y
+    lda qs_stand,x
+    jsr qs_level
+    jsr qw_level
+    inc tk_i
+    bne qw_nw_l
+qw_nw_d
+    ldx #11
+    lda #1
+    jsr sv_at
+    lda #P_GREY
+    jsr sv_pen
+    lda #<qw_s_on
+    ldx #>qw_s_on
+    jsr qw_line
+    rts
+qw_evs    .byte qw_s_ev0-qw_s_0, qw_s_ev1-qw_s_0, qw_s_ev2-qw_s_0
+
+; ---- what the player asked for (tk_act: 1 fire, 2 left) ----
+qw_act
+    ldx tk_act
+    lda #0
+    sta tk_act
+    dex
+    bmi qw_a_x
+    beq qw_a_left_far481
+    jmp qw_a_left
+qw_a_left_far481
+    lda tk_pg               ; fire: on from the news, or a question
+    beq qw_a_f
+qw_a_ok
+    lda #0
+    sta tk_pg
+    lda #SFX_BEEP
+    jmp sfx
+qw_a_f
+    lda qj_st
+    beq qw_a_take
+    jsr qw_ready            ; the specimens handed over
+    bcc qw_a_x
+    ldx #4
+qw_a_h
+    sec
+    lda gs_stasis,x
+    sbc qj_want,x
+    sta gs_stasis,x
+    dex
+    bpl qw_a_h
+    lda #$FF
+    jsr qj_done
+    lda #QE_SPEC
+    ldy #SFX_CLEAR
+qw_a_ev
+    sta tk_ev
+    lda #1
+    sta tk_pg
+    tya
+    jmp sfx
+qw_a_x
+    rts
+qw_a_take
+    lda tk_lvl              ; the job taken: theirs to give, room for it
+    beq qw_a_x
+    lda jo_st
+    beq qw_a_x
+    jsr qs_isshut
+    bne qw_a_x
+    jsr pt_holdused
+    clc
+    adc jo_size
+    sta qn_a
+    ldx gs_uhold
+    lda up_holds,x
+    cmp qn_a
+    bcs qw_a_t
+    lda #3
+    sta tk_pg
+    lda #SFX_HIT
+    jmp sfx
+qw_a_t
+    ldx #JOB_LEN-1
+qw_a_tl
+    lda jo_st,x
+    sta qj_st,x
+    dex
+    bpl qw_a_tl
+    clc
+    lda gs_date
+    adc qj_time
+    sta qj_due
+    lda gs_date+1
+    adc #0
+    sta qj_due+1
+    lda #SFX_DELIVER
+    jmp sfx
+qw_a_left
+    lda tk_pg               ; left: give it up (asked twice)
+    cmp #1
+    beq qw_a_x
+    ldx qj_st
+    beq qw_a_x
+    cmp #2
+    beq qw_a_g
+    lda #2
+    sta tk_pg
+    lda #SFX_BEEP
+    jmp sfx
+qw_a_g
+    lda #-1
+    jsr qj_fail
+    lda #QE_GAVEUP
+    ldy #SFX_LOST
+    beq qw_a_ev_far566
+    jmp qw_a_ev
+qw_a_ev_far566
+
+; the string at X:A, to its $FF, to sv_dst
+qw_line
+    sta sv_src
+    stx sv_src+1
+    ldy #0
+qw_ln_l
+    lda (sv_src),y
+    cmp #$FF
+    beq qw_ln_r
+    sta (sv_dst),y
+    iny
+    bne qw_ln_l
+qw_ln_r
+    tya
+    jmp sv_skip
+; the string at qw_s_0 + X, to its $FF, to sv_dst
+qw_say
+    ldy #0
+qw_sy_l
+    lda qw_s_0,x
+    cmp #$FF
+    beq qw_sy_r
+    sta (sv_dst),y
+    inx
+    iny
+    bne qw_sy_l
+qw_sy_r
+    tya
+    jmp sv_skip
 
 ; the next X characters of the record to sv_dst
 qw_put
@@ -102,6 +617,25 @@ qw_add
 qw_a_r
     rts
 
+; level A, in its colour
+qw_level
+    pha
+    tax
+    lda qw_lvink,x
+    jsr sv_pen
+    pla
+    asl
+    asl
+    asl
+    adc #<qw_lv
+    pha
+    lda #>qw_lv
+    adc #0
+    tay
+    pla
+    ldx #8
+    jmp sv_puts
+
 qw_lvink  .byte P_GOLD, P_WHITE, P_CYAN, P_CYAN
 qw_lv
     .byte ("P"-32)*2,("O"-32)*2,("O"-32)*2,("R"-32)*2,0,0,0,0   ; 'POOR    ' (8)
@@ -109,4 +643,33 @@ qw_lv
     .byte ("T"-32)*2,("R"-32)*2,("U"-32)*2,("S"-32)*2,("T"-32)*2,("E"-32)*2,("D"-32)*2,0   ; 'TRUSTED ' (8)
     .byte ("F"-32)*2,("R"-32)*2,("I"-32)*2,("E"-32)*2,("N"-32)*2,("D"-32)*2,0,0   ; 'FRIEND  ' (8)
 qw_s_st .byte ("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,0   ; 'STANDING  ' (10)
-qw_s_help .byte ("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2   ; 'BUTTON 2: NEXT TAB' (18)
+; the kinds, one after another: where each starts, how long
+qw_kat    .byte 0, 6, 12, 18, 26
+qw_kln    .byte 6, 6, 6, 8, 6
+qw_kinds .byte ("W"-32)*2,("A"-32)*2,("L"-32)*2,("K"-32)*2,("E"-32)*2,("R"-32)*2,("H"-32)*2,("O"-32)*2,("P"-32)*2,("P"-32)*2,("E"-32)*2,("R"-32)*2,("R"-32)*2,("U"-32)*2,("N"-32)*2,("N"-32)*2,("E"-32)*2,("R"-32)*2,("B"-32)*2,("U"-32)*2,("R"-32)*2,("R"-32)*2,("O"-32)*2,("W"-32)*2,("E"-32)*2,("R"-32)*2,("G"-32)*2,("L"-32)*2,("I"-32)*2,("D"-32)*2,("E"-32)*2,("R"-32)*2   ; 'WALKERHOPPERRUNNERBURROWERGLIDER' (32)
+; short ones (qw_say: an offset, so 256 bytes of them), each to its $FF
+qw_s_0
+qw_s_ev0 .byte ("P"-32)*2,("A"-32)*2,("R"-32)*2,("C"-32)*2,("E"-32)*2,("L"-32)*2,0,("D"-32)*2,("E"-32)*2,("L"-32)*2,("I"-32)*2,("V"-32)*2,("E"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("."-32)*2,0,("P"-32)*2,("A"-32)*2,("I"-32)*2,("D"-32)*2,0,$FF   ; 'PARCEL DELIVERED. PAID '
+qw_s_ev1 .byte ("H"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("E"-32)*2,("D"-32)*2,0,("O"-32)*2,("V"-32)*2,("E"-32)*2,("R"-32)*2,("."-32)*2,0,("P"-32)*2,("A"-32)*2,("I"-32)*2,("D"-32)*2,0,$FF   ; 'HANDED OVER. PAID '
+qw_s_ev2 .byte ("J"-32)*2,("O"-32)*2,("B"-32)*2,0,("G"-32)*2,("I"-32)*2,("V"-32)*2,("E"-32)*2,("N"-32)*2,0,("U"-32)*2,("P"-32)*2,$FF   ; 'JOB GIVEN UP'
+qw_s_want .byte ("W"-32)*2,("A"-32)*2,("N"-32)*2,("T"-32)*2,("E"-32)*2,("D"-32)*2,(":"-32)*2,0,$FF   ; 'WANTED: '
+qw_s_parcel .byte ("P"-32)*2,("A"-32)*2,("R"-32)*2,("C"-32)*2,("E"-32)*2,("L"-32)*2,0,("T"-32)*2,("O"-32)*2,0,("S"-32)*2,("E"-32)*2,("C"-32)*2,0,$FF   ; 'PARCEL TO SEC '
+qw_s_by .byte ("B"-32)*2,("Y"-32)*2,0,$FF   ; 'BY '
+qw_s_pays .byte 0,0,("P"-32)*2,("A"-32)*2,("Y"-32)*2,("S"-32)*2,0,$FF   ; '  PAYS '
+qw_s_holds .byte 0,("H"-32)*2,("O"-32)*2,("L"-32)*2,("D"-32)*2,("S"-32)*2,$FF   ; ' HOLDS'
+qw_s_hard .byte 0,0,("H"-32)*2,("A"-32)*2,("R"-32)*2,("D"-32)*2,$FF   ; '  HARD'
+qw_s_for .byte ("F"-32)*2,("O"-32)*2,("R"-32)*2,0,$FF   ; 'FOR '
+qw_s_cred .byte 0,("C"-32)*2,("R"-32)*2,("E"-32)*2,("D"-32)*2,("I"-32)*2,("T"-32)*2,("S"-32)*2,$FF   ; ' CREDITS'
+qw_s_up .byte 0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("U"-32)*2,("P"-32)*2,(":"-32)*2,0,$FF   ; ' STANDING UP: '
+qw_s_down .byte 0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0,$FF   ; ' STANDING DOWN: '
+; whole lines (qw_line)
+qw_l_0
+qw_s_take .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("T"-32)*2,("A"-32)*2,("K"-32)*2,("E"-32)*2,0,("J"-32)*2,("O"-32)*2,("B"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: TAKE JOB   BUTTON 2: NEXT TAB'
+qw_s_hand .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("H"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,0,("O"-32)*2,("V"-32)*2,("E"-32)*2,("R"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: HAND OVER   BUTTON 2: NEXT TAB'
+qw_s_give .byte ("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2,(":"-32)*2,0,("G"-32)*2,("I"-32)*2,("V"-32)*2,("E"-32)*2,0,("U"-32)*2,("P"-32)*2,0,("J"-32)*2,("O"-32)*2,("B"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'LEFT: GIVE UP JOB   BUTTON 2: NEXT TAB'
+qw_s_sure .byte ("S"-32)*2,("U"-32)*2,("R"-32)*2,("E"-32)*2,("?"-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("G"-32)*2,("O"-32)*2,("E"-32)*2,("S"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,("."-32)*2,0,("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2,(":"-32)*2,0,("Y"-32)*2,("E"-32)*2,("S"-32)*2,$FF   ; 'SURE? STANDING GOES DOWN. LEFT: YES'
+qw_s_room .byte ("N"-32)*2,("O"-32)*2,("T"-32)*2,0,("E"-32)*2,("N"-32)*2,("O"-32)*2,("U"-32)*2,("G"-32)*2,("H"-32)*2,0,("R"-32)*2,("O"-32)*2,("O"-32)*2,("M"-32)*2,0,("I"-32)*2,("N"-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("H"-32)*2,("O"-32)*2,("L"-32)*2,("D"-32)*2,("S"-32)*2,$FF   ; 'NOT ENOUGH ROOM IN THE HOLDS'
+qw_s_poor .byte ("N"-32)*2,("O"-32)*2,0,("W"-32)*2,("O"-32)*2,("R"-32)*2,("K"-32)*2,0,("F"-32)*2,("O"-32)*2,("R"-32)*2,0,("Y"-32)*2,("O"-32)*2,("U"-32)*2,("."-32)*2,0,("N"-32)*2,("O"-32)*2,("T"-32)*2,0,("A"-32)*2,("F"-32)*2,("T"-32)*2,("E"-32)*2,("R"-32)*2,0,("L"-32)*2,("A"-32)*2,("S"-32)*2,("T"-32)*2,0,("T"-32)*2,("I"-32)*2,("M"-32)*2,("E"-32)*2,("."-32)*2,$FF   ; 'NO WORK FOR YOU. NOT AFTER LAST TIME.'
+qw_s_none .byte ("N"-32)*2,("O"-32)*2,0,("W"-32)*2,("O"-32)*2,("R"-32)*2,("K"-32)*2,0,("N"-32)*2,("O"-32)*2,("W"-32)*2,("."-32)*2,0,("A"-32)*2,("S"-32)*2,("K"-32)*2,0,("A"-32)*2,("G"-32)*2,("A"-32)*2,("I"-32)*2,("N"-32)*2,0,("O"-32)*2,("N"-32)*2,0,$FF   ; 'NO WORK NOW. ASK AGAIN ON '
+qw_s_on .byte ("F"-32)*2,("I"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("G"-32)*2,("O"-32)*2,0,("O"-32)*2,("N"-32)*2,0,0,0,("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'FIRE: GO ON   BUTTON 2: NEXT TAB'
+qw_s_tab .byte ("B"-32)*2,("U"-32)*2,("T"-32)*2,("T"-32)*2,("O"-32)*2,("N"-32)*2,0,("2"-32)*2,(":"-32)*2,0,("N"-32)*2,("E"-32)*2,("X"-32)*2,("T"-32)*2,0,("T"-32)*2,("A"-32)*2,("B"-32)*2,$FF   ; 'BUTTON 2: NEXT TAB'

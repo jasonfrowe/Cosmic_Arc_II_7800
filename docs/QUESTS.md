@@ -1,7 +1,8 @@
 # Quests: people, standing and the ending
 
-> Draft, 2026-12-23. Built so far: the blinker fix, the TALK screen, and standing
-> (kept and saved, but nothing moves it yet). See section 7.
+> Draft, 2026-12-23. Built so far: the blinker fix, the TALK screen, the paid jobs
+> and the standing they move. Not yet: amends (so POOR has no way back), Lady Zill's
+> thefts and pirates, favours, keepsakes, the story. See section 7.
 > Numbers are starting points for playtesting.
 
 **Decided:** there's an ending. The dying star is story only: no timer ends the
@@ -87,7 +88,7 @@ Which one is offered suits the person (Lady Zill wants pets, Marrow wants pirate
 and changes every ten stardates. Amends lift them back to STRANGER, and don't
 cost anything with the opposite number.
 
-## 2. Jobs
+## 2. Jobs (built 2026-12-23)
 
 | | Specimens | Courier |
 |---|---|---|
@@ -96,19 +97,25 @@ cost anything with the opposite number.
 | Holds | What the creatures take anyway | 2, 3 or 4, by size |
 | Ordinary | 2 or 3, of one or two kinds | 2 or 3 holds, up to 8 warps |
 | Hard | 3 different kinds, the rarer ones | 4 holds, into the outer rim |
-| Pay | About twice their bounties here | 50, + 40 a warp, + 30 a hold |
+| Pay | Twice their usual bounties here | 50, + 40 a warp, + 30 a hold |
 
 Evil people pay half as much again; a FRIEND a quarter more.
 
 - **Time** is in stardates (warps): twice the shortest route, plus 4. For
-  specimens, the route is to a planet whose level has those kinds, and back.
+  specimens, the route is to the nearest planet whose level has the kind, and back
+  (the longest, of several kinds), and there are 3 more for each creature.
   Arriving on the last day counts.
-- **The destination** is marked on the star chart, even if not yet visited.
+- **Hard jobs** are three in four of what a TRUSTED or a FRIEND is offered.
+- **A parcel** goes to a port 2 to 8 warps away (a hard one, to any of the outer
+  rim's three). Docking there delivers it, and opens the TALK screen to say so.
+- **The destination** (for specimens, the person's own port) is a blinking `!` on
+  the star chart, even if not yet visited.
 - **Offers** last ten stardates: the same offer from the same person, whatever is
   reloaded. A job finished, failed or given up closes that person's offers until
   the next ten.
 - **Blinkers** are never asked for in a job: only the story needs them.
-- **The BOUNTY tab** marks a kind the job needs, so it isn't sold by mistake.
+- **The BOUNTY tab** marks a kind the job needs, so it isn't sold by mistake:
+  `GLIDER   01/2 JOB`. Kept pairs don't count.
 
 ## 3. The cast
 
@@ -228,7 +235,7 @@ About one galaxy in four had no blinker planet, so PAIRS and SURVEY couldn't be
 earned and chapter 5 couldn't have been finished. `gx_blink` (sector.asm) now makes
 sure of one, in saved voyages too.
 
-## 5. The screen (built 2026-12-23, without the jobs)
+## 5. The screen (built 2026-12-23)
 
 `TALK` is a tab at every port, after SHIPYARD, opening its own screen (40 x 12):
 
@@ -240,11 +247,19 @@ sure of one, in saved voyages too.
  +-----+
  I DON'T LIKE HOW YOU GOT THEM. I LIKE    rows 6-8: what they say
  THAT THEY'RE ALIVE.                      (their own words for each level)
- 2 GLIDERS, 1 BURROWER  BY 60  PAYS 540   row 9: the job (to come)
- > TAKE THE JOB      NOT NOW              row 10 (to come)
+ WANTED: 2 GLIDERS, 1 BURROWER           row 9: the job, theirs or in hand
+ BY 0060  PAYS 0540                       row 10: by when, the pay, holds, HARD
+ FIRE: TAKE JOB   BUTTON 2: NEXT TAB      row 11
 ```
 
-The job in hand will also show on the sector view: `QUILL: 1/3  BY 60`.
+With a job in hand, row 10 is `FOR DR QUILL  1/3  BY 0060`, at every port, and row
+11 offers `FIRE: HAND OVER` (its own person, all aboard) or `LEFT: GIVE UP JOB`
+(asked twice). A job done or given up shows its news in place of the talk: the pay,
+and whose standing moved (`DR QUILL STANDING UP: TRUSTED`).
+
+The sector view shows the job on row 3 when there's no message:
+`JOB: DR QUILL 1/3  BY 0060`, the date in red for the last two days. Too late, or
+the Ark lost: `JOB LATE. STANDING DOWN: DR QUILL`.
 
 What everyone says is in `story/people.txt`: edit it and rebuild.
 
@@ -263,11 +278,11 @@ replace the file and rebuild):
 
 ## 6. Fitting it in
 
-- **Saved:** about 30 bytes (standing 6, the job about 14, offers used, chapter,
-  keepsakes 2, the last theft). `quest.asm`: 48 bytes at `$0140`, and a chunk of each save slot's spare
-  128 bytes with its own mark and checksum. 1.0's voyages load, all strangers.
+- **Saved:** `quest.asm`: 48 bytes at `$0140` (13 of them free, for the chapter,
+  keepsakes, the last theft), and a chunk of each save slot's spare 128 bytes with
+  its own mark and checksum. 1.0's voyages load, all strangers.
 - **ROM:** the portraits, a font and the TALK screen's code fill bank 8 but for
-  about 3.5K. The words are in bank 7 (10K free, for the jobs). Bank 5 is empty.
+  about 3.5K. The words are in bank 7 (9K free), the jobs' in banks 4 and 1. Bank 5 is empty.
 - **Lady Zill's pirates:** `sv_encroll` already adds extra odds (`sv_t3`).
 - **Pirates to destroy:** counted from `gs_kills`, which is already kept.
 - **Achievements:** the 4 x 4 screen and its two saved bytes are full. KEEPSAKES
@@ -277,8 +292,8 @@ replace the file and rebuild):
 1. ~~Blinkers guaranteed~~ (done 2026-12-23).
 2. ~~The TALK screen with a placeholder portrait, all 11 people, standing saved~~
    (done 2026-12-23, and the real portraits in).
-3. Specimens and courier jobs, offers, deadlines, alignment. Playtest the pay, the
-   time and how fast standing moves.
+3. ~~Specimens and courier jobs, offers, deadlines, alignment~~ (done 2026-12-23).
+   **Playtest the pay, the time and how fast standing moves.**
 4. POOR standing and amends; Lady Zill's thefts and pirates.
 5. Favours, keepsakes, the achievements' fifth row.
 6. The story and the ending. Then the final portraits and the manual.

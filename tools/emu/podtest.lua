@@ -15,6 +15,7 @@ local steps, si, t0, f = {}, 1, 0, 0
 local function step(wait, press, fn) table.insert(steps, {wait, press, fn}) end
 local U, H = tonumber(os.getenv("HULL") or "4"), tonumber(os.getenv("HOLDS") or "2")
 local snap = os.getenv("SNAP_DIR")
+local JOB = os.getenv("JOB") == "1"                              -- with a parcel of Vane's aboard
 step(300, nil, nil)
 step(100, "P1 Button 1", nil)                                  -- New Game
 step(5, nil, function() local m = mem()
@@ -22,6 +23,7 @@ step(5, nil, function() local m = mem()
   m:write_u8(0x2594, 0x00); m:write_u8(0x2595, 0x12); m:write_u8(0x2596, 0x34)   -- 1234 credits
   m:write_u8(0x25A6, 0x00); m:write_u8(0x25A7, 0x05); m:write_u8(0x25A8, 0x00)   -- 500 in the bank
   m:write_u8(0x2588, U); m:write_u8(0x2589, H); m:write_u8(0x2585, 3); m:write_u8(0x256B, 2); m:write_u8(0x25A0, 1)
+  if JOB then m:write_u8(0x152, 2); m:write_u8(0x153, 5); m:write_u8(0x154, 90); m:write_u8(0x15A, 3) end
   m:write_u8(0x22FB, 0); m:write_u8(0x27F7, 1) end)
 step(40, "P1 Button 1", nil)                                   -- land
 step(200, nil, function() end)
@@ -36,7 +38,8 @@ step(10, nil, function() local m = mem()
   local u, h = m:read_u8(0x2588), m:read_u8(0x2589)
   check("three in four of the upgrades", U - u >= U // 4 and U - u <= (U + 3) // 4 and H - h >= H // 4 and H - h <= (H + 3) // 4, string.format("hull %d of %d, holds %d of %d", u, U, h, H))
   check("a new Ark", m:read_u8(0x258F) == 100 + 5 * u and m:read_u8(0x2386) == 100 + 5 * u and m:read_u8(0x2585) == 0 and m:read_u8(0x256B) == 0 and m:read_u8(0x25A0) == 0)
-  check("the message", m:read_u8(0x259D) == 4) end)
+  check("the message", m:read_u8(0x259D) == (JOB and 7 or 4))
+  if JOB then check("the job lost too, Vane 1 down", m:read_u8(0x152) == 0 and m:read_u8(0x14C) == 3) end end)
 emu.register_frame_done(function()
   f = f + 1
   if snap and scene > 0 and (f - scene == 50 or f - scene == 90 or f - scene == 115 or f - scene == 260) then

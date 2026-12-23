@@ -139,7 +139,7 @@ pt_holdfree
     eor #1
     lsr                     ; C = room
     rts
-; A = the holds in use: goods and creatures in stasis
+; A = the holds in use: goods, creatures in stasis, a job's parcel
 pt_holdused
     clc
     lda gs_ore
@@ -150,6 +150,10 @@ pt_hu_l
     adc gs_stasis,x
     dex
     bpl pt_hu_l
+    ldx qj_st               ; (and a parcel)
+    beq pt_hu_r
+    adc qj_size             ; (specimens: 0)
+pt_hu_r
     rts
 
 ; ---- the Ark's hull: its most energy (sp_enmax: EN_BASE + EN_STEP an

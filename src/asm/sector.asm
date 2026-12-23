@@ -129,6 +129,8 @@ MSG_REFUEL = 1
 MSG_DRIFT = 2
 MSG_BARREN = 3
 MSG_POD   = 4
+MSG_LATE  = 6       ; (the job's: with its person's name; jobs.asm)
+MSG_JLOST = 7
 MSG_ACH   = 5       ; (ACHIEVEMENT: its name; gs_achi)
 
 ; ---------------------------------------------------------------------------
@@ -823,6 +825,7 @@ gx_ls_c
     bne gx_ls_c
     lda #MSG_POD
     sta gs_msg
+    jsr jb_lost             ; (the job too)
     lda #AC_POD
     jmp ac_set
 
@@ -1145,7 +1148,10 @@ sv_b_wn
     jsr sfx
 sv_b_na
     lda gs_msg
-    beq sv_b_nm
+    bne sv_b_ms
+    jsr jb_line             ; (none: the job in hand)
+    jmp sv_b_nm
+sv_b_ms
     ldx #3
     lda #1
     jsr sv_at
@@ -1182,6 +1188,10 @@ sv_b_mm
     tax
     pla
     jsr sv_puts
+    lda gs_msg
+    cmp #MSG_LATE
+    bcc sv_b_nm
+    jsr jb_name
 sv_b_nm
     ; the items: rows 4-8, two a row (20 columns each, its bar 19 wide)
     ldx #0
@@ -1650,6 +1660,7 @@ sv_wp_go
     bne sv_wp_d
     inc gs_date+1
 sv_wp_d
+    jsr jb_late             ; (too late for the job?)
     jsr gx_restock
     lda gs_dest
     jsr sv_encroll
@@ -2053,7 +2064,7 @@ ch_nd_n
     ldx sv_t4
     dex
     bpl ch_nd_l
-    rts
+    jmp jb_mark             ; where the job goes
 
 ; each link B (the second character of a lane) as its link A says
 ch_fillb
@@ -2360,9 +2371,11 @@ tx_mrefuel .byte ("R"-32)*2,("E"-32)*2,("F"-32)*2,("U"-32)*2,("E"-32)*2,("L"-32)
            .byte ("S"-32)*2,("O"-32)*2,("O"-32)*2,("N"-32)*2
 tx_mdrift  .byte ("O"-32)*2,("U"-32)*2,("T"-32)*2,0,("O"-32)*2,("F"-32)*2,0,("F"-32)*2,("U"-32)*2,("E"-32)*2,("L"-32)*2
            .byte (":"-32)*2,0,("A"-32)*2,("D"-32)*2,("R"-32)*2,("I"-32)*2,("F"-32)*2,("T"-32)*2
-sv_msglo   .byte <tx_mrefuel, <tx_mdrift, <tx_mbarren, <tx_mpod
-sv_msghi   .byte >tx_mrefuel, >tx_mdrift, >tx_mbarren, >tx_mpod
-sv_msglen  .byte 22, 19, 32, 37
+sv_msglo   .byte <tx_mrefuel, <tx_mdrift, <tx_mbarren, <tx_mpod, <tx_mpod, <tx_mlate, <tx_mjlost
+sv_msghi   .byte >tx_mrefuel, >tx_mdrift, >tx_mbarren, >tx_mpod, >tx_mpod, >tx_mlate, >tx_mjlost
+sv_msglen  .byte 22, 19, 32, 37, 37, 25, 25
+tx_mlate .byte ("J"-32)*2,("O"-32)*2,("B"-32)*2,0,("L"-32)*2,("A"-32)*2,("T"-32)*2,("E"-32)*2,("."-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0   ; 'JOB LATE. STANDING DOWN: ' (25)
+tx_mjlost .byte ("A"-32)*2,("R"-32)*2,("K"-32)*2,0,("L"-32)*2,("O"-32)*2,("S"-32)*2,("T"-32)*2,("."-32)*2,0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("N"-32)*2,("D"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("D"-32)*2,("O"-32)*2,("W"-32)*2,("N"-32)*2,(":"-32)*2,0   ; 'ARK LOST. STANDING DOWN: ' (25)
 tx_mach .byte ("A"-32)*2,("C"-32)*2,("H"-32)*2,("I"-32)*2,("E"-32)*2,("V"-32)*2,("E"-32)*2,("M"-32)*2,("E"-32)*2,("N"-32)*2,("T"-32)*2,(":"-32)*2,0   ; 'ACHIEVEMENT: ' (13)
 tx_mpod .byte ("T"-32)*2,("H"-32)*2,("E"-32)*2,0,("P"-32)*2,("O"-32)*2,("D"-32)*2,0,("G"-32)*2,("O"-32)*2,("T"-32)*2,0,("H"-32)*2,("O"-32)*2,("M"-32)*2,("E"-32)*2,(":"-32)*2,0,("A"-32)*2,0,("N"-32)*2,("E"-32)*2,("W"-32)*2,0,("A"-32)*2,("R"-32)*2,("K"-32)*2,(","-32)*2,0,("1"-32)*2,("0"-32)*2,("%"-32)*2,0,("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2   ; 'THE POD GOT HOME: A NEW ARK, 10% LEFT' (37)
 tx_mbarren .byte ("N"-32)*2,("O"-32)*2,("T"-32)*2,("H"-32)*2,("I"-32)*2,("N"-32)*2,("G"-32)*2,0,("L"-32)*2,("E"-32)*2,("F"-32)*2,("T"-32)*2,0,("T"-32)*2,("O"-32)*2,0,("C"-32)*2,("A"-32)*2,("T"-32)*2,("C"-32)*2,("H"-32)*2,0,("T"-32)*2,("H"-32)*2,("E"-32)*2,("R"-32)*2,("E"-32)*2,(":"-32)*2,0,("Y"-32)*2,("E"-32)*2,("T"-32)*2   ; 'NOTHING LEFT TO CATCH THERE: YET' (32)

@@ -16,7 +16,45 @@ QS        = $0140   ; the block: a mark, a version, a checksum (2),
 qs_ck     = QS+2
 qs_seed   = QS+4    ; [3] gs_seed+1 on (gs_seed itself: gx_blink's)
 qs_stand  = QS+7    ; [11] standing, by person
-                    ; (the rest: for the jobs, 0 for now)
+qj_st     = QS+18   ; the job in hand: 0 none, JOB_SPEC or JOB_PARCEL
+                    ;   (+ JOB_HARD)
+qj_who    = QS+19   ; ... whose (kept after it: the messages name them)
+qj_due    = QS+20   ; [2] the last stardate for it (binary, low first)
+qj_time   = QS+22   ; the stardates it was given
+qj_pay    = QS+23   ; [2] credits (BCD, high first)
+qj_dst    = QS+25   ; the sector it ends in
+qj_size   = QS+26   ; a parcel's holds
+qj_want   = QS+27   ; [5] specimens wanted, by kind (never blinkers)
+qs_erano  = QS+32   ; the era qs_shut is of
+qs_shut   = QS+33   ; [2] who has no more work this era (a bit each)
+                    ; (QS+35 on: free, 0)
+JOB_SPEC   = 1
+JOB_PARCEL = 2
+JOB_HARD   = $80
+JOB_LEN    = 14     ; (qj_st to qj_want's end)
+
+; ... and not saved: the offer of the person being talked to, as the job
+jo_st     = $0170
+jo_who    = $0171
+jo_time   = $0174
+jo_pay    = $0175
+jo_dst    = $0177
+jo_size   = $0178
+jo_want   = $0179   ; [5]
+; the news of how standing moved, for the TALK screen
+qn_n      = $0180   ; how many
+qn_who    = $0181   ; [3]
+qn_dir    = $0184   ; [3] 1 up, 0 down
+tk_ev     = $0187   ; what happened (QE_*)
+tk_act    = $0188   ; the player's: 1 fire, 2 left
+tk_home   = $0189   ; opened by docking with a parcel: then the port's first tab
+                    ; ($018A-$01A2: jobs.asm)
+tk_pg     = $017E   ; the page: 0 the offer or the job, 1 the news, 2 give up?
+                    ;   3 no room
+tk_rem    = $017F   ; qs_era: stardates into it
+QE_PARCEL = 0
+QE_SPEC   = 1
+QE_GAVEUP = 2
 QS_LEN    = 48      ; (in one of the SaveKey's 64-byte pages)
 QS_VER    = 1
 QS_NEW    = 4       ; a stranger's standing, to start
@@ -61,6 +99,219 @@ qs_lv_r
     txa
     rts
 qs_lvat   .byte 2, 7, 12
+
+; ---- the jobs (docs/QUESTS.md 2; jobs.asm, words.asm) ----
+; the era: the stardate / 10 (its low byte): A; tk_rem = what's over
+qs_era
+    lda gs_date
+    sta tk_rem
+    ldy gs_date+1
+    ldx #0
+qs_er_l
+    lda tk_rem
+    sec
+    sbc #10
+    bcs qs_er_s
+    dey
+    bmi qs_er_d
+qs_er_s
+    sta tk_rem
+    inx
+    bne qs_er_l
+    beq qs_er_l
+qs_er_d
+    txa
+    rts
+; person X: their bit A, in byte Y
+qs_bit
+    txa
+    lsr
+    lsr
+    lsr
+    tay
+    txa
+    and #7
+    tax
+    lda qs_bits,x
+    rts
+qs_bits   .byte 1, 2, 4, 8, 16, 32, 64, 128
+; tk_who has no more work this era? (A, Z: not 0, none)
+qs_isshut
+    jsr qs_era
+    cmp qs_erano
+    beq qs_is_e
+    lda #0
+    rts
+qs_is_e
+    ldx tk_who
+    jsr qs_bit
+    and qs_shut,y
+    rts
+
+; standing: person X's goes up or down by A (0-15 kept), and the news of it
+qs_move
+    stx qn_x
+    sta qn_a
+    clc
+    adc qs_stand,x
+    bpl qs_mv_p
+    lda #0
+qs_mv_p
+    cmp #16
+    bcc qs_mv_s
+    lda #15
+qs_mv_s
+    cmp qs_stand,x
+    beq qs_mv_r             ; (as low or high as it goes)
+    sta qs_stand,x
+    ldy qn_n
+    txa
+    sta qn_who,y
+    lda qn_a
+    asl
+    lda #0
+    adc #0
+    eor #1
+    sta qn_dir,y
+    inc qn_n
+qs_mv_r
+    rts
+qn_x      = $23C2   ; (deep space's: unused)
+qn_a      = $23C3
+qn_r      = $23C4
+
+; the job's over: no more from its person this era
+qj_end
+    lda #0
+    sta qj_st
+    jsr qs_era
+    cmp qs_erano
+    beq qj_en_s
+    sta qs_erano
+    lda #0
+    sta qs_shut
+    sta qs_shut+1
+qj_en_s
+    ldx qj_who
+    jsr qs_bit
+    ora qs_shut,y
+    sta qs_shut,y
+    rts
+
+; the job's failed, or given up: A (< 0) to its person's standing
+qj_fail
+    ldx #0
+    stx qn_n
+    ldx qj_who
+    jsr qs_move
+    jmp qj_end
+
+; the job's done: paid; standing up with its person (2, a hard one 3; 1 more
+; in half the time) and with A, who the parcel's for ($FF: none), by 1; down
+; with the opposite number (1, 2)
+qj_done
+    sta qn_r
+    lda #0
+    sta qn_n
+    lda qj_pay
+    sta pt_vh
+    lda qj_pay+1
+    sta pt_vl
+    jsr pt_add
+    sec                     ; the stardates left x 2 >= those given?
+    lda qj_due
+    sbc gs_date
+    asl
+    cmp qj_time
+    lda #2
+    adc #0
+    bit qj_st
+    bpl qj_dn_o
+    clc
+    adc #1
+qj_dn_o
+    ldx qj_who
+    jsr qs_move
+    ldx qj_who              ; the opposite number
+    ldy qs_opp,x
+    lda #0
+    cpy #$FF
+    beq qj_dn_r
+    lda #-1
+    bit qj_st
+    bpl qj_dn_r
+    lda #-2
+qj_dn_r
+    ldx qn_r
+    bmi qj_dn_a
+    cpy qn_r                ; (the parcel was for them: both at once)
+    bne qj_dn_b
+    clc
+    adc #1
+    jmp qj_dn_a
+qj_dn_b
+    pha
+    tya
+    pha
+    lda #1
+    jsr qs_move
+    pla
+    tay
+    pla
+qj_dn_a
+    cmp #0
+    beq qj_dn_e
+    pha
+    tya
+    tax
+    pla
+    jsr qs_move
+qj_dn_e
+    jmp qj_end
+; by person: the opposite number ($FF: none), the side (0 neutral, 1 good,
+; 2 evil: people.txt's; tools/people.py checks)
+qs_opp    .byte $FF, 7, 3, 2, $FF, $FF, 8, 1, 6, 10, 9
+qs_side   .byte 0, 1, 1, 2, 0, 0, 1, 2, 2, 2, 1
+
+; specimens: A = those wanted that are aboard, Y = wanted
+qj_count
+    lda #0
+    sta qn_x
+    tay
+    ldx #4
+qj_ct_l
+    tya
+    clc
+    adc qj_want,x
+    tay
+    lda gs_stasis,x
+    cmp qj_want,x
+    bcc qj_ct_a
+    lda qj_want,x
+qj_ct_a
+    clc
+    adc qn_x
+    sta qn_x
+    dex
+    bpl qj_ct_l
+    lda qn_x
+    rts
+
+; credits + the price (port.asm's pt_vh, pt_vl)
+pt_add
+    sed
+    clc
+    lda gs_cred+2
+    adc pt_vl
+    sta gs_cred+2
+    lda gs_cred+1
+    adc pt_vh
+    sta gs_cred+1
+    lda gs_cred
+    adc #0
+    sta gs_cred
+    cld
+    rts
 
 ; the block's checksum (from the seed on) into sl_c0, sl_c1
 qs_sum
@@ -156,6 +407,7 @@ tk_words
     bne tk_words
     lda #BANK_WORDS
     jsr bank_in
+    jsr qw_act              ; (what the player asked for)
     jsr qw_build
     lda #BANK_TALK
     jmp bank_in

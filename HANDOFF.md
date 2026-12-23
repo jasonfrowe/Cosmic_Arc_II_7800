@@ -7,19 +7,25 @@
 - Played on the web: GitHub Pages (from `main`) and jasonrowe.org/Atari7800.
 
 ## ROM left (last build)
-Bank 1 2.2K, 2 9.5K, 3 9.9K, 4 1.1K after the port code (and about 4.7K before the
-font), 6 4.1K, 7 10.7K, 8 about 3.5K of code. Bank 5 is empty. Bank 9 is full.
+Bank 1 1.8K, 2 9.5K, 3 9.9K, 4 1K after the port code (and about 1.9K before the
+font), 6 4.1K, 7 9.1K, 8 about 3.4K of code. Bank 5 is empty. Bank 9 is full.
+Banks 1 and 4 are getting tight: put what can be there in 7.
 
 ## Quests (`docs/QUESTS.md`: the design and the order of work)
 Built:
 - **Blinkers:** about one galaxy in four had no blinker planet, so PAIRS and SURVEY
   couldn't be earned. `gx_blink` makes sure of one, in saved voyages too. The web
   versions still have the bug until the branch is merged and published.
-- **The TALK tab:** 11 people, a portrait each, words by standing. Standing is kept
-  and saved, but nothing moves it yet.
+- **The TALK tab:** 11 people, a portrait each, words by standing.
+- **Paid jobs:** specimens and parcels, one at a time, with deadlines; they move
+  standing with the person, their opposite number and who a parcel is for.
 
-Next: **jobs** (section 7, step 3): specimens and courier, offers, deadlines, the
-good and evil pairs. The logic and words can go in bank 7.
+Next: **amends and Lady Zill** (section 7, step 4). Until then POOR standing has no
+way back, so the branch isn't fit to release.
+
+To playtest: is the pay worth it beside trading, is the time fair (specimens most of
+all: a planet's creatures are a chance mix), does standing move too fast or slowly?
+The numbers are in `jobs.asm` (`jb_parcel`, `jb_spec`) and `qj_done` (quest.asm).
 
 The portraits are the user's (`art/faces`; the originals were made in `~/temp`).
 The rules for changing one are in QUESTS.md section 5.
@@ -30,13 +36,7 @@ too: they were matched to the emulator's palette (`art/faces/colours.txt` overri
 
 The manual needs the TALK tab, the people, standing and jobs once they're settled.
 
-For the jobs:
-- **Time**: the stardate (`gs_date`) goes up one a warp and nothing else moves it.
-- **Creatures**: a count of each of six kinds (`gs_stasis`), which take holds. A
-  planet's kinds go by its level (`pl_kbase`).
-- **RAM and save**: 30 bytes spare in `quest.asm`'s block, already saved.
-- **Holds**: a parcel that takes room is a change to `pt_holdused` (common.asm).
-- **The Ark lost** (`gx_lost`) empties the holds: it has to settle a job too.
+13 bytes are spare in `quest.asm`'s saved block, for the chapter, keepsakes and thefts.
 
 ## Also open (ROADMAP.md, "After 1.0")
 - Rank and high scores (the ending is in QUESTS.md; the star's collapse is dropped)

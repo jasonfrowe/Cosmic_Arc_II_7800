@@ -34,7 +34,18 @@ pt_amt    = $258B   ; [3] an amount to move, BCD (high first)
 pt_ntab   = $259E   ; tabs here: 4, or 5 with the bank (safe space)
 PT_BANKOFS = gs_bank - gs_cred
 
+; docked: a parcel for this port handed over first (jobs.asm), and then its
+; person has something to say: the TALK screen, then the port
 pt_enter
+    jsr jb_dock
+    php
+    jsr pt_dock
+    plp
+    bcc pt_en_x
+    jmp jb_talk
+pt_en_x
+    rts
+pt_dock
     lda #2
     sta sv_view
     jsr pt_tier             ; the bank: safe space's ports
@@ -71,8 +82,18 @@ pt_en_d
     lda #SFX_DOCK
     jmp sfx
 
-; back from TALK (after sv_enter): the next tab
+; back from TALK (after sv_enter): the next tab (a parcel's news on docking:
+; the first, its message as it was)
 pt_back
+    lda tk_home
+    beq pt_bk_n
+    lda #0
+    sta tk_home
+    sta pt_tab
+    lda #2
+    sta sv_view
+    rts
+pt_bk_n
     ldx #PT_TALK+1
     cpx pt_ntab
     bcc pt_bk_t
@@ -178,22 +199,8 @@ pt_bc_o
     sta pt_vl
     rts
 
-; credits + the price; credits - the price (C = 1: done; C = 0: not enough,
-; unchanged)
-pt_add
-    sed
-    clc
-    lda gs_cred+2
-    adc pt_vl
-    sta gs_cred+2
-    lda gs_cred+1
-    adc pt_vh
-    sta gs_cred+1
-    lda gs_cred
-    adc #0
-    sta gs_cred
-    cld
-    rts
+; credits + the price: pt_add (quest.asm: the jobs pay with it too).
+; credits - the price (C = 1: done; C = 0: not enough, unchanged)
 pt_sub
     sed
     sec
@@ -624,10 +631,36 @@ pt_bb_l
     ldx sv_t3
     lda gs_stasis,x
     jsr sv_dec2
+    ldx sv_t3               ; one the job needs: 01/2 JOB
+    cpx #5
+    bcs pt_bb_nj
+    lda qj_st
+    and #3
+    cmp #JOB_SPEC
+    bne pt_bb_nj
+    lda qj_want,x
+    beq pt_bb_nj
+    pha
+    lda #P_GOLD
+    jsr sv_pen
+    lda #("/"-32)*2
+    jsr sv_putc
+    pla
+    jsr tx_digit
+    jsr sv_putc
+    lda #<pt_s_job
+    ldy #>pt_s_job
+    ldx #5
+    jsr sv_puts
+    lda #P_WHITE
+    jsr sv_pen
+    jmp pt_bb_js
+pt_bb_nj
     lda #<pt_s_stasis
     ldy #>pt_s_stasis
     ldx #7
     jsr sv_puts
+pt_bb_js
     lda #2
     jsr sv_skip
     lda #<pt_s_bounty
@@ -654,7 +687,9 @@ pt_bb_n
     ldx sv_t3
     inx
     cpx #6
-    bne pt_bb_l
+    beq pt_bb_l_far690
+    jmp pt_bb_l
+pt_bb_l_far690
     rts
 pt_knlo   .byte <pt_s_k0, <pt_s_k1, <pt_s_k2, <pt_s_k3, <pt_s_k4, <pt_s_k5
 pt_knhi   .byte >pt_s_k0, >pt_s_k1, >pt_s_k2, >pt_s_k3, >pt_s_k4, >pt_s_k5
@@ -906,11 +941,10 @@ pt_i_t
     stx pt_tab
     cpx #PT_TALK            ; TALK: the BASIC's talkloop (this frame as it is)
     bne pt_i_tt
-    jsr pt_pidx
-    stx tk_who
-    lda #4
-    sta gs_go
-    bne pt_i_tb
+    lda #0
+    sta tk_pg
+    jsr jb_talk
+    jmp pt_i_tb
 pt_i_tt
     lda #0
     sta sv_sel
@@ -1184,6 +1218,7 @@ pt_s_k3 .byte ("B"-32)*2,("U"-32)*2,("R"-32)*2,("R"-32)*2,("O"-32)*2,("W"-32)*2,
 pt_s_k4 .byte ("G"-32)*2,("L"-32)*2,("I"-32)*2,("D"-32)*2,("E"-32)*2,("R"-32)*2,0,0,0   ; 'GLIDER   ' (9)
 pt_s_k5 .byte ("B"-32)*2,("L"-32)*2,("I"-32)*2,("N"-32)*2,("K"-32)*2,("E"-32)*2,("R"-32)*2,0,0   ; 'BLINKER  ' (9)
 pt_s_stasis .byte 0,("S"-32)*2,("T"-32)*2,("A"-32)*2,("S"-32)*2,("I"-32)*2,("S"-32)*2   ; ' STASIS' (7)
+pt_s_job .byte 0,("J"-32)*2,("O"-32)*2,("B"-32)*2,0   ; ' JOB ' (5)
 pt_s_bounty .byte ("B"-32)*2,("O"-32)*2,("U"-32)*2,("N"-32)*2,("T"-32)*2,("Y"-32)*2,0   ; 'BOUNTY ' (7)
 pt_s_kept .byte ("K"-32)*2,("E"-32)*2,("P"-32)*2,("T"-32)*2,0   ; 'KEPT ' (5)
 pt_s_y1 .byte ("R"-32)*2,("E"-32)*2,("P"-32)*2,("A"-32)*2,("I"-32)*2,("R"-32)*2,0,0,0,("E"-32)*2,("N"-32)*2,("E"-32)*2,("R"-32)*2,("G"-32)*2,("Y"-32)*2,0   ; 'REPAIR   ENERGY ' (16)

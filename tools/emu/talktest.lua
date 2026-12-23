@@ -34,6 +34,7 @@ for p = 0, 10 do
       n = n + 1 end end
     m:write_u8(0x147 + p, PTS[p + 1]); m:write_u8(0x27FB, 2) end)   -- (the SHIPYARD tab)
   step(16, "P1 Button 2", nil)
+  step(40, nil, nil)                                            -- (their offer worked out: jobs.asm)
   step(8, nil, function() local m = mem(); local who, lv = people[p + 1], WANT[p + 1]
     check(who.name .. ": the TALK screen", m:read_u8(0x259B) == 4 and m:read_u8(0x23EE) == 8 and m:read_u8(0x22F0) == p,
       string.format("go %d, bank %d, person %d", m:read_u8(0x259B), m:read_u8(0x23EE), m:read_u8(0x22F0)))

@@ -891,7 +891,7 @@ Fighter and pirate art from Spacewar.
 | 14 | Saving (2026-11-24) | At ports only (docking, leaving), not continuous: SaveKey writes are slow and wear the chip. Also when a voyage starts and when the Ark's lost, so losing it can't be undone by switching off (2026-11-27) |
 | 15 | Practice modes (2026-11-24) | Quick Deep Space and Quick Planet Run on the title, later |
 | 16 | Manual (2026-11-24) | Our own manual, laid out like the RP6502 port's (numbered HUD callouts, strategy guide, Captain's Log) |
-| 17 | Quests (2026-12-23) | People at the ports, standing, alignment and an ending: [QUESTS.md](QUESTS.md) (a draft) |
+| 17 | Quests (2026-12-23) | People at the ports, standing, alignment and an ending: [QUESTS.md](QUESTS.md) (a draft, part built) |
 
 ## Open questions
 
